@@ -2,7 +2,9 @@
 
 [项目文稿目录](../docs/README.md) · 玩法设计、小说原稿与世界观设定
 
-双击 [Windows 最新版](../build/LuitesMetro-31.exe)，选择「开始夜班」进入星湖里。编辑时可双击上级目录 OpenGodot.cmd（本机 D 盘的 Godot 4.6.3），或在项目管理器中选择「导入」，打开本目录 project.godot，点「导入并编辑」。按 F5 运行完整流程，按 F6 单独试玩打开的场景。音频默认关闭。
+双击 [Windows 最新版](../build/LuitesMetro-31.exe)，选择「开始夜班」进入星湖里。窗口标题末尾的版本号与打包时的文件编号一致，固定夜班也显示该版本号。从源码运行时会额外标明「开发版」。
+
+编辑时可双击上级目录 OpenGodot.cmd（本机 D 盘的 Godot 4.6.3），或在项目管理器中选择「导入」，打开本目录 project.godot，点「导入并编辑」。按 F5 运行完整流程，按 F6 单独试玩打开的场景。音频默认关闭。
 
 ## 星湖里备战
 
@@ -229,7 +231,7 @@
 - [列车广播](ui/train_radio.gd) 与列车和车门使用同一时刻表。运行 `godot --headless --quit-after 30 --script res://tests/train_radio.gd` 检查三线同时进站、月台过滤、暂停、快速等车、车厢报站和隧道切换。
 
 - [备战界面](ui/dispatch.gd) 管理选角和武器预览，[角色表](crew.gd) 定义人选与被动说明，[战斗会话](combat/session.gd) 按玩家记录角色、击倒数和被动收益。镜头和预览站位可在[星湖避难所](scenes/wings/refuge.tscn)的 Briefing 节点调整。
-- 运行 `godot --headless --quit-after 30 --script res://tests/dispatch.gd` 检查备战时钟、鼠标和键盘选角、起手武器、返回确认、三种被动、玩家隔离及 64 个随机避难所的通行。
+- 运行 `godot --headless --quit-after 30 --script res://tests/dispatch.gd` 检查窗口标题中的版本号和开发版标识、备战时钟、鼠标和键盘选角、起手武器、返回确认、三种被动、玩家隔离及 64 个随机避难所的通行。
 
 - night.gd 控制角色、视角、交互和游戏时钟，rail.gd 控制列车班次，threats.gd 管理阶段和怪物，rooms.gd 从场景节点读取交互和障碍，tunnel.gd 管理区间、门和行车危险，scenes/carriage_windows.gd 用同一区间和时刻表驱动车窗画面，hud.gd 管理界面。art.gd 负责实例应用、动态列车和角色。
 - 房间由楼梯和入口连接。站厅与专属区布局、怪物类型与初始位置随局变化，站台与车厢布局固定。灾后复运、环线、换乘和取药是试玩假设。

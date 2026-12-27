@@ -59,6 +59,11 @@ func roster():
 
 func navigation():
 	open(0)
+	var release_title="%s v%s"%[ProjectSettings.get_setting("application/config/name"),ProjectSettings.get_setting("application/config/version")]
+	assert(g.window_title(false)==release_title)
+	assert(g.window_title(true)==release_title+"（开发版）")
+	assert(root.title==g.window_title(OS.has_feature("editor")))
+	print("PASS window title: ",root.title)
 	var initial=g.battle.state()
 	var seed_id=g.run_seed
 	click(g.dispatch.nav_rect(2))

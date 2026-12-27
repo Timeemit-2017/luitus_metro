@@ -103,13 +103,27 @@ if (-not $SyncOnly) {
     $godot = $env:GODOT
     if (-not $godot) { $godot = 'D:\Godot\Godot_v4.6.3-stable_win64_console.exe' }
     $number = if ($releases.Count) { 1 + [int]$releases[0].BaseName.Split('-')[1] } else { 1 }
-    $name = 'LuitesMetro-{0:D2}' -f $number
+    $version = '{0:D2}' -f $number
+    $name = "LuitesMetro-$version"
     $pending = Join-Path $output "$name.$PID.pending.exe"
+    # Stamp the same number into the embedded project so renaming the EXE
+    # cannot change the version shown in the window title.
+    $settings = Join-Path $project 'project.godot'
+    $original = [IO.File]::ReadAllText($settings)
+    $versionLine = '(?m)^config/version="[0-9]+"(?=\r?$)'
+    if ($original -cnotmatch $versionLine) { throw 'Missing numeric config/version in project.godot' }
+    $stamped = $original -creplace $versionLine, ('config/version="{0}"' -f $version)
     try {
+        [IO.File]::WriteAllText($settings, $stamped)
         & $godot --headless --path $project --export-release 'Windows Desktop' $pending | Out-Host
         if ($LASTEXITCODE -ne 0) { throw "Godot exit code $LASTEXITCODE" }
         Confirm-MetroExport $pending
         [IO.File]::Move($pending, (Join-Path $output "$name.exe"))
+    } catch {
+        if ([IO.File]::ReadAllText($settings) -ceq $stamped) {
+            [IO.File]::WriteAllText($settings, $original)
+        }
+        throw
     } finally {
         if (Test-Path -LiteralPath $pending -PathType Leaf) { Remove-Item -LiteralPath $pending }
     }
