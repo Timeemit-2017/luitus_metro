@@ -14,6 +14,41 @@ func press(code):
 	event.keycode=code
 	g._unhandled_input(event)
 
+func damage_scale():
+	# Compare every whole-ten input to the previous one-point rules.
+	for old in range(1,13):
+		assert(Rules.half_power(old*10)==ceili(old*0.5)*10)
+		for resist in [0,25,50,60,75,100]:
+			for armor in [0,1,2]:
+				var expected=maxi(1,roundi(old*(100-resist)/100.0)-armor)
+				assert(Rules.after_resist(old*10,resist,armor*10)==expected*10)
+	assert(Rules.after_resist(0,75,10)==0 and Rules.half_power(0)==0)
+	assert(Rules.after_resist(1,75)==1 and Rules.after_resist(7,0)==7)
+	assert(Rules.after_resist(23,50)==13 and Rules.after_resist(33,50)==20)
+	assert(Rules.half_power(27)==17 and Rules.half_power(35)==20)
+	assert(Rules.after_resist(30,50,1)==19 and Rules.after_resist(37,0,10)==27)
+	assert(Rules.after_resist(25,50,1)==15) # 14.5 rounds up.
+	assert(Rules.hammer_power(30,10,false)==30 and Rules.hammer_power(30,20,true)==50)
+	assert(Rules.hammer_power(13,11,true)==24)
+	for level in range(1,4):
+		assert(Rules.skill_power("pulse",level)==[20,30,40][level-1])
+		assert(Rules.skill_power("heal",level)==[20,30,40][level-1])
+		assert(Rules.skill_power("slow",level)==[3,4,5][level-1])
+	var rules=Rules.new()
+	assert(rules.register_actor(1) and rules.deploy(1,Rules.Crew.Member.YUZHI,0))
+	assert(rules.snapshot(1).hp==50 and rules.snapshot(1).max_hp==50)
+	assert(rules.hurt_actor(1,"unit",13).hp==37)
+	assert(rules.award_chip(1,"pulse",true).restored==10)
+	assert(rules.award_chip(1,"pulse",true).restored==3)
+	assert(rules.award_chip(1,"pulse",true).restored==0 and rules.snapshot(1).hp==50)
+	assert(rules.hurt_actor(1,"unit",7).hp==43 and rules.submit(1,1,"heal").restored==7)
+	var foe={"hp":38,"kind":2,"combat_id":"armored","spec":{"armor":1}}
+	assert(rules.damage(1,foe,30,"gun","physical").amount==19)
+	assert(rules.damage(1,foe,18,"gun","true").hp==1)
+	assert(rules.damage(1,foe,1,"gun","true").lethal)
+	assert(rules.hurt_actor(1,"unit",50).lethal)
+	assert(rules.award_chip(1,"heal",true).restored==0 and rules.snapshot(1).hp==0)
+
 func players():
 	var rules=Rules.new()
 	rules.resolved.connect(func(event):events.append(event))
@@ -25,9 +60,9 @@ func players():
 	assert(not rules.submit(8,3,"slow").ok)
 	assert(rules.snapshot(8).points==1 and rules.snapshot(13).points==2)
 	assert(rules.snapshot(13).weapon=="hammer" and rules.snapshot(13).cd.slow==0)
-	assert(rules.hurt_actor(13,"car/302/0",3).hp==2)
-	assert(rules.submit(13,1,"heal").restored==2)
-	assert(rules.snapshot(13).hp==4 and rules.snapshot(8).hp==5)
+	assert(rules.hurt_actor(13,"car/302/0",30).hp==20)
+	assert(rules.submit(13,1,"heal").restored==20)
+	assert(rules.snapshot(13).hp==40 and rules.snapshot(8).hp==50)
 	assert(not rules.submit(13,2,"slow").ok)
 	assert(not rules.submit(8,4,"module",4).ok)
 	assert(rules.award_chip(13,"pulse").level==2)
@@ -36,12 +71,12 @@ func players():
 	var copy=rules.snapshot(8)
 	copy.level.pulse=99
 	assert(rules.snapshot(8).level.pulse==1 and rules.snapshot(13).level.pulse==3)
-	var enemy={"hp":4,"kind":2,"combat_id":"0/2/0/1"}
-	var first=rules.damage(8,enemy,1,"gun")
-	assert(first.school=="magic" and first.amount==3 and first.hp==1 and not first.lethal)
-	var last=rules.damage(13,enemy,1,"hammer")
+	var enemy={"hp":40,"kind":2,"combat_id":"0/2/0/1"}
+	var first=rules.damage(8,enemy,10,"gun")
+	assert(first.school=="magic" and first.amount==30 and first.hp==10 and not first.lethal)
+	var last=rules.damage(13,enemy,10,"hammer")
 	assert(last.actor_id==13 and last.lethal and last.school=="physical")
-	assert(rules.damage(8,enemy,1,"gun").is_empty())
+	assert(rules.damage(8,enemy,10,"gun").is_empty())
 	assert(rules.snapshot(13).kills==1 and rules.snapshot(8).kills==0)
 	assert(rules.snapshot(13).coins==2 and rules.snapshot(8).coins==0)
 	assert(events.filter(func(e):return e.get("lethal",false)).size()==1)
@@ -72,8 +107,8 @@ func recovery():
 	for i in 3:
 		assert(r.submit(1,6+i,"slow").ok)
 		r.advance(5)
-	r.hurt_actor(1,"unit",1)
-	assert(r.submit(1,9,"heal").restored==1)
+	r.hurt_actor(1,"unit",10)
+	assert(r.submit(1,9,"heal").restored==10)
 	r.advance(5)
 	assert(r.snapshot(1).points==2)
 	assert(r.submit(1,10,"module",4,bench).ok)
@@ -103,7 +138,7 @@ func weapons():
 	assert(g.battle.input("basic"))
 	assert(not g.battle.input("basic"))
 	g.fight(0.08,Vector3.ZERO)
-	assert(g.battle.bullets.is_empty() and m.hp==4)
+	assert(g.battle.bullets.is_empty() and m.hp==40)
 	assert(g.driver.action=="field" and g.driver.field_upper.get_size()==Vector2(704,1152))
 	for i in 8:
 		g.driver.heading=TAU*i/8
@@ -115,15 +150,15 @@ func weapons():
 	g.aim_cursor=g.art.camera.unproject_position(m.body.position+Vector3.UP*g.battle.SHOT_HEIGHT)
 	g.battle.input("basic")
 	g.battle.fly(0.2)
-	assert(m.hp==1 and m.stun>0)
+	assert(m.hp==10 and m.stun>0)
 	g.hit_stop=0
 	press(KEY_Q)
 	assert(g.enemies.is_empty() and g.battle.state().points==1 and g.coins==1)
 	g.hit_stop=0
 	g.battle.advance(6)
-	g.hp=2
+	g.hp=20
 	press(KEY_R)
-	assert(g.hp==4 and g.battle.state().points==0)
+	assert(g.hp==40 and g.battle.state().points==0)
 	press(KEY_TAB)
 	var now=g.t
 	g._process(1)
@@ -136,7 +171,7 @@ func weapons():
 	g.battle.launch(g.player.position+Vector3.RIGHT*2,Vector3.LEFT,true,"test")
 	g.invuln=0
 	g.battle.fly(0.25)
-	assert(g.hp==4 and g.battle.bullets.is_empty())
+	assert(g.hp==40 and g.battle.bullets.is_empty())
 	g.battle.advance(3.1)
 	assert(g.battle.fields.is_empty())
 	print("PASS weapon input, walls, projectile sweep, 8 firing views, SP checks, pause, healing and bullet absorption")
@@ -207,11 +242,11 @@ func close_range():
 	var m=g.enemies[0]
 	g.battle.advance(1.0)
 	assert(g.battle.input("basic"))
-	assert(g.battle.bullets.is_empty() and m.hp==4)
+	assert(g.battle.bullets.is_empty() and m.hp==40)
 	g.plan.walls.pop_back()
 	g.battle.advance(1.0)
 	assert(g.battle.input("basic"))
-	assert(g.battle.bullets.is_empty() and m.hp==1)
+	assert(g.battle.bullets.is_empty() and m.hp==10)
 	print("PASS point-blank target hit once and wall between hand and muzzle blocks firing")
 
 func hostiles():
@@ -224,25 +259,25 @@ func hostiles():
 	assert(enemy.windup>0)
 	g.player.position.z=-1
 	for i in 21:g.fight(0.075,Vector3.ZERO)
-	assert(g.hp==4)
+	assert(g.hp==40)
 	g.player.position=Vector3(1,0,-3)
 	g.battle.launch(enemy.body.position,Vector3.LEFT,true,enemy.combat_id)
 	g.battle.fly(0.5)
-	assert(g.hp==3 and g.last_attacker==enemy.combat_id)
+	assert(g.hp==30 and g.last_attacker==enemy.combat_id)
 	g.clear_mobs()
 	g.add_enemy(Vector3(5,0,-3),0,1)
 	g.invuln=0
 	for i in 14:g.fight(0.07,Vector3.ZERO)
-	assert(g.hp==2 and g.enemies[0].body.position.x<2.0)
+	assert(g.hp==20 and g.enemies[0].body.position.x<2.0)
 	g.clear_mobs()
 	g.invuln=0
 	g.add_enemy(g.player.position+Vector3.RIGHT,1,0)
 	for i in 9:g.fight(0.06,Vector3.ZERO)
-	assert(g.hp==1)
+	assert(g.hp==10)
 	print("PASS dodge locked shot, ranged hit, tracking attacker, lunge, melee")
 
 func trip():
-	g.hp=5
+	g.hp=50
 	g.t=14
 	g.riding=g.rail.service(0,0,0,g.t)
 	g.safe_cars.append(g.riding.id)
@@ -264,9 +299,9 @@ func trip():
 	var saved=g.battle.state().points
 	g.battle.advance(5)
 	assert(g.battle.state().points==saved)
-	g.hp=3
+	g.hp=30
 	press(KEY_R)
-	assert(g.hp==3 and g.battle.state().points==1)
+	assert(g.hp==30 and g.battle.state().points==1)
 	press(KEY_F)
 	assert(g.battle.state().points==0)
 	press(KEY_1)
@@ -285,6 +320,7 @@ func trip():
 	print("PASS seat map return, module selection, empty and multi-hit swings, room chip once per clear")
 
 func run():
+	damage_scale()
 	players()
 	recovery()
 	g=NIGHT.instantiate()

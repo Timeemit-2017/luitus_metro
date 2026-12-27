@@ -40,7 +40,7 @@ func tick(dt:float):
 				for other in world.enemies:
 					if other.combat_id==mark.source or other.hp>=other.max_hp:continue
 					if not within(mark,other.body.position):continue
-					other.hp+=1
+					other.hp=mini(other.max_hp,other.hp+10)
 					if other.has("unit"):other.unit.hp=other.hp
 					world.battle.wave(other.body.position,1.1,"heal")
 

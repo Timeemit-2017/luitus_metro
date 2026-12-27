@@ -9,7 +9,7 @@ func _init():
 	recalc()
 
 func recalc():
-	stats = {"speed_mult": 1.0, "damage": 1, "reach": 2.75, "dash_cd_mult": 1.0, "max_hp_bonus": 0}
+	stats = {"speed_mult": 1.0, "damage": Items.HAMMER_BASE, "reach": 2.75, "dash_cd_mult": 1.0, "max_hp_bonus": 0}
 	for id in gear:
 		Items.get_def(id).modify(stats)
 

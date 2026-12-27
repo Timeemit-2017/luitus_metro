@@ -34,32 +34,42 @@ func drag_card(from:Rect2, to:Rect2, drop:=true):
 	assert(g.armory.dragging())
 	if drop: mouse_button(to.get_center(),false)
 
-func simulate(slots:Array, points:=2, charm:=0, hp:=5, sockets:={}) -> Dictionary:
+func simulate(slots:Array, points:=2, charm:=0, hp:=50, sockets:={}) -> Dictionary:
 	var frame={3:"hammer",5:"gun",6:"switch"}[slots.size()]
 	var kit={"slots":slots,"sockets":sockets}
 	assert(Program.valid(frame,kit))
-	var actor={"points":points,"capacity":2,"hp":hp,"max_hp":5}
+	var actor={"points":points,"capacity":2,"hp":hp,"max_hp":50}
 	return Program.new().run(frame,kit,actor,charm)
 
 func keys(result) -> Array:
 	return result.effects.map(func(effect):return effect.key)
 
 func logic():
-	var a=simulate(["twice","ready","guide","",""],1,0,5,{1:"round"})
-	var b=simulate(["ready","round","guide","",""],1,0,5,{0:"round"})
+	var powers={"swing":10,"smash":30,"chime":30,"guide":10,"round":30,"info":40,"true":40}
+	for key in powers:
+		assert(Program.CARDS[key].power==powers[key])
+	assert(Rules.projectile_power(10,"guide",2,false)==30)
+	assert(Rules.projectile_power(10,"guide",2,true)==20)
+	assert(Rules.projectile_power(10,"guide",1,true)==10)
+	assert(Rules.projectile_power(23,"round",1,true)==13)
+	assert(Rules.half_power(Rules.projectile_power(50,"round",1,true))==20)
+	assert(keys(simulate(["low","swing",""],2,0,25,{0:"chime"}))==["chime","swing"])
+	assert(keys(simulate(["low","swing",""],2,0,26,{0:"chime"}))==["swing"])
+	var a=simulate(["twice","ready","guide","",""],1,0,50,{1:"round"})
+	var b=simulate(["ready","round","guide","",""],1,0,50,{0:"round"})
 	assert(a.errors.is_empty() and keys(a)==["round","guide"] and a.points==0)
 	assert(b.errors[0].code=="points" and keys(b)==["round"] and b.points==0)
-	a=simulate(["splash","twice","round","follow","guide"],2,0,5,{3:"guide"})
+	a=simulate(["splash","twice","round","follow","guide"],2,0,50,{3:"guide"})
 	assert(a.effects[0].splash and a.effects[1].splash and not a.effects[2].splash and a.effects.size()==4)
 	assert(a.points==0 and a.errors.is_empty())
 	a=simulate(["wounded","swing",""])
 	assert(keys(a)==["swing"] and a.errors.is_empty())
-	a=simulate(["wounded","swing",""],2,0,4)
+	a=simulate(["wounded","swing",""],2,0,40)
 	assert(a.errors[0].code=="null" and a.errors[0].child and a.effects.is_empty())
-	a=simulate(["wounded","swing",""],2,0,4,{0:"chime"})
+	a=simulate(["wounded","swing",""],2,0,40,{0:"chime"})
 	assert(keys(a)==["chime","swing"] and a.points==1)
-	a=simulate(["low","boost","swing"],2,0,2,{0:"swing"})
-	assert(a.points==1 and keys(a)==["swing","swing"] and a.effects[1].power==3)
+	a=simulate(["low","boost","swing"],2,0,20,{0:"swing"})
+	assert(a.points==1 and keys(a)==["swing","swing"] and a.effects[1].power==30)
 	a=simulate(["guide","","round","",""])
 	assert(a.errors[0].slot==1 and keys(a)==["guide"])
 	a=simulate(["splash","","","",""])
@@ -71,7 +81,7 @@ func branches():
 	assert(keys(simulate(slots))==["info","guide","round"])
 	assert(keys(simulate(slots,1))==["guide","round"])
 	assert(keys(simulate(slots,0))==["guide"])
-	var a=simulate(["","splash","round","full","","guide"],2,0,5,{3:"true"})
+	var a=simulate(["","splash","round","full","","guide"],2,0,50,{3:"true"})
 	assert(keys(a)==["round","guide"] and a.points==1 and not a.effects.back().splash)
 	a=simulate(["ready","","","guide","","guide"],0)
 	assert(a.errors.is_empty() and keys(a)==["guide","guide"])
@@ -84,9 +94,9 @@ func branches():
 
 func loops():
 	var slots=["while","ready","guide","",""]
-	assert(keys(simulate(slots,2,0,5,{1:"round"}))==["round","round","guide"])
+	assert(keys(simulate(slots,2,0,50,{1:"round"}))==["round","round","guide"])
 	assert(keys(simulate(slots,0))==["guide"])
-	var a=simulate(["while","ready","round","",""],2,1,5,{1:"guide"})
+	var a=simulate(["while","ready","round","",""],2,1,50,{1:"guide"})
 	assert(keys(a)==["guide"] and a.errors[0].code=="cycle" and not a.errors[0].bypassed)
 	a=simulate(["while","info","guide","",""])
 	assert(a.errors[0].code=="condition" and a.points==2)
@@ -141,13 +151,13 @@ func authority():
 	assert(keys(r.submit(1,9,"basic").program)==["guide","info"])
 	assert(not r.snapshot(1).faulted["switch"])
 	for kind in 3:
-		var foe={"hp":30,"kind":kind,"combat_id":"dummy"}
-		var physical=r.damage(1,foe,3,"gun","physical","round")
-		var magic=r.damage(1,foe,4,"gun","magic","info")
-		var pure=r.damage(1,foe,4,"gun","true","true")
-		assert(physical.amount==[3,3,2][kind] and magic.amount==[4,1,4][kind])
-		assert(pure.amount==4 and pure.resist==0 and pure.school=="true")
-		if kind==1: assert(r.damage(1,foe,2,"pulse").amount==1)
+		var foe={"hp":300,"kind":kind,"combat_id":"dummy"}
+		var physical=r.damage(1,foe,30,"gun","physical","round")
+		var magic=r.damage(1,foe,40,"gun","magic","info")
+		var pure=r.damage(1,foe,40,"gun","true","true")
+		assert(physical.amount==[30,30,20][kind] and magic.amount==[40,10,40][kind])
+		assert(pure.amount==40 and pure.resist==0 and pure.school=="true")
+		if kind==1: assert(r.damage(1,foe,20,"pulse").amount==10)
 	print("PASS validated per-actor equipment, replay, independent drafts, cooldown, damage schools and resistance")
 
 func editor():
@@ -168,7 +178,7 @@ func editor():
 	click(arm.options.swing)
 	assert(arm.kit()==Program.example("hammer",1))
 	press(KEY_H)
-	assert(keys(arm.preview)==["chime","swing"] and g.hp==5)
+	assert(keys(arm.preview)==["chime","swing"] and g.hp==50)
 	press(KEY_ESCAPE)
 	assert(g.pause=="" and g.battle.state()==before)
 	press(KEY_K)
@@ -250,6 +260,20 @@ func load_kit(index:int, slots:Array, charm:=0, sockets:={}):
 	g.aim_cursor=g.art.camera.unproject_position(g.player.position+Vector3(7,g.Battlefield.SHOT_HEIGHT,0))
 
 func live_fire():
+	# A2 spends a cell only when the guide hit leaves exactly 10 HP.
+	g.battle.local_actor.relics.A2={}
+	for life in [39,40,41]:
+		load_kit(1,["guide","","","",""])
+		g.strikes=1
+		g.add_enemy(g.player.position+Vector3.RIGHT*5,2,0)
+		var foe=g.enemies[0]
+		foe.hp=life
+		assert(g.battle.input("basic"))
+		g.battle.fly(0.3)
+		assert(foe.hp==(0 if life==40 else life-30))
+		assert(g.strikes==int(life!=40))
+	g.battle.local_actor.relics.erase("A2")
+	g.strikes=0
 	load_kit(1,["splash","info","","",""])
 	g.add_enemy(g.player.position+Vector3.RIGHT*5,2,0)
 	g.add_enemy(g.player.position+Vector3(5,0,-1.6),1,1)
@@ -262,7 +286,7 @@ func live_fire():
 	assert(g.battle.input("basic"))
 	g.battle.fly(0.3)
 	g.plan.walls.pop_back()
-	assert(primary.hp==0 and side.hp==1 and covered.hp==2 and g.battle.state().points==1)
+	assert(primary.hp==0 and side.hp==10 and covered.hp==20 and g.battle.state().points==1)
 	assert(g.battle.waves.back().style=="splash")
 	load_kit(1,["twice","fan","round","",""])
 	g.battle.local_actor.module=4
@@ -273,7 +297,7 @@ func live_fire():
 	var bullets=g.battle.bullets
 	assert(bullets[0].dir.dot(bullets[1].dir)<0.99 and bullets[3].delay>0)
 	g.battle.fly(0.3)
-	assert(target.hp==2 and g.battle.state().points==1)
+	assert(target.hp==20 and g.battle.state().points==1)
 	g.battle.local_actor.module=0
 	load_kit(1,["thrice","round","guide","",""])
 	g.add_enemy(g.player.position+Vector3.RIGHT*5,2,0)

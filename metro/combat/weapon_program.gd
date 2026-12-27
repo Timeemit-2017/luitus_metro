@@ -12,26 +12,26 @@ const MOD = "定语"
 const TEST = "条件"
 const LOOP = "循环"
 const CARDS = {
-	"swing":{"name":"挥击","type":VERB,"for":"hammer","cost":0,"power":1,"school":"physical","tip":"物理 1 · 击中锤击范围内所有可见敌人"},
-	"smash":{"name":"重锤","type":VERB,"for":"hammer","cost":1,"power":3,"school":"physical","tip":"物理 3 · 击中锤击范围内所有可见敌人"},
-	"chime":{"name":"谐振","type":VERB,"for":"hammer","cost":1,"power":3,"school":"magic","tip":"法术 3 · 从锤头向周围释放冲击波"},
-	"guide":{"name":"引导弹","type":VERB,"for":"gun","cost":0,"power":1,"school":"magic","tip":"法术 1 · 对能量体共振，基础伤害变为 3"},
-	"round":{"name":"普通子弹","type":VERB,"for":"gun","cost":1,"power":3,"school":"physical","tip":"物理 3 · 对付法抗高的异常实体"},
-	"info":{"name":"信息子弹","type":VERB,"for":"gun","cost":1,"power":4,"school":"magic","tip":"法术 4 · 一发可击倒满血能量体"},
-	"true":{"name":"真伤子弹","type":VERB,"for":"gun","cost":2,"power":4,"school":"true","tip":"真实 4 · 忽略双抗，仍会被掩体挡住"},
-	"splash":{"name":"溅射","type":MOD,"for":"gun","tip":"撞点 2.6 米内其他可见敌人受一半伤害"},
-	"fan":{"name":"群攻","type":MOD,"for":"gun","tip":"三向散射，每弹伤害减半，费用只扣一次"},
-	"long":{"name":"长柄","type":MOD,"for":"hammer","tip":"这一段的锤击半径增加 1.75 米"},
-	"boost":{"name":"加压","type":MOD,"tip":"每段多消耗 1 点技力，基础伤害加 2"},
-	"ready":{"name":"有余量","type":TEST,"tip":"当前至少有 1 点技力"},
-	"full":{"name":"满载","type":TEST,"tip":"当前技力等于上限"},
-	"low":{"name":"背水","type":TEST,"tip":"当前生命不超过上限的一半"},
-	"follow":{"name":"补射","type":TEST,"tip":"本次攻击已经成功执行过至少一个谓词"},
-	"faulted":{"name":"上次报错","type":TEST,"tip":"这把武器上次攻击发生过报错，含已旁路的报错"},
-	"wounded":{"name":"伤后应答","type":TEST,"tip":"当前生命低于上限"},
-	"twice":{"name":"双发","type":LOOP,"count":2,"tip":"重复下一个完整表达式 2 次，每次独立扣费"},
-	"thrice":{"name":"三发","type":LOOP,"count":3,"tip":"重复下一个完整表达式 3 次，每次独立扣费"},
-	"while":{"name":"条件循环","type":LOOP,"tip":"循环下一张条件牌的支路，每轮重读条件"}
+	"swing":{"name":"挥击","type":VERB,"for":"hammer","cost":0,"power":10,"school":"physical","tip":"对锤击范围内无遮挡的怪物各造成 10 点基础物理伤害"},
+	"smash":{"name":"重锤","type":VERB,"for":"hammer","cost":1,"power":30,"school":"physical","tip":"对锤击范围内无遮挡的怪物各造成 30 点基础物理伤害"},
+	"chime":{"name":"谐振","type":VERB,"for":"hammer","cost":1,"power":30,"school":"magic","tip":"对锤击范围内无遮挡的怪物各造成 30 点基础法术伤害","guide":"以自身为中心释放冲击波，对锤击范围内无遮挡的怪物各造成 30 点基础法术伤害。"},
+	"guide":{"name":"引导弹","type":VERB,"for":"gun","cost":0,"power":10,"school":"magic","tip":"造成 10 点基础法术伤害，直击能量体时增加 20 点","guide":"造成 10 点基础法术伤害。直击能量体时先增加 20 点，再计算群攻和溅射的伤害。"},
+	"round":{"name":"普通子弹","type":VERB,"for":"gun","cost":1,"power":30,"school":"physical","tip":"发射 1 枚子弹，造成 30 点基础物理伤害"},
+	"info":{"name":"信息子弹","type":VERB,"for":"gun","cost":1,"power":40,"school":"magic","tip":"发射 1 枚子弹，造成 40 点基础法术伤害"},
+	"true":{"name":"真伤子弹","type":VERB,"for":"gun","cost":2,"power":40,"school":"true","tip":"造成 40 点基础真实伤害，忽略抗性和护甲","guide":"造成 40 点基础真实伤害。子弹可被掩体挡住，但会忽略物理抗性、法术抗性和护甲。"},
+	"splash":{"name":"溅射","type":MOD,"for":"gun","tip":"溅射半径 2.6 米，伤害减半后按 10 点向上取整","guide":"波及直击目标周围 2.6 米内无遮挡的其他怪物。整十伤害减半后按 10 点向上取整。"},
+	"fan":{"name":"群攻","type":MOD,"for":"gun","tip":"三向散射，每发伤害减半后按 10 点向上取整","guide":"3 枚子弹相邻夹角为 15°，技力只扣 1 次。整十伤害减半后按 10 点向上取整。"},
+	"long":{"name":"长柄","type":MOD,"for":"hammer","tip":"本段锤击半径增加 1.75 米","guide":"本段锤击半径增加 1.75 米。装备伸缩锤柄时，半径从 4 米增至 5.75 米。"},
+	"boost":{"name":"加压","type":MOD,"tip":"受修饰的谓词多消耗 1 点技力，基础伤害增加 20 点"},
+	"ready":{"name":"有余量","type":TEST,"tip":"当前技力至少为 1 点","guide":"当前技力至少为 1 点。条件成立后，若技力不足以执行支路中的谓词，仍会报错。"},
+	"full":{"name":"满载","type":TEST,"tip":"当前技力等于技力上限"},
+	"low":{"name":"背水","type":TEST,"tip":"当前生命值不超过生命上限的一半"},
+	"follow":{"name":"补射","type":TEST,"tip":"本次攻击已成功执行至少 1 个谓词，无需命中","guide":"本次攻击已成功执行过谓词，无需命中。道岔枪首槽最先判定，此条件在该槽始终不成立。"},
+	"faulted":{"name":"上次报错","type":TEST,"tip":"这把武器上次攻击发生过报错，包括已旁路的报错","guide":"这把武器上次攻击发生过报错，包含旁路夹跳过的报错。每把武器独立记录。"},
+	"wounded":{"name":"伤后应答","type":TEST,"tip":"当前生命值低于生命上限"},
+	"twice":{"name":"双发","type":LOOP,"count":2,"tip":"下一个完整表达式共执行 2 次，每次单独结算技力","guide":"下一个完整表达式共执行 2 次。每次重新判断条件，按实际执行的谓词消耗技力。"},
+	"thrice":{"name":"三发","type":LOOP,"count":3,"tip":"下一个完整表达式共执行 3 次，每次单独结算技力","guide":"下一个完整表达式共执行 3 次。每次重新判断条件，按实际执行的谓词消耗技力。"},
+	"while":{"name":"条件循环","type":LOOP,"tip":"每轮判断下一张条件牌，条件成立时执行其支路","guide":"每轮判断条件，成立则执行子槽，否则继续主路。未消耗技力且条件仍成立时触发死循环报错。"}
 }
 const EXAMPLES = {
 	"hammer":[
@@ -197,7 +197,7 @@ func _eval(expr:Dictionary, mods:Dictionary) -> bool:
 			if cost>_result.points: return _fault("points",slot,expr.get("child",false))
 			_result.points-=cost
 			_result.effects.append({"key":key,"slot":slot,"school":card.school,"cost":cost,
-				"power":card.power+2*int(mods.has("boost")), "splash":mods.has("splash"),
+				"power":card.power+(20 if mods.has("boost") else 0), "splash":mods.has("splash"),
 				"fan":mods.has("fan"),"long":mods.has("long")})
 		MOD:
 			var scoped = mods.duplicate()

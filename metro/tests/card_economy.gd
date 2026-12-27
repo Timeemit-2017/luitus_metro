@@ -111,12 +111,12 @@ func conditions():
 		if not Program.is_condition(key): continue
 		var kit={"slots":[key,"guide","","",""],"sockets":{0:"round"}}
 		assert(Program.valid("gun",kit))
-		var a={"hp":1,"max_hp":5,"points":2,"capacity":2,"faulted":{"gun":true}}
+		var a={"hp":10,"max_hp":50,"points":2,"capacity":2,"faulted":{"gun":true}}
 		if key=="follow":
 			kit={"slots":["guide",key,"guide","",""],"sockets":{1:"round"}}
 		var on=Program.new().run("gun",kit,a,0)
 		assert(on.errors.is_empty() and on.effects[-2].key=="round" and on.effects[-1].key=="guide")
-		a.hp=5
+		a.hp=50
 		a.points=0
 		a.faulted.gun=false
 		var off=Program.new().run("gun",{"slots":[key,"guide","","",""],"sockets":{0:"round"}},a,0)
@@ -236,10 +236,10 @@ func rewards():
 	g.enter(station,Rooms.CAR,0)
 	g.clear_mobs()
 	g.add_enemy(g.player.position+Vector3.RIGHT,0,0)
-	g.battle.strike(g.enemies[0],1,10,"hammer")
+	g.battle.strike(g.enemies[0],1,100,"hammer")
 	assert(count_cards()==12)
 	g.add_enemy(g.player.position+Vector3.RIGHT,0,0)
-	g.battle.strike(g.enemies[0],1,10,"hammer")
+	g.battle.strike(g.enemies[0],1,100,"hammer")
 	assert(count_cards()==12)
 	g.riding={}
 	print("PASS reserve enemies, clear once per phase, paired chest choice and cancel, tunnel supply, car reward once")
@@ -299,9 +299,9 @@ func relics():
 	assert(g.clear_relics(false)==2 and g.clear_relics(false)==0)
 	g.area=Rail.PLATFORMS[g.rail.primary(2)]
 	g.medkits=2
-	g.hp=2
-	assert(g.take_damage("train",2) and g.hp==1 and g.medkits==1)
-	g.hp=5
+	g.hp=20
+	assert(g.take_damage("train",20) and g.hp==10 and g.medkits==1)
+	g.hp=50
 	p.points=2
 	g.strikes=0
 	g.add_enemy(g.player.position+Vector3.RIGHT*3,2,0)
@@ -323,9 +323,9 @@ func relics():
 	g.enemies[0].windup=0.3
 	g.add_enemy(g.player.position+Vector3.RIGHT*4,1,3)
 	g.battle.hammer()
-	assert(g.enemies.size()==1 and g.enemies[0].hp==1)
-	g.hp=1
-	assert(not g.take_damage("enemy",1) and g.hp==0 and g.medkits==1)
+	assert(g.enemies.size()==1 and g.enemies[0].hp==10)
+	g.hp=10
+	assert(not g.take_damage("enemy",10) and g.hp==0 and g.medkits==1)
 	print("PASS all eight purchased relics, interruption, lethal protection and limited payouts")
 
 func capture(folder:String):

@@ -85,7 +85,7 @@ func add(id:String,pos:Vector3):
 func solo(id:String,distance:=4.0):
 	g.clear_mobs()
 	g.invuln=0
-	g.hp=5
+	g.hp=50
 	g.player.position=HERE
 	return add(id,HERE+Vector3.RIGHT*distance)
 
@@ -100,20 +100,24 @@ func defenses():
 	for key in Bestiary.BOOK:
 		var m=solo(key)
 		for school in ["physical","magic","true"]:
-			for base in [1,3,4]:
+			for base in [10,30,40]:
 				m.hp=m.max_hp
 				var event=r.damage(1,m,base,"gun",school)
 				var expected=base
-				if school!="true":expected=maxi(1,roundi(base*(100-m.spec[school])/100.0)-m.spec.armor)
+				if school!="true":
+					# Round in the original units before scaling the result.
+					var old_hit=roundi((base/10.0)*(100-m.spec[school])/100.0)
+					var old_armor=roundi(m.spec.armor/10.0)
+					expected=maxi(1,old_hit-old_armor)*10
 				assert(event.amount==expected)
 	var gate=solo("gate",1.5)
-	assert(r.damage(1,gate,3,"gun","physical").amount==2)
+	assert(r.damage(1,gate,30,"gun","physical").amount==20)
 	actions.begin(gate,HERE)
-	assert(r.damage(1,gate,3,"gun","physical").amount==3)
+	assert(r.damage(1,gate,30,"gun","physical").amount==30)
 	for key in ["gate","copy","shell"]:
 		var m=solo(key)
 		actions.begin(m,HERE)
-		g.battle.strike(m,1,1,"hammer")
+		g.battle.strike(m,1,10,"hammer")
 		assert(m.windup==0 and m.stun>0 and m.casts==0)
 		assert(m.push.is_zero_approx()==(key!="gate"))
 	print("PASS physical, magic, flat armor, minimum damage, true damage, windup interruption and knockback")
@@ -130,21 +134,21 @@ func illusions():
 	g.player.position=HERE+Vector3.RIGHT*2
 	for i in 3:
 		if not m.lunge.is_zero_approx():actions.lunge(m,0.05)
-	assert(g.hp==4 and not m.returning)
+	assert(g.hp==40 and not m.returning)
 	m=solo("return")
 	cast(m)
 	g.player.position.z+=2
 	for i in 5:actions.lunge(m,0.05)
-	g.battle.strike(m,1,1,"hammer")
+	g.battle.strike(m,1,10,"hammer")
 	assert(m.windup==0 and not m.returning and m.lunge==Vector3.ZERO)
 	m=solo("copy")
 	cast(m)
 	actions.tick(1.4)
-	assert(g.hp==5)
+	assert(g.hp==50)
 	actions.tick(0.06)
-	assert(g.hp==4 and actions.marks.is_empty())
+	assert(g.hp==40 and actions.marks.is_empty())
 	cast(m)
-	g.battle.strike(m,1,3,"hammer")
+	g.battle.strike(m,1,30,"hammer")
 	assert(actions.marks.is_empty())
 	m=solo("monitor")
 	assert(Bestiary.reach(m,true)==8 and Bestiary.reach(m,false)==4.6)
@@ -155,35 +159,41 @@ func illusions():
 func entities():
 	var m=solo("pump",1.5)
 	cast(m)
-	assert(g.hp==4 and is_equal_approx(g.player.position.x,HERE.x-2.4))
+	assert(g.hp==40 and is_equal_approx(g.player.position.x,HERE.x-2.4))
 	m=solo("winch")
 	cast(m)
-	assert(g.hp==4 and is_equal_approx(g.player.position.x,HERE.x+2.5))
+	assert(g.hp==40 and is_equal_approx(g.player.position.x,HERE.x+2.5))
 	m=solo("winch")
 	g.invuln=1
 	cast(m)
-	assert(g.hp==5 and g.player.position==HERE)
+	assert(g.hp==50 and g.player.position==HERE)
 	m=solo("drill")
 	cast(m)
-	assert(g.hp==3)
+	assert(g.hp==30)
 	m=solo("drill")
 	actions.begin(m,HERE)
 	g.player.position.z+=2.3
 	actions.release(m)
-	assert(g.hp==5)
+	assert(g.hp==50)
 	m=solo("drill")
 	g.plan.wall(3,-3,0.6,2,2,"cover")
 	cast(m)
-	assert(g.hp==5)
+	assert(g.hp==50)
 	g.plan.walls.pop_back()
 	g.plan.obstacles.pop_back()
 	m=solo("nursery",1.5)
 	var friend=add("scrap",HERE+Vector3.RIGHT*3.0)
-	friend.hp=1
-	m.hp=2
+	friend.hp=10
+	var wounded=add("arc",HERE+Vector3.RIGHT*2.0)
+	wounded.hp=20
+	var nearly_full=add("gate",HERE+Vector3.RIGHT*2.5)
+	nearly_full.hp=35
+	m.hp=20
 	cast(m)
 	actions.tick(1.81)
-	assert(friend.hp==2 and friend.unit.hp==2 and m.hp==2)
+	assert(friend.hp==20 and friend.unit.hp==20 and m.hp==20)
+	assert(wounded.hp==30 and wounded.unit.hp==30)
+	assert(nearly_full.hp==40 and nearly_full.unit.hp==40)
 	print("PASS pressure and cable displacement, invulnerability, delayed drill dodge, cover and ally-only irrigation")
 
 func energy():
@@ -192,30 +202,30 @@ func energy():
 	assert(g.battle.bullets.size()==3 and m.rays.size()==3)
 	for i in 3:assert(g.battle.bullets[i].dir.is_equal_approx(m.rays[i].dir))
 	g.battle.fly(0.6)
-	assert(g.hp==3)
+	assert(g.hp==30)
 	m=solo("tide")
 	cast(m)
 	assert(m.rays.size()==2 and m.casts==1)
 	g.battle.fly(0.6)
-	assert(g.hp==5)
+	assert(g.hp==50)
 	cast(m)
 	assert(m.rays.size()==1 and m.unit.casts==2)
 	g.battle.fly(0.6)
-	assert(g.hp==3)
+	assert(g.hp==30)
 	m=solo("bell")
 	g.battle.local_actor.points=1
 	g.battle.fields[1]={"pos":HERE,"time":2.0}
 	cast(m)
 	g.battle.fly(0.6)
-	assert(g.hp==5 and g.battle.local_actor.points==1 and g.battle.bullets.is_empty())
+	assert(g.hp==50 and g.battle.local_actor.points==1 and g.battle.bullets.is_empty())
 	g.battle.fields.clear()
 	cast(m)
 	g.battle.fly(0.6)
-	assert(g.hp==3 and g.battle.local_actor.points==0)
+	assert(g.hp==30 and g.battle.local_actor.points==0)
 	g.battle.local_actor.points=1
 	cast(m)
 	g.battle.fly(0.6)
-	assert(g.hp==3 and g.battle.local_actor.points==1)
+	assert(g.hp==30 and g.battle.local_actor.points==1)
 	print("PASS fan preview and damage, alternating tide, absorption, skill drain and immunity")
 
 func aggregation():
@@ -228,23 +238,23 @@ func aggregation():
 	var coins=g.coins
 	m.body.position=HERE+Vector3.RIGHT*4
 	g.player.position=HERE
-	g.battle.strike(m,1,1,"gun")
-	assert(m.species=="shell" and m.hp==1)
+	g.battle.strike(m,1,10,"gun")
+	assert(m.species=="shell" and m.hp==10)
 	cast(m)
 	assert(m.casts==1 and m.unit.casts==1)
 	g.enter(2,Rooms.HALL,platform)
 	g.enter(2,platform,Rooms.HALL)
 	m=g.enemies[0]
-	assert(m.hp==1 and m.casts==1 and m.combat_id==identity)
+	assert(m.hp==10 and m.casts==1 and m.combat_id==identity)
 	cast(m)
-	assert(m.species=="gate" and m.hp==1 and m.kind==1 and m.max_hp==4)
+	assert(m.species=="gate" and m.hp==10 and m.kind==1 and m.max_hp==40)
 	assert(g.threats.count(2,platform)==count and g.coins==coins)
 	g.enter(2,Rooms.HALL,platform)
 	g.enter(2,platform,Rooms.HALL)
 	m=g.enemies[0]
-	assert(m.species=="gate" and m.hp==1 and m.combat_id==identity)
-	g.battle.strike(m,1,1,"gun")
-	g.battle.strike(m,1,1,"gun")
+	assert(m.species=="gate" and m.hp==10 and m.combat_id==identity)
+	g.battle.strike(m,1,10,"gun")
+	g.battle.strike(m,1,10,"gun")
 	assert(g.coins==coins+1 and g.threats.count(2,platform)==count-1)
 	print("PASS two discharges, aggregation with retained HP and identity, revisit and single payout")
 
@@ -296,13 +306,13 @@ func trials():
 		assert(g.enemies.size()==(2 if key=="nursery" else 1))
 		assert(g.plan.constrain(m.body.position).is_equal_approx(m.body.position))
 		if key=="nursery":
-			assert(g.enemies[1].hp==1 and g.enemies[1].body.position.distance_to(m.body.position)<4)
+			assert(g.enemies[1].hp==10 and g.enemies[1].body.position.distance_to(m.body.position)<4)
 		if key=="rime":assert(m.body.position.z<6 and g.player.position.z>6)
 		for i in 100:
 			g.advance(0.05)
-			if g.hp<5:break
-		assert(g.hp<5 or key=="tide","no attack in trial: "+key)
-		g.hp=5
+			if g.hp<50:break
+		assert(g.hp<50 or key=="tide","no attack in trial: "+key)
+		g.hp=50
 	g.free()
 	g=NIGHT.instantiate()
 	root.add_child(g)

@@ -140,10 +140,10 @@ func update(g,dt):
 			for door in train.doors:door[0].position.x=door[1]+door[2]*0.49
 		if absf(x-p.x)<TRAIN_HALF_LENGTH and absf(p.z-rail_z[track])<2.18 and last_hit[track]!=depart:
 			last_hit[track]=depart
-			var rescued=g.take_damage("train/%d"%s.id,2)
+			var rescued=g.take_damage("train/%d"%s.id,20)
 			g.invuln=1.6
 			g.dash=0
 			g.player.position.z=-8.3 if track==0 else 8.3
-			if not rescued:g.notify("被列车撞伤  -2 生命")
+			if not rescued:g.notify("被列车撞伤  -20 生命")
 			if g.hp==0:g.finish(false)
 	if warnings:warning="   /   ".join(warnings)+"   ·   请退到黄线外侧"

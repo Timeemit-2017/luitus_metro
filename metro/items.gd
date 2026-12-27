@@ -1,5 +1,12 @@
 extends RefCounted
 
+const HAMMER_BASE = 10
+const HAMMER_BONUS = 10
+const CELL_BONUS = 10
+const COAT_BONUS = 20
+const KIT_HEAL = 30
+const CAR_HEAL = 20
+
 class ItemEffect:
 	var id = ""
 	var title = ""
@@ -36,20 +43,20 @@ class Hammer extends ItemEffect:
 	func _init():
 		id = "hammer"
 		title = "重型锤头"
-		desc = "每次挥击造成 2 点伤害"
+		desc = "每段锤击的基础伤害增加 %d 点"%HAMMER_BONUS
 
 	func modify(stats):
-		stats["damage"] = 2
+		stats["damage"] += HAMMER_BONUS
 
 
 class Coat extends ItemEffect:
 	func _init():
 		id = "coat"
 		title = "绝缘外套"
-		desc = "生命上限增加 2 点，并回满"
+		desc = "生命上限增加 %d 点并回满生命"%COAT_BONUS
 
 	func modify(stats):
-		stats["max_hp_bonus"] += 2
+		stats["max_hp_bonus"] += COAT_BONUS
 
 	func on_equip(owner):
 		owner.hp = owner.max_hp
@@ -98,10 +105,10 @@ class Supplies:
 		charges=power
 		if kits==0:
 			title="强击电芯 × %d"%charges
-			desc="挥锤伤害 +1，命中才消耗"
+			desc="挥锤首次命中的一段基础伤害 +%d"%CELL_BONUS
 		elif charges==0:
 			title="急救包 × %d"%kits
-			desc="按 H 回复 3 点生命，可留到以后"
+			desc="按 H 恢复最多 %d 点生命"%KIT_HEAL
 		else:
 			title="应急套装"
 			if kits>=3:

@@ -19,12 +19,13 @@ var dispatch = Dispatch.new()
 var armory = preload("res://ui/armory.gd").new()
 var guide = preload("res://ui/monster_guide.gd").new()
 var passive_time := 0.0
+var passive_heal := 0
 var release_attack := false
 var portrait_light:OmniLight3D
 var battle = Battlefield.new(self)
 var last_attacker = ""
 var seat_map = false
-const BASE_HP = 5
+const BASE_HP = Rules.BASE_HP
 const Rooms = preload("res://rooms.gd")
 const WORK = Rooms.JOBS
 var plan=Rooms.new()
@@ -455,7 +456,7 @@ func action():
 		if stop==5:
 			var line=rail.primary(stop)
 			return "进入 "+Rail.CODES[line]+" 线隧道 · 往"+Rail.NAMES[rail.service(stop,line,0,t).next]
-		if stop==2:return "休整 · 恢复 2 点生命"
+		if stop==2:return "休整 · 恢复最多 20 点生命"
 	return s.title
 
 func interact():
@@ -621,7 +622,7 @@ func job():
 	used.append(stop)
 	if stop in [1,3]:box=true
 	elif stop==4:meds=true
-	else:hp=mini(max_hp,hp+2)
+	else:hp=mini(max_hp,hp+20)
 	notify("已取得"+WORK[stop] if stop in [1,3,4] else "稍作休整，恢复了体力")
 
 func drop_to_track():
@@ -679,7 +680,7 @@ func choose(i):
 
 func use_medkit():
 	if medkits<=0 or hp>=max_hp or waiting>t:return
-	var heal=mini(3,max_hp-hp)
+	var heal=mini(Items.KIT_HEAL,max_hp-hp)
 	medkits-=1
 	hp+=heal
 	notify("使用急救包 · 生命 +%d"%heal)
@@ -838,7 +839,7 @@ func _unhandled_input(e):
 			swap_last_item()
 			traded.append(riding.id)
 		if k==KEY_1 and not riding.id in serviced and hp<max_hp:
-			hp=mini(hp+2,max_hp)
+			hp=mini(hp+Items.CAR_HEAL,max_hp)
 			serviced.append(riding.id)
 		if k in [KEY_ESCAPE,KEY_E]:pause=""
 		return
@@ -1037,13 +1038,16 @@ func defeat(m,event):
 		gain_card("clear/%d/%d/%d"%[threats.phase,stop,area])
 		var slot=(stop+area+threats.phase)%Rules.SKILLS.size()
 		var reward=battle.rules.award_chip(event.actor_id,Rules.SKILLS[slot],true)
-		if reward.restored>0:passive_time=1.65
+		if reward.restored>0:
+			passive_heal=reward.restored
+			passive_time=1.65
 		var extra=clear_relics(reward.coins>0)
 		var chip=Rules.NAMES[slot]+("已满级 · 金币 +%d"%reward.coins if reward.coins else "升至 %d 级"%reward.level)
 		if extra>0: chip+="  藏品 +%d 金币"%extra
 		if threats.count(stop)==0:
-			if threats.phase==1:hp=mini(max_hp,hp+2)
-			notify(chip+"   /   全站已清空 · 长椅可用"+(" · 生命 +2" if threats.phase==1 else ""),4)
+			var healed=mini(max_hp-hp,20) if threats.phase==1 else 0
+			hp+=healed
+			notify(chip+"   /   全站已清空 · 长椅可用"+(" · 生命 +%d"%healed if healed else ""),4)
 		else:notify(chip+"   /   本区安全 · 全站剩余 %d"%threats.count(stop),4)
 	if enemies.is_empty():
 		# A cleared room must be safe to wait in immediately.
@@ -1056,17 +1060,17 @@ func defeat(m,event):
 func clear_relics(duplicate_chip:bool) -> int:
 	var owned=battle.local_actor.relics
 	if owned.has("B2"):
-		stamina=minf(100,stamina+26)
+		stamina=minf(100,stamina+Market.Effects.B2_STAMINA)
 		tired=false
 	var extra=0
 	if owned.has("C1"):
 		var cleared=owned.C1.get_or_add(stop,[])
 		if area not in cleared:
 			cleared.append(area)
-			if cleared.size()==3: extra+=2
+			if cleared.size()==Market.Effects.C1_ZONES: extra+=Market.Effects.C1_COINS
 	if owned.has("C5") and duplicate_chip and owned.C5.get(stop,-1)!=threats.phase:
 		owned.C5[stop]=threats.phase
-		extra+=2
+		extra+=Market.Effects.C5_BONUS
 	coins+=extra
 	return extra
 
@@ -1076,13 +1080,13 @@ func take_damage(source_id:String,amount:int,drain:=0) -> bool:
 	if hp>0 and amount>=hp and medkits>0 and owned.has("B5") and owned.B5.get("phase",-1)!=threats.phase:
 		owned.B5.phase=threats.phase
 		medkits-=1
-		amount=hp-1
+		amount=maxi(0,hp-Market.Effects.B5_RETAIN)
 		saved=true
-		notify("急救包快拆扣  /  急救包 -1，保留 1 点生命")
+		notify("急救包快拆扣  /  急救包 -1，保留 %d 点生命"%(hp-amount))
 	battle.rules.hurt_actor(Battlefield.LOCAL_ID,source_id,amount,drain)
 	return saved
 
-func hurt_player(source_id,amount:=1,drain:=0) -> bool:
+func hurt_player(source_id,amount:int,drain:=0) -> bool:
 	if invuln>0 or hp<=0:return false
 	last_attacker=source_id
 	var before=battle.local_actor.points
@@ -1567,7 +1571,7 @@ func test_concourses():
 	assert(not art.markers.switch.visible)
 	unlocked.clear()
 	enter(2,Rooms.ANNEX,Rooms.HALL)
-	hp=1
+	hp=10
 	at_site("stash")
 	assert(medkits==1 and hp==max_hp)
 	at_site("hall")
@@ -1655,14 +1659,14 @@ func run_test():
 	assert(pause=="")
 	test_ride(0)
 	assert(riding.next==1)
-	hp=3
+	hp=30
 	at_site("pack")
 	assert(pause=="pack")
 	var key=InputEventKey.new()
 	key.pressed=true
 	key.keycode=KEY_1
 	_unhandled_input(key)
-	assert(hp==5)
+	assert(hp==50)
 	pause=""
 	test_wait(0)
 	assert(stop==1 and t==180)
@@ -1792,13 +1796,13 @@ func run_test():
 	assert(enemies.is_empty())
 	var saved_gear=loadout.gear.duplicate()
 	set_gear(["boots","coat"])
-	assert(max_hp==7 and is_equal_approx(loadout.speed(6.5),8.45))
+	assert(max_hp==70 and is_equal_approx(loadout.speed(6.5),8.45))
 	set_gear(["boots"])
-	assert(max_hp==5 and hp<=5)
+	assert(max_hp==50 and hp<=50)
 	set_gear(["coat"])
-	hp=1
+	hp=10
 	Items.get_def("coat").on_equip(self)
-	assert(hp==7)
+	assert(hp==70)
 	set_gear(["battery"])
 	assert(loadout.has_ability("offline_power"))
 	set_gear(saved_gear)
@@ -1836,14 +1840,14 @@ func test_sprites():
 	yaw=original_yaw
 	start_swing()
 	for i in 5:fight(0.033,Vector3.ZERO)
-	assert(mob.hp==2 and winding and driver.action=="attack")
+	assert(mob.hp==20 and winding and driver.action=="attack")
 	fight(0.02,Vector3.ZERO)
-	assert(mob.hp==1 and not winding and mob.sprite.action=="hurt")
+	assert(mob.hp==10 and not winding and mob.sprite.action=="hurt")
 	var contact_frame=driver.frame
 	fight(0.05,Vector3.ZERO)
-	assert(driver.frame==contact_frame and mob.hp==1)
+	assert(driver.frame==contact_frame and mob.hp==10)
 	for i in 12:fight(0.025,Vector3.ZERO)
-	assert(mob.hp==1 and hit<=0.0)
+	assert(mob.hp==10 and hit<=0.0)
 	mob.body.position=player.position+Vector3.RIGHT*1.8
 	attack()
 	assert(enemies.is_empty() and fallen.size()==1 and mob.sprite.action=="fall")
@@ -1871,10 +1875,10 @@ func test_edits_and_combat():
 	m.body.position=Vector3(5,0,0)
 	player.position=Vector3(7,0,0)
 	attack()
-	assert(m.hp==2 and impacts.is_empty())
+	assert(m.hp==20 and impacts.is_empty())
 	player.position=Vector3(3,0,0)
 	attack()
-	assert(m.hp==1 and m.flash>0 and m.stun>0 and impacts.size()==1)
+	assert(m.hp==10 and m.flash>0 and m.stun>0 and impacts.size()==1)
 	hit_stop=0
 	fight(0.04)
 	assert(m.body.position.x>5 and m.body.position.x<5.1)
@@ -1917,10 +1921,10 @@ func test_tunnel():
 	assert(art.trains[0].node.visible and hp==start_hp)
 	player.position=Vector3(0,0,-3)
 	tunnel.update(self,0)
-	assert(hp==start_hp-2)
+	assert(hp==start_hp-20)
 	t+=2.0
 	tunnel.update(self,0)
-	assert("通过中" in tunnel.warning and hp==start_hp-2)
+	assert("通过中" in tunnel.warning and hp==start_hp-20)
 	player.position=saved
 	interact()
 	assert(area==Rooms.SIDE)
@@ -1962,8 +1966,8 @@ func test_tunnel():
 	add_enemy(player.position+Vector3.RIGHT,2,0)
 	add_enemy(player.position+Vector3.LEFT,2,1)
 	attack()
-	# Both energy targets resist half of the three physical damage.
-	assert(strikes==11 and enemies[0].hp==2 and enemies[1].hp==2)
+	# 30 physical damage against 50% resistance still deals 20.
+	assert(strikes==11 and enemies[0].hp==20 and enemies[1].hp==20)
 	clear_mobs()
 	print("PASS supply choices, persistence, healing, full loadout and one charge per landed swing")
 	set_gear([])

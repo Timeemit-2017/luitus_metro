@@ -3,7 +3,7 @@ const Rooms=preload("res://rooms.gd")
 const Rail=preload("res://rail.gd")
 const Bestiary=preload("res://combat/bestiary.gd")
 const NAMES=["余震","增援","停电"]
-const EVENTS=["清除区域怪物可恢复任务柜供电","全站出现增援，清空一站恢复 2 点生命","应急供电中断，敌人加速，清区可开柜"]
+const EVENTS=["清除区域怪物可恢复任务柜供电","全站出现增援，清空一站恢复 20 点生命","应急供电中断，敌人加速，清区可开柜"]
 # Same totals across seeds. Type and placement can still vary.
 const HALL_COUNTS=[2,4,4,3,3,3]
 const WING_COUNTS=[1,3,5,2,3,2]
@@ -108,7 +108,7 @@ func trial_room(species:String) -> Vector2i:
 	if species=="nursery":
 		var ally=unit(points[1][0],"scrap")
 		ally.reserve=false
-		ally.hp=1
+		ally.hp=10
 		group.append(ally)
 	groups[station][zone]=group
 	return Vector2i(station,zone)

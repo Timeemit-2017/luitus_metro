@@ -97,7 +97,7 @@ func can_apply(next:Dictionary) -> bool:
 	return Pool.shortage(actor,all_kits)==""
 
 func cycle_life():
-	trial.hp=trial.hp-1 if trial.hp>1 else actor.max_hp
+	trial.hp=trial.hp-10 if trial.hp>10 else actor.max_hp
 	refresh()
 
 func cycle_points():
@@ -504,7 +504,7 @@ func direct_damage(kind:int) -> int:
 	for i in preview.effects.size():
 		var effect=preview.effects[i]
 		var power:int=effect.power
-		if frame()=="hammer": power+=ui.game.loadout.damage()-1+int(i==0 and ui.game.strikes>0)
+		if frame()=="hammer": power=Rules.hammer_power(power,ui.game.loadout.damage(),i==0 and ui.game.strikes>0)
 		else: power=Rules.projectile_power(power,effect.key,kind,effect.fan)
 		total+=Rules.after_resist(power,Rules.RESISTS[kind].get(effect.school,0))
 	return total

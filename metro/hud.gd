@@ -237,9 +237,13 @@ func vitals(p):
 		rect(299,679,12,4,AQUA)
 		rect(303,675,4,12,AQUA)
 		label(str(g.medkits),320,687,16,AQUA,true)
-	var segment=(width+4.0)/g.max_hp
-	for i in g.max_hp:
-		rect(left+segment*i,697,segment-4,10,RED if i<g.hp else Color("402f36"))
+	# A continuous fill supports individual points. Keep the original ten-HP divisions.
+	var bar_width=width-58
+	rect(left,697,bar_width,10,Color("402f36"))
+	rect(left,697,bar_width*g.hp/g.max_hp,10,RED)
+	for mark in range(10,g.max_hp,10):
+		rect(left+roundf(bar_width*mark/g.max_hp)-1,697,2,10,BG)
+	mid("%d/%d"%[g.hp,g.max_hp],left+width-25,707,15,INK,true)
 	rect(left,712,width,6,Color("30454c"))
 	rect(left,712,width*g.stamina/100.0,6,GOLD if g.stamina<26 else AQUA)
 	rect(left+width*0.26,712,2,6,BG)
@@ -249,7 +253,7 @@ func vitals(p):
 		action_icon(SKILL_ICONS[op],Rect2(left+i*pitch,726,pitch-gap,46),ready,false,p.cd[op],Rules.COOLDOWN[op])
 	if g.passive_time>0 and p.member>=0:
 		var role=g.Crew.ROLES[p.member]
-		var reward="技力 +1" if p.member==g.Crew.Member.LIN else "生命 +1"
+		var reward="技力 +1" if p.member==g.Crew.Member.LIN else "生命 +%d"%g.passive_heal
 		rect(144,600,216,32,SHADE)
 		label(role.skill+"   "+reward,155,622,16,role.color,true)
 	elif g.strikes>0:
@@ -343,7 +347,7 @@ func combat():
 		var pos=screen(m.body.position+Vector3.UP*(2.75*m.body.scale.x))
 		if pos.y < -36 or pos.y>798 or pos.x<0 or pos.x>1440:continue
 		pos.y=maxf(pos.y,111 if pos.x<274 else 42)
-		var len_bar=26+9*m.max_hp
+		var len_bar=26+roundi(0.9*m.max_hp)
 		rect(pos.x-len_bar/2-2,pos.y-5,len_bar+4,11,BG)
 		rect(pos.x-len_bar/2,pos.y-3,len_bar*float(m.hp)/m.max_hp,7,INK if m.flash>0 else RED)
 		var tint=MONSTER_COLORS[m.kind]
@@ -500,12 +504,12 @@ func facility():
 		rect(734,276,1,204,BORDER)
 		label("已装配技能    /    "+Rules.MODULES[p.module]+"回路",761,296,19,ICE,true)
 		label("Q    震荡    ·    %d 级"%p.level.pulse,761,332,18,INK,true)
-		label("半径 5.5 米，造成 %d 点法术伤害"%(p.level.pulse+1),761,357,16,DIM)
+		label("半径 5.5 米，造成 %d 点法术伤害"%Rules.skill_power("pulse",p.level.pulse),761,357,16,DIM)
 		label("F    缓滞场    ·    %d 级"%p.level.slow,761,393,18,INK,true)
-		label("减速并消解敌弹，持续 %d 秒"%(p.level.slow+2),761,418,16,DIM)
+		label("减速并消解敌弹，持续 %d 秒"%Rules.skill_power("slow",p.level.slow),761,418,16,DIM)
 		label("R    应急修复    ·    %d 级"%p.level.heal,761,454,18,INK,true)
-		label("消耗 2 点技力，恢复 %d 点生命"%(p.level.heal+1),761,479,16,DIM)
-		label("本车急救包已使用" if g.riding.id in g.serviced else "[1]   急救包  +2 生命    /    每辆车限一次",338,526,20,GOLD)
+		label("消耗 2 点技力，恢复 %d 点生命"%Rules.skill_power("heal",p.level.heal),761,479,16,DIM)
+		label("本车急救包已使用" if g.riding.id in g.serviced else "[1]   急救包  +%d 生命    /    每辆车限一次"%Items.CAR_HEAL,338,526,20,GOLD)
 		if g.riding.id in g.traded:
 			label("本车已交换过装备",338,557,18,DIM)
 		elif g.loadout.can_swap():

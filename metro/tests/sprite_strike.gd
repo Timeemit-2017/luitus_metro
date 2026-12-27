@@ -45,16 +45,16 @@ func check():
 	g.start_swing()
 	for dt in [0.08,0.08]:
 		g.fight(dt,Vector3.RIGHT)
-		assert(g.winding and foe.hp==2 and actor.gait_frame>=0)
+		assert(g.winding and foe.hp==20 and actor.gait_frame>=0)
 	g.fight(0.065,Vector3.RIGHT)
-	assert(not g.winding and foe.hp==1 and actor.column==9)
+	assert(not g.winding and foe.hp==10 and actor.column==9)
 	assert(is_equal_approx(actor.stride,g.player.position.x/3.2))
 	var held_stride=actor.stride
 	var position=g.player.position
 	g.fight(0.05,Vector3.RIGHT)
 	assert(actor.column==9 and actor.stride==held_stride and position==g.player.position)
 	g.fight(0.025,Vector3.RIGHT)
-	assert(actor.stride>held_stride and actor.column>9 and foe.hp==1)
+	assert(actor.stride>held_stride and actor.column>9 and foe.hp==10)
 	g.try_dash()
 	g.fight(0.01,Vector3.ZERO)
 	assert(actor.action=="dash" and actor.gait_frame==-1 and not g.winding)

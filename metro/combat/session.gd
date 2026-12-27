@@ -7,10 +7,14 @@ const Crew = preload("res://crew.gd")
 const Program = preload("res://combat/weapon_program.gd")
 const CardPool = preload("res://combat/card_pool.gd")
 const Bestiary = preload("res://combat/bestiary.gd")
+const Items = preload("res://items.gd")
+const BASE_HP = 50
 const SKILLS = ["pulse", "slow", "heal"]
 const NAMES = ["震荡", "缓滞场", "应急修复"]
 const COST = {"pulse":1, "slow":1, "heal":2}
 const COOLDOWN = {"pulse":0.6, "slow":3.0, "heal":6.0}
+# Pulse and healing use health points. The slow field uses seconds.
+const SKILL_POWER = {"pulse":[20,30,40], "slow":[3,4,5], "heal":[20,30,40]}
 const MODULES = ["标准", "快充", "扩容", "余振", "汲取"]
 const INFO = ["每 5 秒恢复 1 点技力", "每 3 秒恢复 1 点技力", "上限提高至 3 点，每 5 秒恢复 1 点",
 	"每 5 秒恢复 1 点，每第 4 次额外恢复 1 点", "停止自然恢复，普攻命中恢复 1 点，群击计一次"]
@@ -26,7 +30,7 @@ const HAMMER_DELAY = Program.FRAMES.hammer.delay
 var _actors := {}
 var _serial := 0
 
-func register_actor(id:int, life:int=5) -> bool:
+func register_actor(id:int, life:int=BASE_HP) -> bool:
 	if id <= 0 or _actors.has(id): return false
 	_actors[id] = {
 		"id":id, "seq":0, "weapon":"hammer", "module":0, "member":-1,
@@ -142,7 +146,7 @@ func submit(id:int, seq:int, op:String, choice:int=-1, checks:Dictionary={}) -> 
 		if op=="pulse" and not checks.get("target",false): return _reject("震荡范围内没有可命中的敌人")
 		p.points -= COST[op]
 		p.cd[op] = COOLDOWN[op]
-		result.power = p.level[op] + (2 if op=="slow" else 1)
+		result.power = skill_power(op,p.level[op])
 		if op=="heal":
 			result.restored = mini(p.max_hp-p.hp,result.power)
 			p.hp += result.restored
@@ -188,8 +192,8 @@ func award_chip(id:int, skill:String, cleared_zone:=false) -> Dictionary:
 	var p:Dictionary=_actors[id]
 	var restored:=0
 	if cleared_zone and p.member==Crew.Member.YUZHI and p.hp>0 and p.hp<p.max_hp:
-		p.hp+=1
-		restored=1
+		restored=mini(Crew.CLEAR_HEAL,p.max_hp-p.hp)
+		p.hp+=restored
 	return _emit(id,"chip",{"skill":skill,"level":levels[skill],"coins":bonus,"restored":restored})
 
 func hurt_actor(id:int, attacker:String, amount:int, drain:=0) -> Dictionary:
@@ -201,12 +205,36 @@ func hurt_actor(id:int, attacker:String, amount:int, drain:=0) -> Dictionary:
 	p.points-=lost
 	return _emit(id,"hurt",{"attacker_id":attacker,"amount":amount,"hp":p.hp,"lethal":p.hp==0,"drained":lost})
 
-static func projectile_power(base:int, card:String, kind:int, fan:bool) -> int:
-	if card=="guide" and kind==2: base+=2
-	return ceili(base*0.5) if fan else base
+static func skill_power(op:String, level:int) -> int:
+	return SKILL_POWER[op][level-1]
 
-static func after_resist(base:int, resist:int) -> int:
-	return maxi(1,roundi(base*(100-resist)/100.0))
+static func hammer_power(base:int, loadout_damage:int, charged:bool) -> int:
+	return base + (loadout_damage-Items.HAMMER_BASE) + (Items.CELL_BONUS if charged else 0)
+
+static func projectile_power(base:int, card:String, kind:int, fan:bool) -> int:
+	if card=="guide" and kind==Bestiary.ENERGY: base+=20
+	return half_power(base) if fan else base
+
+static func half_power(base:int) -> int:
+	# At whole tens, rounding half of a nonnegative integer is ceil(n / 2).
+	return after_resist(base,50)
+
+# Preserve the original breakpoints, including the floor after flat armor.
+# Armor is measured in individual points and applies after resistance.
+static func _damage_at_tens(tens:int, resist:int, armor:int) -> int:
+	if tens==0: return 0
+	var resisted=roundi(tens*(100-resist)/100.0)*10
+	return maxi(10,resisted-armor)
+
+static func after_resist(base:int, resist:int, armor:=0) -> int:
+	if base<=0: return 0
+	if resist==0 and armor==0: return base
+	var tens=floori(base/10.0)
+	var lower=_damage_at_tens(tens,resist,armor)
+	var remainder=base%10
+	if remainder==0: return lower
+	var upper=_damage_at_tens(tens+1,resist,armor)
+	return roundi(lerpf(lower,upper,remainder/10.0))
 
 # The world owns one canonical health record per live target. A dead target
 # cannot pay out a second time even if two projectiles land on the same tick.
@@ -222,7 +250,7 @@ func damage(id:int, target:Dictionary, base:int, source:String, school:String=""
 	if school not in ["physical","magic","true"]: return {}
 	var resist:int = 0 if school=="true" else target.get("resists",RESISTS[target.kind])[school]
 	var armor = 0 if school=="true" else Bestiary.armor(target)
-	var amount = maxi(1,after_resist(base,resist)-armor)
+	var amount = base if school=="true" else after_resist(base,resist,armor)
 	target.hp = maxi(0,target.hp-amount)
 	var lethal:bool = target.hp==0
 	var recovered:=0

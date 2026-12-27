@@ -3,6 +3,7 @@ extends RefCounted
 ## positions, never the screen coordinates of a particular camera.
 const Rules = preload("res://combat/session.gd")
 const Program = preload("res://combat/weapon_program.gd")
+const Effects = preload("res://combat/relic_effects.gd")
 const LOCAL_ID = 1
 const SHOT_HEIGHT = 1.32
 const MonsterActions = preload("res://combat/monster_actions.gd")
@@ -23,7 +24,7 @@ var error_time := 0.0
 func _init(game):
 	world = game
 	monsters=MonsterActions.new(game)
-	rules.register_actor(LOCAL_ID,world.BASE_HP)
+	rules.register_actor(LOCAL_ID)
 	local_actor = rules.bind_authority(LOCAL_ID)
 
 func reset_room():
@@ -95,7 +96,7 @@ func input(op:String, choice:int=-1):
 			wave(pos,Rules.PULSE_RADIUS,"pulse")
 			for m in targets:
 				var powered=local_actor.relics.has("A4") and enemy_rate(m.body.position)<1
-				strike(m,result.actor_id,result.power+(2 if powered else 0),"pulse")
+				strike(m,result.actor_id,result.power+(Effects.A4_BONUS if powered else 0),"pulse")
 		"slow":
 			fields[result.actor_id] = {"pos":pos,"time":float(result.power)}
 		"heal":
@@ -119,7 +120,7 @@ func hammer():
 		var targets = visible_targets(radius)
 		if targets.is_empty(): continue
 		var charged:bool = not landed and world.strikes>0
-		var amount:int = effect.power+world.loadout.damage()-1+int(charged)
+		var amount=Rules.hammer_power(effect.power,world.loadout.damage(),charged)
 		for m in targets:
 			if local_actor.relics.has("A3") and m.windup>0:
 				var distance=world.player.position.distance_squared_to(m.body.position)
@@ -131,10 +132,10 @@ func hammer():
 		landed = true
 	if interrupted!=null:
 		var origin=interrupted.body.position
-		wave(origin,3.0,"pulse")
+		wave(origin,Effects.A3_RADIUS,"pulse")
 		for m in world.enemies.duplicate():
-			if m!=interrupted and origin.distance_to(m.body.position)<=3.0 and world.plan.clear_path(origin,m.body.position):
-				strike(m,LOCAL_ID,1,"hammer","physical","A3")
+			if m!=interrupted and origin.distance_to(m.body.position)<=Effects.A3_RADIUS and world.plan.clear_path(origin,m.body.position):
+				strike(m,LOCAL_ID,Effects.A3_DAMAGE,"hammer","physical","A3")
 	if landed: rules.basic_landed(LOCAL_ID)
 
 func strike(m:Dictionary, id:int, amount:int, source:String, school:="", card:=""):
@@ -182,7 +183,7 @@ func launch(pos:Vector3, dir:Vector3, hostile:bool, source_id) -> Dictionary:
 	if dir.is_zero_approx(): dir = Vector3.FORWARD
 	var b={"pos":pos,"dir":dir.normalized(),"hostile":hostile,"source_id":source_id,
 		"left":Rules.Bestiary.SHOT_RANGE if hostile else Rules.GUN_RANGE, "speed":Rules.Bestiary.SHOT_SPEED if hostile else 25.0,
-		"damage":1,"drain":0,
+		"damage":10,"drain":0,
 		"muzzle":pos+Vector3.UP*SHOT_HEIGHT,"aim_distance":1.0,"travel":0.0,"delay":0.0}
 	bullets.append(b)
 	return b
@@ -217,15 +218,15 @@ func hit_segment(a:Vector3,end:Vector3,b:Dictionary) -> bool:
 	var pos:Vector3=target.body.position
 	var amount=Rules.projectile_power(effect.power,effect.key,target.kind,effect.fan)
 	strike(target,b.source_id,amount,"gun",effect.school,effect.key)
-	if effect.key=="guide" and target.hp==1 and world.strikes>0 and local_actor.relics.has("A2"):
+	if effect.key=="guide" and target.hp==Effects.A2_FINISH and world.strikes>0 and local_actor.relics.has("A2"):
 		world.strikes-=1
-		strike(target,b.source_id,1,"gun","true","A2")
+		strike(target,b.source_id,Effects.A2_FINISH,"gun","true","A2")
 	if effect.splash:
 		wave(pos,Program.SPLASH_RADIUS,"splash")
 		for m in world.enemies.duplicate():
 			if m==target or pos.distance_to(m.body.position)>Program.SPLASH_RADIUS: continue
 			if world.plan.clear_path(pos,m.body.position):
-				strike(m,b.source_id,ceili(amount*0.5),"gun",effect.school,effect.key)
+				strike(m,b.source_id,Rules.half_power(amount),"gun",effect.school,effect.key)
 	if not b.trigger.landed:
 		b.trigger.landed=true
 		rules.basic_landed(b.source_id)
@@ -249,8 +250,8 @@ func step_bullet(b:Dictionary,dt:float) -> bool:
 					zone.disarmed=true
 					if not local_actor.relics.A1.has(b.source_id):
 						local_actor.relics.A1[b.source_id]=true
-						world.strikes+=2
-						world.notify("司机的尖嘴钳  /  强击电芯 +2")
+						world.strikes+=Effects.A1_CELLS
+						world.notify("司机的尖嘴钳  /  强击电芯 +%d"%Effects.A1_CELLS)
 				return true
 		if crosses(a,end,world.player.position,0.58) and world.plan.clear_path(a,world.player.position):
 			world.hurt_player(b.source_id,b.damage,b.drain)

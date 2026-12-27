@@ -42,17 +42,17 @@ func roster():
 		assert(r.deploy(id,id-1,0))
 		assert(not r.deploy(id,0,1))
 		assert(r.submit(id,1,"slow").ok)
-		r.hurt_actor(id,"foe",2)
+		r.hurt_actor(id,"foe",20)
 		for k in 2:
-			var foe={"combat_id":str(k),"hp":1,"kind":1}
-			var e=r.damage(id,foe,1,"pulse")
+			var foe={"combat_id":str(k),"hp":10,"kind":1}
+			var e=r.damage(id,foe,10,"pulse")
 			assert(e.recovered==int(id==2 and k==1))
-			assert(r.damage(id,foe,1,"pulse").is_empty())
+			assert(r.damage(id,foe,10,"pulse").is_empty())
 		assert(r.award_chip(id,"slow").restored==0)
-		assert(r.award_chip(id,"heal",true).restored==int(id==3))
+		assert(r.award_chip(id,"heal",true).restored==10*int(id==3))
 	for id in [1,2,3]:
 		var p=r.snapshot(id)
-		assert(p.member==id-1 and p.points==1+int(id==2) and p.hp==3+int(id==3))
+		assert(p.member==id-1 and p.points==1+int(id==2) and p.hp==30+10*int(id==3))
 		assert(p.kills==2 and p.coins==2 and p.weapon=="hammer")
 		assert(bytes_to_var(var_to_bytes(p))==p)
 	print("PASS actor isolation, invalid and repeated choices, passive payouts and serializable snapshots")
@@ -104,7 +104,7 @@ func navigation():
 	assert(g.area in Rail.PLATFORMS and g.battle.state().member==1)
 	press(KEY_F)
 	assert(g.battle.state().points==1)
-	for i in 2:g.battle.strike(g.enemies[0],1,20,"gun")
+	for i in 2:g.battle.strike(g.enemies[0],1,200,"gun")
 	assert(g.battle.state().points==2 and g.passive_time>0 and g.killed==2)
 	g.free()
 	print("PASS menu, preparation clock, mouse and keyboard, undo, start in refuge, station exit, driver recharge")
@@ -121,12 +121,12 @@ func abilities():
 		assert(g.stamina==(92.0 if who==0 else 84.0))
 		g.try_dash()
 		assert(g.stamina==(66.0 if who==0 else 58.0))
-		g.hp=2
+		g.hp=20
 		g.enter(2,Rail.PLATFORMS[g.rail.primary(2)],Rooms.HALL)
-		g.battle.strike(g.enemies[0],1,10,"hammer")
-		assert(g.hp==2)
+		g.battle.strike(g.enemies[0],1,100,"hammer")
+		assert(g.hp==20)
 		g.clear_test_room()
-		var expected=3 if who==2 else 2
+		var expected=30 if who==2 else 20
 		assert(g.hp==expected)
 		g.enter(2,Rooms.ANNEX,Rooms.HALL)
 		g.enter(2,Rail.PLATFORMS[g.rail.primary(2)],Rooms.HALL)
