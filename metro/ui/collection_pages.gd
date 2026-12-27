@@ -21,10 +21,10 @@ const TILE=Color("132531")
 const LINE=Color("344b59")
 const VIOLET=Color("d6b0ff")
 const TIPS={
-	Program.VERB:"放入主路或条件牌的子槽。谓词从所在路扣费，新开的支路从本次攻击的起手技力开始。",
+	Program.VERB:"装入适配武器的主路或条件牌的子槽。道岔枪的上路也可装射击谓词。谓词从所在路线扣费，新支路从起手技力开始。",
 	Program.MOD:"放在要修饰的谓词之前。若放在条件牌之前，只影响条件成立时执行的支路。",
-	Program.TEST:"按本路余额判断技力条件。条件成立时子槽从起手技力扣费，执行后立即汇合，保留较低余额。道岔枪首槽只控制上路。",
-	Program.LOOP:"重复普通谓词时，在同一路逐次扣费。重复条件牌时，每次重新判断，成立就新开支路，执行后立即汇合，保留较低余额。"
+	Program.TEST:"按本路余额判断技力条件。子槽从起手技力扣费，本路余额不变。道岔枪首槽只控制上路，上下路在第 6 槽前汇合。",
+	Program.LOOP:"重复普通谓词时，在同一路逐次扣费。重复条件牌时，每次重新判断，成立就从起手技力新开支路，各支路独立结束。"
 }
 var links=preload("res://ui/term_links.gd").new()
 var relics=Catalog.all_entries()
@@ -138,7 +138,7 @@ func card_detail(ui,key:String):
 	if not body.ends_with("。"):body+="。"
 	paragraph(ui,"触发条件" if card.type==Program.TEST else "卡牌效果",body,370,tint)
 	var hint=TIPS[card.type]
-	if key=="while":hint="条件循环后紧接条件牌。先在当前路线判断，成立后用起手技力开启支路。在同一支路重判和扣费，循环结束才汇合，保留较低余额。"
+	if key=="while":hint="条件循环后紧接条件牌。先在本路判断，成立后用起手技力开启一条支路。各轮在同一支路扣费并重新判断，本路余额不变。"
 	paragraph(ui,"装配方法",hint,474,ui.AQUA)
 	ui.rect(817,596,506,1,LINE)
 	var source="清区、开箱或在柜台购买（%d 金币）"%price
