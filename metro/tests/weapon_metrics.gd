@@ -95,7 +95,7 @@ func hammer():
 	a=measure(["wounded","swing",""],{"enhanced":true,"sockets":{0:"chime"}})
 	assert(a.damage==10 and a.total==720 and a.cells==3)
 	a=measure(["low","swing",""],{"enhanced":true,"sockets":{0:"chime"},"actor":{"hp":25}})
-	assert(a.damage==50 and a.cost==0 and a.spent==0)
+	assert(a.damage==50 and a.cost==1 and a.spent==7)
 	a=measure(["chime","",""],{"enhanced":true,"actor":{"module":4,"cells":0}})
 	assert(a.damage==30 and a.total==2520 and a.cells==0 and a.points==2)
 	a=measure(["twice","chime",""],{"group":true,"actor":{"module":4}})
@@ -104,18 +104,21 @@ func hammer():
 
 func branch_costs():
 	var a=measure(["ready","guide","","",""],{"sockets":{0:"round"},"actor":{"points":1}})
-	assert(a.damage==40 and a.cost==0 and a.spent==0 and a.total==45*40 and a.faults==0)
-	# Both paths can spend the same starting two points. Only the larger
-	# remainder can fund the join and only the final net cost enters efficiency.
+	assert(a.damage==40 and a.cost==1 and a.spent==6 and a.total==720 and a.faults==0)
+	# Independent lanes pay in parallel. Only the smaller balance can fund slot 6.
 	a=measure(["full","true","","round","","info"])
-	assert(a.damage==110 and a.cost==2 and a.efficiency==55)
+	assert(a.damage==70 and a.cost==2 and a.efficiency==35 and a.faults>0)
+	a=measure(["full","true","","round","","guide"])
+	assert(a.damage==80 and a.cost==2 and a.efficiency==40)
 	a=measure(["","info","","true","",""])
-	assert(a.damage==80 and a.cost==1 and a.efficiency==80)
+	assert(a.damage==80 and a.cost==2 and a.efficiency==40)
+	a=measure(["","info","","round","","round"])
+	assert(a.damage==100 and a.cost==2 and a.efficiency==50)
 	a=measure(["round","ready","guide","",""],{"sockets":{1:"true"}})
-	assert(a.damage==80 and a.cost==1 and a.efficiency==80)
+	assert(a.damage==80 and a.cost==2 and a.efficiency==40)
 	a=measure(["while","ready","guide","",""],{"sockets":{1:"round"}})
-	assert(a.damage==70 and a.cost==0 and a.total==38*70 and a.faults==0)
-	print("PASS branch SP, both join directions, net efficiency and repeated attacks after a zero-cost merge")
+	assert(a.damage==70 and a.cost==2 and a.spent==7 and a.total==750 and a.faults==0)
+	print("PASS minimum SP at joins, parallel costs, paid and free follow-ups and repeated attacks")
 
 func compare_session(frame:String,kit:Dictionary,charm:int,module:int):
 	# Replay uncached attacks on the authority clock against one energy target.

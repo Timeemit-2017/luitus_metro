@@ -23,7 +23,7 @@ const CARDS = {
 	"fan":{"name":"群攻","type":MOD,"for":"gun","tip":"三向散射，每发伤害减半后按 10 点向上取整","guide":"3 枚子弹相邻夹角为 15°，技力只扣 1 次。整十伤害减半后按 10 点向上取整。"},
 	"long":{"name":"长柄","type":MOD,"for":"hammer","tip":"本段锤击半径增加 1.75 米","guide":"本段锤击半径增加 1.75 米。装备伸缩锤柄时，半径从 4 米增至 5.75 米。"},
 	"boost":{"name":"加压","type":MOD,"tip":"受修饰的谓词多消耗 1 点技力，基础伤害增加 20 点"},
-	"ready":{"name":"有余量","type":TEST,"tip":"当前路线至少剩余 1 点技力","guide":"当前路线至少剩余 1 点技力时开启支路。支路从起手技力开始，汇合时取较高余额。"},
+	"ready":{"name":"有余量","type":TEST,"tip":"当前路线至少剩余 1 点技力","guide":"当前路线至少剩余 1 点技力时开启支路。支路从起手技力开始，汇合时保留较低的余额。"},
 	"full":{"name":"满载","type":TEST,"tip":"当前路线的剩余技力等于技力上限","guide":"按当前路线的剩余技力判断是否满载。若成立，新支路从本次攻击的起手技力开始。"},
 	"low":{"name":"背水","type":TEST,"tip":"当前生命值不超过生命上限的一半"},
 	"follow":{"name":"补射","type":TEST,"tip":"本次攻击已成功执行至少 1 个谓词，无需命中","guide":"本次攻击已成功执行过谓词，无需命中。道岔枪首槽最先判定，此条件在该槽始终不成立。"},
@@ -51,7 +51,7 @@ const EXAMPLES = {
 		["满载贯通",["full","true","","guide","",""]],
 		["双路齐射",["","fan","round","splash","info",""]],
 		["故障补射",["faulted","guide","","info","",""]],
-		["双路汇合",["full","true","","round","","info"]]
+		["双路汇合",["full","true","","round","","guide"]]
 	]
 }
 const CHARMS = ["未佩戴", "旁路夹", "回收保险"]
@@ -135,7 +135,7 @@ func run(frame:String, kit:Dictionary, actor:Dictionary, charm:int) -> Dictionar
 	return _result
 
 func _merge(slot:int, main:int, branch:int):
-	_result.points=maxi(main,branch)
+	_result.points=mini(main,branch)
 	_result.merges.append({"slot":slot,"main":main,"branch":branch,"points":_result.points})
 
 func _fork(layout:Dictionary):

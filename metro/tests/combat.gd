@@ -90,8 +90,8 @@ func attack_snapshot():
 	# remove a branch that was available, nor can the merge undo the drain.
 	assert(first.start_points==1 and first.effects.size()==1 and first.merges.is_empty())
 	assert(first.points==0 and one.points==1)
-	assert(second.start_points==2 and second.effects.size()==2 and second.merges[0].points==2)
-	assert(second.points==1 and two.points==0)
+	assert(second.start_points==2 and second.effects.size()==2 and second.merges[0].points==1)
+	assert(second.points==0 and two.points==0)
 	rules.advance(1.0)
 	one.points=0
 	assert(rules.submit(1,3,"amplify").ok)
@@ -100,7 +100,9 @@ func attack_snapshot():
 	one.points=2
 	rules.advance(1.0)
 	assert(rules.submit(1,4,"basic").ok)
-	assert(rules.hammer_contact(1).start_points==2 and one.points==1)
+	var retry=rules.hammer_contact(1)
+	assert(retry.start_points==2 and retry.merges[0].points==1)
+	assert(retry.effects.size()==2 and retry.points==0 and one.points==0)
 	print("PASS hammer attack snapshots across wind-up recharge, drain, cancellation and separate actors")
 
 func players():
