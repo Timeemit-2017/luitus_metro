@@ -22,6 +22,7 @@ func text_bounds():
 	for card in Program.CARDS.values():
 		fits(regular,card.get("guide",card.tip+"。"),20,2)
 		assert(regular.get_string_size(card.tip,HORIZONTAL_ALIGNMENT_LEFT,-1,17).x<=420,card.tip)
+	for hint in book.pages.TIPS.values():fits(regular,hint,20,3)
 	for key in book.pages.relics:
 		fits(regular,book.pages.relics[key].tip,20,4)
 		fits(regular,Catalog.HINTS[key],20,3)
@@ -79,7 +80,7 @@ func check_links():
 	assert(followed.size()==4)
 	assert(g.hud.WEAPON_ICONS.gun.icon!=g.hud.WEAPON_ICONS["switch"].icon)
 	print("PASS cost and weapon icons for every card, all four document destinations and return")
-	for term in ["物理伤害","法术伤害","条件","谓词","定语","真实伤害","固定减伤","增幅槽","强击电芯"]:
+	for term in ["物理伤害","法术伤害","条件","谓词","定语","真实伤害","固定减伤","增幅槽","强击电芯","支路","汇合","条件循环"]:
 		assert(seen.has(term),term)
 	print("PASS links on 61 entries, hover, click, trial guard, return to selection and scroll, ",seen.size()," linked terms")
 

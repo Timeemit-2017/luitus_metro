@@ -238,10 +238,11 @@ func draw_report():
 	if group:hits="三目标紧靠，锤击全中，群攻每发各中一只，溅射波及其余两只。"
 	var notes=[
 		"DPS 表示每秒伤害。首轮 DPS = 首轮伤害 ÷ 含多段延时的间隔。持续 DPS = 30 秒总伤害 ÷ 30。",
-		"伤害 / 技力 = 首轮伤害 ÷ 首轮净耗技力。扣除退款，命中回点另算。净耗为 0 时显示横线。",
+		"伤害 / 技力 = 首轮伤害 ÷ 首轮净耗。净耗按起手技力减去汇合、退款后的余额计算，净耗为 0 时显示横线。",
+		"支路从本次攻击的起手技力开始，汇合取较高余额。命中回点在整轮结算后生效。",
 		"冷却结束立即攻击，计入 30 秒内发起的整轮伤害。忽略前摇、命中停顿、弹道时间、藏品和角色被动。",
 		hits,
 		Rules.MODULES[trial.module]+"回路    "+Rules.INFO[trial.module],
 		Program.CHARMS[actor.charm]+"    "+Program.CHARM_TIPS[actor.charm]]
 	if frame()=="hammer":notes.append("有电芯时优先强化，耗尽后改为普通锤击，普通谐振命中可补充电芯。" if enhanced else "普通锤击不消耗电芯。谐振命中时每锤补充 1 枚电芯。")
-	for i in notes.size():ui.label(notes[i],220,456+36*i,18,ui.INK if i<4 else ui.AQUA)
+	for i in notes.size():ui.label(notes[i],220,450+34*i,18,ui.INK if i<5 else ui.AQUA)

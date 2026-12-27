@@ -441,6 +441,28 @@ func card_face(r:Rect2,key:String,border:Color):
 	if card.type==Program.TEST:
 		ui.draw_rect(Rect2(r.end-Vector2(15,15),Vector2(10,10)),tint,false,2)
 
+# A repeated condition may have entered several times. Display the last
+# completed merge at that slot, just before execution continues downstream.
+func last_merge(i:int) -> Dictionary:
+	for n in range(preview.merges.size()-1,-1,-1):
+		if preview.merges[n].slot==i:return preview.merges[n]
+	return {}
+
+func draw_branch_points(i:int):
+	var merge=last_merge(i)
+	var tile=slot_rect(i,true)
+	var x=tile.get_center().x
+	var y=tile.end.y+21
+	if frame()=="switch":
+		x=slot_rect(i).get_center().x-10
+		y=slot_rect(i).end.y+20
+	if merge.is_empty():
+		ui.mid("未汇合" if i in preview.branches else "未触发",x,y,15,ui.DIM)
+		return
+	var label="主%d   支%d→%d   取%d"%[merge.main,preview.start_points,merge.branch,merge.points]
+	if frame()=="switch":label="本%d  支%d  取%d"%[merge.main,merge.branch,merge.points]
+	ui.mid(label,x,y,15,ui.ICE,true)
+
 func link_slots(a:int,b:int):
 	var source=slot_rect(a)
 	var dest=slot_rect(b)
@@ -455,8 +477,14 @@ func link_slots(a:int,b:int):
 	ui.draw_colored_polygon(PackedVector2Array([end,end+Vector2(-9,-6),end+Vector2(-9,6)]),color)
 	if a==0 and frame()=="switch":
 		var p=Vector2(x,end.y)
-		ui.rect(p.x-30,p.y-15,60,30,DARK)
-		ui.mid("追加" if b==1 else "主路",p.x,p.y+6,16,color,true)
+		var merge=last_merge(0)
+		var text="支路" if b==1 else "主路"
+		if not merge.is_empty():text+=" %d→%d"%[preview.start_points,merge.branch if b==1 else merge.main]
+		elif b not in preview.visited:
+			text="未开启"
+			color=ui.DIM
+		ui.rect(p.x-44,p.y-15,88,30,DARK)
+		ui.mid(text,p.x,p.y+6,16,color,true)
 
 func draw_board():
 	ui.rect(56,166,840,363,PANEL)
@@ -473,9 +501,17 @@ func draw_board():
 	if layout.has("amplifier"): draw_amplifier(layout.amplifier)
 	if actor.faulted.get(frame(),false): ui.label("上次报错",784,196,17,ui.RED,true)
 	if layout.has("gate"):
-		ui.mid("分叉",146,262,17,ui.DIM,true)
-		ui.mid("汇合",796,262,17,ui.DIM,true)
-	for pair in positions(): draw_slot(pair)
+		var merge=last_merge(0)
+		ui.mid("起手 %d"%preview.start_points,146,262,17,ui.ICE,true)
+		var join="汇合"
+		if not merge.is_empty():join="汇合取 %d"%merge.points
+		elif preview.has("join_points"):join="可用 %d"%preview.join_points
+		ui.mid(join,796,262,17,ui.GOLD if preview.has("join_points") else ui.DIM,true)
+	if frame()!="hammer" and (layout.has("gate") or not kit().sockets.is_empty()):
+		ui.label("支路从起手技力开始，汇合保留较高余额",305,192,16,ui.DIM)
+	for pair in positions():
+		draw_slot(pair)
+		if pair[1]:draw_branch_points(pair[0])
 
 func draw_amplifier(i:int):
 	var r=slot_rect(i)
