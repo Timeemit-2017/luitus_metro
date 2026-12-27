@@ -9,6 +9,8 @@ const CATEGORY=[
 	"受击时动作中断，无法被击退。",
 	"可被击退。带甲时，前摇期间失去固定减伤。",
 	"引导弹直击时产生共振。缓滞场可消除敌弹。"]
+const Workbench=preload("res://ui/guide_workbench.gd")
+const BENCH=Rect2(966,45,190,49)
 const Pages=preload("res://ui/collection_pages.gd")
 const Program=preload("res://combat/weapon_program.gd")
 const Market=preload("res://market.gd")
@@ -19,6 +21,7 @@ const TRIAL=Rect2(1100,722,256,44)
 const PORTRAIT_REGION=Rect2(24,152,128,128)
 const COLUMNS=Pages.COLUMNS
 const ROWS=Pages.ROWS
+var workbench:Workbench
 var pages=Pages.new()
 var books=[Bestiary.BOOK.keys(),Program.CARDS.keys(),pages.relics.keys(),Pages.Terms.BOOK.keys()]
 var tab:=MONSTERS
@@ -118,7 +121,16 @@ func open(g):
 	g.pause="bestiary"
 	g.sync_mouse()
 
+func open_bench(g):
+	pages.links.targets.clear()
+	if workbench==null:
+		workbench=Workbench.new()
+		workbench.setup(pages.actor,g.armory.index if pages.draft else -1)
+	workbench.active=true
+	workbench.pointer=pages.links.pointer
+
 func close(g):
+	workbench=null
 	pages.links.targets.clear()
 	origin=-1
 	g.pause=return_to
@@ -131,7 +143,7 @@ func try_monster(g):
 	g.deploy(true,entries[cursor])
 
 func tab_rect(i:int) -> Rect2:
-	return Rect2(300+212*i,45,201,49)
+	return Rect2(262+176*i,45,165,49)
 
 func row(i:int) -> Rect2:
 	return pages.tile(i,scroll_row)
@@ -143,6 +155,10 @@ func visible_indices() -> Array:
 func handle(g,e):
 	if e is InputEventMouse:
 		pages.links.pointer=e.position*Vector2(1440,810)/g.hud.size.max(Vector2.ONE)
+	if workbench!=null and workbench.active:
+		if e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_N:close(g)
+		else:workbench.handle(g,e)
+		return
 	if e is InputEventKey and e.pressed:
 		match e.keycode:
 			KEY_UP:move_vertical(-1)
@@ -155,12 +171,16 @@ func handle(g,e):
 			KEY_ESCAPE:back(g)
 			KEY_ENTER,KEY_KP_ENTER:try_monster(g)
 			KEY_1,KEY_2,KEY_3,KEY_4:switch_tab(e.keycode-KEY_1)
+			KEY_5:open_bench(g)
 			KEY_TAB:switch_tab(tab+(-1 if e.shift_pressed else 1))
 	elif e is InputEventMouseButton and e.pressed:
 		if e.button_index==MOUSE_BUTTON_WHEEL_UP:scroll_row-=1
 		if e.button_index==MOUSE_BUTTON_WHEEL_DOWN:scroll_row+=1
 		if e.button_index!=MOUSE_BUTTON_LEFT:return
 		var pos=pages.links.pointer
+		if BENCH.has_point(pos):
+			open_bench(g)
+			return
 		if BACK.has_point(pos):
 			back(g)
 			return
@@ -180,6 +200,9 @@ func handle(g,e):
 		if TRIAL.has_point(pos):try_monster(g)
 
 func draw(ui):
+	if workbench!=null and workbench.active:
+		workbench.draw(ui)
+		return
 	ui.rect(58,30,1324,750,DARK)
 	ui.rect(58,30,1324,4,ui.GOLD)
 	ui.label("夜班图鉴",85,83,34,ui.INK,true)
@@ -191,9 +214,12 @@ func draw(ui):
 		var ink=DARK if active else ui.INK
 		var x=box.position.x
 		ui.draw_rect(box,ui.GOLD if active else (DIVIDER if box.has_point(mouse) else PANEL))
-		ui.label("[ %d ]"%(i+1),x+12,76,16,DARK if active else ui.DIM,true)
-		ui.mid(TABS[i],x+102,78,22,ink,true)
-		ui.label("%02d"%books[i].size(),x+164,77,18,ink)
+		ui.label(str(i+1),x+12,76,16,DARK if active else ui.DIM,true)
+		ui.mid(TABS[i],x+80,77,21,ink,true)
+		ui.label("%02d"%books[i].size(),x+131,76,16,ink)
+	ui.draw_rect(BENCH,DIVIDER if BENCH.has_point(mouse) else PANEL)
+	ui.draw_rect(BENCH,ui.AQUA,false,2)
+	ui.mid("5    武器装配台",BENCH.get_center().x,77,20,ui.AQUA,true)
 	if BACK.has_point(mouse):ui.draw_rect(BACK,DIVIDER)
 	ui.mid("Esc    返回条目" if origin>=0 else "N  /  Esc    返回",BACK.get_center().x,77,19,ui.INK,true)
 	ui.rect(84,105,1272,1,DIVIDER)
@@ -205,7 +231,7 @@ func draw(ui):
 	elif tab!=MONSTERS:
 		if tab==CARDS:pages.card_detail(ui,entries[cursor])
 		else:pages.relic_detail(ui,entries[cursor])
-		var note="夜班中按 K 装配卡牌"
+		var note="点击技力或武器图标查阅文档    /    夜班中按 K 装卡"
 		if tab==RELICS:note="已开放 %d 件    /    其余为设计预览"%Market.RELICS.size()
 		elif pages.draft:note="显示装配草稿    /    返回装配后按 Enter 保存"
 		ui.label(note,785,754,17,ui.DIM)

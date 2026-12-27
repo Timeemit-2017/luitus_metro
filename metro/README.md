@@ -52,11 +52,25 @@
 | 1 | [怪物 · 17 种](../docs/images/guide-monster.png) | 出没地点、生命、攻击、双抗、减伤、技能和应对方法。战斗中优先选中最近的敌人，并标出在场数量 |
 | 2 | [卡牌 · 20 张](../docs/images/guide-card.png) | 效果、适用武器、装配方法和来源。普通夜班显示持有数、空闲数和占用武器 |
 | 3 | [藏品 · 24 件](../docs/images/guide-relic.png) | 效果、用法及持有状态。7 件可在柜台购买，另 17 件标有「预览」，本版无法获得 |
-| 4 | [术语文档 · 37 条](../docs/images/guide-terms.png) | 按伤害、卡牌、装配等主题查阅规则和实战例子 |
+| 4 | [术语文档 · 40 条](../docs/images/guide-terms.png) | 查阅伤害、卡牌、武器等规则和实战例子 |
+| 5 | [武器装配台](../docs/images/guide-workbench.png) | 试装任意卡牌，比较首轮伤害、每点技力伤害和持续 DPS |
+
+谓词的费用用数字与蓝色闪电图标表示，免费时标 0。适用武器按维修锤、力场枪、道岔枪的顺序显示，只列出能装这张牌的武器。悬停看[武器名称和简介](../docs/images/guide-weapon-hover.png)，点击对应图标可查[武器文档](../docs/images/guide-weapon.png)。点击蓝色闪电可查技力规则。
 
 将鼠标停在详情中带下划线的术语上可看[简短释义](../docs/images/guide-hover.png)，点击进入对应文档。按 **Esc** 或点「返回条目」回到原条目和原来的滚动位置。按 **N** 可直接关闭图鉴。
 
 在商店选中卡牌或藏品、在补给箱悬停含卡牌的选项，或在装配界面悬停卡牌或藏品后按 **N**，会直接打开对应条目。从装配界面进入时，图鉴按当前草稿显示占用情况。返回后仍可修改，按 Enter 才保存装配。
+
+### 武器装配台
+
+按 **N → 5** 试配三把武器。夜班中会复制当前装配，从 K 面板进入则复制未保存的草稿。试配可重复使用全部 20 种牌，只受槽位和武器限制。**Esc** 逐层返回，留在图鉴内可以继续上次试配。**N** 关闭图鉴并清空试配，实战装备、库存和资源保持原样。
+
+- **1 / 2 / 3** 选武器，拖入卡牌，右键卸卡。**P** 轮换示例，**X** 切换维修锤强化。初始电芯为 3 枚，耗尽后改为普通攻击，谐振回充后可以继续强化。
+- **T** [选择目标](../docs/images/guide-targets.png)，包括无抗木桩和 17 种怪物。**G** 在单体与三个紧靠的同种目标之间切换。单体每段只计一次直击。三目标模式统计总伤害，锤击全中，群攻每发分别命中一只，溅射波及另外两只。
+- **H / J** 调初始生命与技力，**M** 换技力回路并补满技力，**V** 换饰品。**B** 固定当前武器、卡组、强化状态与饰品，再换卡看差值。切换目标、生命、技力或回路后，两套搭配同步重算。再按 B 取消对照。
+- **Enter** 查看[测试报告](../docs/images/guide-report.png)。首轮 DPS 为首轮伤害除以含多段延时的攻击间隔。首轮每点技力伤害按扣费减退款计算，命中回点另算，净消耗为 0 时显示横线。报告还列出 30 秒内的总伤害、净消耗、攻击和报错次数、期末余额。
+
+持续 DPS 为 30 秒总伤害除以 30。从第 0 秒起，冷却一结束就再次攻击，计入第 30 秒之前发起的整轮伤害。模拟保留技力恢复、前次报错、怪物常态抗性和固定减伤。假设目标静止、生命无限，忽略前摇、命中停顿、弹道时间、藏品和角色被动。
 
 ## 战斗试玩与武器装卡
 
@@ -197,7 +211,8 @@
 
 - [怪物数值表](combat/bestiary.gd)、[阶段编队](threats.gd)、[怪物技能](combat/monster_actions.gd)和[夜班图鉴](ui/monster_guide.gd)共用怪物编号。外观有[实体](actors/signal.tscn)、[幻觉](actors/echo.tscn)、[能量体](actors/seed.tscn)与[霜柜](actors/rime.tscn)四套，变体沿用对应类别的动作。运行 `godot --headless --quit-after 60 --script res://tests/monsters.gd`，验证编队、双抗和固定减伤、特技、聚合、跨区、冷库与试招，应显示九行 PASS。
 - [卡牌和藏品页](ui/collection_pages.gd)读取武器、柜台及背包数据，[藏品预览](ui/relic_catalog.gd)与商店货池分开。运行 `godot --headless --quit-after 120 --script res://tests/field_guide.gd` 检查 61 个条目的等大网格、滚动边界、点击与键盘选取、分页记忆、各个入口、暂停、试招限制、购买与装配草稿，应显示五行 PASS。
-- 运行 `godot --headless --quit-after 300 --script res://tests/guide_terms.gd` 检查说明长度、术语链接、返回位置与暂停。运行 `godot --headless --script res://tests/projectiles.gd` 检查弹道，使用图形渲染加上 `-- --shots=已有目录` 可验证立柱遮挡和透视。
+- 运行 `godot --headless --script res://tests/weapon_metrics.gd` 检查伤害、技力、回充、报错及 30 秒边界。运行 `godot --headless --quit-after 120 --script res://tests/guide_workbench.gd` 验证装配、对照、目标、报告及实战隔离。
+- 运行 `godot --headless --quit-after 300 --script res://tests/guide_terms.gd` 检查说明长度、卡牌图标、术语链接、返回位置与暂停。运行 `godot --headless --script res://tests/projectiles.gd` 检查弹道，使用图形渲染加上 `-- --shots=已有目录` 可验证立柱遮挡和透视。
 
 双击项目根目录的 [Build.cmd](../Build.cmd) 打包 Windows 试玩版。脚本按版本号递增，导出成功后生成固定夜班启动脚本，更新设计稿和本页的试玩链接，只保留最近两个版本。更早的试玩包和配套启动脚本移入回收站。Godot 安装在其他位置时，可用环境变量 `GODOT` 指定可执行文件。
 

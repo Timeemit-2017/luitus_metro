@@ -245,6 +245,13 @@ func release():
 		put("")
 	drag={}
 
+func charm_rect() -> Rect2:
+	return CHARM
+
+func toggle_amplifier():
+	enhanced=not enhanced
+	refresh()
+
 func mouse(g,e):
 	pointer=e.position*SIZE/g.hud.size.max(Vector2.ONE)
 	if e is InputEventMouseMotion: feedback=""
@@ -267,11 +274,11 @@ func mouse(g,e):
 	drag={}
 	if BACK.has_point(pointer): close(g,false)
 	elif SAVE.has_point(pointer): close(g,true)
-	elif frame()=="hammer" and AMPLIFY.has_point(pointer): enhanced=not enhanced
+	elif frame()=="hammer" and AMPLIFY.has_point(pointer): toggle_amplifier()
 	elif LIFE.has_point(pointer): cycle_life()
 	elif POINTS.has_point(pointer): cycle_points()
 	elif SAMPLE.has_point(pointer): cycle_sample()
-	elif CHARM.has_point(pointer): cycle_charm()
+	elif charm_rect().has_point(pointer): cycle_charm()
 	elif CLEAR.has_point(pointer): put("")
 	else:
 		for i in Program.WEAPONS.size():
@@ -304,7 +311,7 @@ func handle(g,e):
 		KEY_P: cycle_sample()
 		KEY_V: cycle_charm()
 		KEY_X:
-			if frame()=="hammer":enhanced=not enhanced
+			if frame()=="hammer":toggle_amplifier()
 		KEY_H: cycle_life()
 		KEY_J: cycle_points()
 		KEY_DELETE,KEY_BACKSPACE: put("")
@@ -338,32 +345,11 @@ func draw(view):
 	button(LIFE,"H   生命   %d / %d"%[trial.hp,trial.max_hp],ui.GOLD if actor.hp!=trial.hp else ui.INK)
 	button(POINTS,"J   技力   %d / %d"%[trial.points,trial.capacity],ui.GOLD if actor.points!=trial.points else ui.ICE)
 	button(BACK,"Esc   取消",ui.DIM)
-	for i in Program.WEAPONS.size():
-		var tab=tab_rect(i)
-		var tint=ui.GOLD if i==index else ui.INK
-		button(tab,"       "+Program.FRAMES[Program.WEAPONS[i]].name,tint,i==index,20)
-		var ink=DARK if i==index else tint
-		var texture=ui.WEAPON_ICONS["hammer" if i==0 else "gun"].icon
-		ui.draw_texture_rect(texture,Rect2(tab.position+Vector2(34,7),Vector2(38,38)),false,ink)
-		if i==2:
-			var tip=tab.position+Vector2(73,22)
-			for v in [Vector2(7,-6),Vector2(7,6)]: ui.draw_line(tip,tip+v,ink,3)
-		ui.label(str(i+1),tab.position.x+11,136,16,ink,true)
-	if actor.training:
-		var sample=example_index()
-		button(SAMPLE,"P   示例   /   "+("自定义" if sample<0 else Program.EXAMPLES[frame()][sample][0]),ui.AQUA)
-	else:
-		var total=0
-		var free=0
-		for key in actor.inventory:
-			total+=actor.inventory[key]
-			free+=available(key)
-		ui.draw_rect(SAMPLE,PANEL)
-		ui.mid("空闲  %d    /    持有  %d"%[free,total],SAMPLE.get_center().x,136,19,ui.AQUA,true)
+	draw_weapons()
 	draw_board()
 	draw_preview()
 	draw_palette()
-	ui.draw_rect(CHARM,EDGE if CHARM.has_point(pointer) else PANEL)
+	ui.draw_rect(charm_rect(),EDGE if charm_rect().has_point(pointer) else PANEL)
 	ui.label("V   饰品",76,680,17,ui.DIM,true)
 	ui.label(Program.CHARMS[actor.charm],183,681,20,ui.GOLD,true)
 	ui.label(Program.CHARM_TIPS[actor.charm],341,680,17,ui.INK)
@@ -386,11 +372,35 @@ func draw(view):
 			ui.draw_rect(tile,ui.GOLD,false,2)
 			ui.rect(264,82,976,60,DARK)
 			ui.label(relic.name+"    "+relic.tip,283,120,17,ui.GOLD,true)
+	draw_drag()
+	ui=null
+
+func draw_weapons():
+	for i in Program.WEAPONS.size():
+		var tab=tab_rect(i)
+		var tint=ui.GOLD if i==index else ui.INK
+		button(tab,"       "+Program.FRAMES[Program.WEAPONS[i]].name,tint,i==index,20)
+		var ink=DARK if i==index else tint
+		var texture=ui.WEAPON_ICONS[Program.WEAPONS[i]].icon
+		ui.draw_texture_rect(texture,Rect2(tab.position+Vector2(34,7),Vector2(38,38)),false,ink)
+		ui.label(str(i+1),tab.position.x+11,136,16,ink,true)
+	if actor.training:
+		var sample=example_index()
+		button(SAMPLE,"P   示例   /   "+("自定义" if sample<0 else Program.EXAMPLES[frame()][sample][0]),ui.AQUA)
+	else:
+		var total=0
+		var free=0
+		for key in actor.inventory:
+			total+=actor.inventory[key]
+			free+=available(key)
+		ui.draw_rect(SAMPLE,PANEL)
+		ui.mid("空闲  %d    /    持有  %d"%[free,total],SAMPLE.get_center().x,136,19,ui.AQUA,true)
+
+func draw_drag():
 	if dragging():
 		var pos=(pointer+Vector2(14,-76)).clamp(Vector2(4,4),SIZE-Vector2(80,98))
 		ui.draw_rect(Rect2(pos+Vector2(5,6),Vector2(76,94)),Color("02070ca8"))
 		card_face(Rect2(pos,Vector2(76,94)),drag.key,ui.INK)
-	ui=null
 
 static func card_region(key:String) -> Rect2:
 	var cell=ICON_ORDER.find(key)
@@ -592,8 +602,8 @@ func draw_palette():
 		ui.label(hint,941,631,20,ui.INK,true)
 	else:
 		var card=Program.CARDS[detail]
-		var cost="    %d 技力"%card.cost if card.type==Program.VERB else ""
-		ui.label(card.name+cost,941,626,21,COLORS[card.type],true)
+		ui.label(card.name,941,626,21,COLORS[card.type],true)
+		if card.type==Program.VERB:ui.draw_sp_cost(card.cost,Rect2(1046,597,70,42))
 		if not actor.training:
 			ui.label("空闲 %d / 共 %d"%[available(detail),actor.inventory.get(detail,0)],1220,623,16,ui.AQUA)
 		ui.label(card.tip,941,655,17,ui.INK)

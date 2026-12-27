@@ -304,6 +304,7 @@ func start_preview(zone,index,line):
 func _notification(what):
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and is_node_ready() and not test and not capture:
 		if pause=="cards": armory.drag={}
+		elif pause=="bestiary" and guide.workbench!=null: guide.workbench.drag={}
 		elif pause=="": pause="map"
 
 func room_name():
