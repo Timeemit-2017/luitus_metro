@@ -45,12 +45,12 @@ func keys(result) -> Array:
 	return result.effects.map(func(effect):return effect.key)
 
 func logic():
-	var a=simulate(["twice","ready","round","guide",""],1)
-	var b=simulate(["ready","twice","round","guide",""],1)
+	var a=simulate(["twice","ready","guide","",""],1,0,5,{1:"round"})
+	var b=simulate(["ready","round","guide","",""],1,0,5,{0:"round"})
 	assert(a.errors.is_empty() and keys(a)==["round","guide"] and a.points==0)
 	assert(b.errors[0].code=="points" and keys(b)==["round"] and b.points==0)
-	a=simulate(["splash","twice","round","follow","guide"])
-	assert(a.effects[0].splash and a.effects[1].splash and not a.effects[2].splash)
+	a=simulate(["splash","twice","round","follow","guide"],2,0,5,{3:"guide"})
+	assert(a.effects[0].splash and a.effects[1].splash and not a.effects[2].splash and a.effects.size()==4)
 	assert(a.points==0 and a.errors.is_empty())
 	a=simulate(["wounded","swing",""])
 	assert(keys(a)==["swing"] and a.errors.is_empty())
@@ -58,8 +58,8 @@ func logic():
 	assert(a.errors[0].code=="null" and a.errors[0].child and a.effects.is_empty())
 	a=simulate(["wounded","swing",""],2,0,4,{0:"chime"})
 	assert(keys(a)==["chime","swing"] and a.points==1)
-	a=simulate(["low","boost","swing"],2,0,2)
-	assert(a.points==1 and a.effects[0].power==3)
+	a=simulate(["low","boost","swing"],2,0,2,{0:"swing"})
+	assert(a.points==1 and keys(a)==["swing","swing"] and a.effects[1].power==3)
 	a=simulate(["guide","","round","",""])
 	assert(a.errors[0].slot==1 and keys(a)==["guide"])
 	a=simulate(["splash","","","",""])
@@ -67,26 +67,26 @@ func logic():
 	print("PASS prefix scope, shared balance, dynamic guards, missing operands, empty sockets and skipped branches")
 
 func branches():
-	var slots=["full","true","","round","","guide"]
-	assert(keys(simulate(slots))==["true","guide"])
-	assert(keys(simulate(slots,1))==["round","guide"])
-	assert(keys(simulate(slots,0))==[])
-	var a=simulate(["","splash","round","full","true","guide"])
+	var slots=["full","info","","guide","","round"]
+	assert(keys(simulate(slots))==["info","guide","round"])
+	assert(keys(simulate(slots,1))==["guide","round"])
+	assert(keys(simulate(slots,0))==["guide"])
+	var a=simulate(["","splash","round","full","","guide"],2,0,5,{3:"true"})
 	assert(keys(a)==["round","guide"] and a.points==1 and not a.effects.back().splash)
-	a=simulate(["ready","guide","","","","guide"])
+	a=simulate(["ready","","","guide","","guide"],0)
 	assert(a.errors.is_empty() and keys(a)==["guide","guide"])
-	a=simulate(["ready","guide","","","","guide"],0)
-	assert(a.errors[0].slot==3 and a.errors[0].code=="null" and a.effects.is_empty())
+	a=simulate(["ready","","","guide","","guide"])
+	assert(a.errors[0].slot==1 and a.errors[0].code=="null" and a.effects.is_empty())
 	a=simulate(["","guide","splash","info","","guide"],2,1)
 	assert(a.errors[0].bypassed and keys(a)==["guide","info","guide"])
 	assert(not a.effects[1].splash)
 	print("PASS selected and unconditional forks, skipped nulls, shared SP, expression boundaries and single join")
 
 func loops():
-	var slots=["while","ready","round","guide",""]
-	assert(keys(simulate(slots))==["round","round","guide"])
+	var slots=["while","ready","guide","",""]
+	assert(keys(simulate(slots,2,0,5,{1:"round"}))==["round","round","guide"])
 	assert(keys(simulate(slots,0))==["guide"])
-	var a=simulate(["while","ready","guide","round",""],2,1)
+	var a=simulate(["while","ready","round","",""],2,1,5,{1:"guide"})
 	assert(keys(a)==["guide"] and a.errors[0].code=="cycle" and not a.errors[0].bypassed)
 	a=simulate(["while","info","guide","",""])
 	assert(a.errors[0].code=="condition" and a.points==2)
@@ -111,10 +111,11 @@ func authority():
 	var r=Rules.new()
 	r.register_actor(1)
 	r.register_actor(2)
+	assert(r.deploy(1,0,1,true))
 	var draft=Program.defaults()
 	var checks={"kits":draft,"editing":true,"charm":0}
 	assert(not r.submit(1,1,"equip",2).ok)
-	draft.switch.slots[0]="wounded"
+	draft.switch.slots[0]="round"
 	assert(not r.submit(1,2,"equip",2,checks).ok)
 	draft.switch=Program.example("switch",1)
 	draft.hammer.sockets[0]="swing"
@@ -135,6 +136,9 @@ func authority():
 	assert(r.snapshot(1).faulted["switch"] and r.snapshot(2).faulted.is_empty())
 	r.advance(1)
 	assert(keys(r.submit(1,8,"basic").program)==["guide"])
+	assert(r.snapshot(1).faulted["switch"])
+	r.advance(5)
+	assert(keys(r.submit(1,9,"basic").program)==["guide","info"])
 	assert(not r.snapshot(1).faulted["switch"])
 	for kind in 3:
 		var foe={"hp":30,"kind":kind,"combat_id":"dummy"}
@@ -174,7 +178,7 @@ func editor():
 	press(KEY_P)
 	assert(keys(arm.preview)==["true","guide"])
 	click(arm.POINTS)
-	assert(keys(arm.preview)==["round","guide"] and g.battle.local_actor.points==2)
+	assert(keys(arm.preview)==["guide"] and g.battle.local_actor.points==2)
 	press(KEY_V)
 	click(arm.SAVE)
 	assert(g.pause=="" and g.battle.state().gun_frame=="switch" and g.battle.state().charm==1 and g.battle.state().points==2)
@@ -211,8 +215,9 @@ func drag_and_drop():
 	drag_card(arm.options.splash,arm.slot_rect(1,true))
 	assert(arm.kit().sockets[1]=="round")
 	drag_card(arm.slot_rect(1),arm.slot_rect(3))
-	assert(arm.kit().slots[1]=="round" and arm.kit().slots[3]=="wounded")
+	assert(arm.kit().slots[1]=="guide" and arm.kit().slots[3]=="wounded")
 	assert(arm.kit().sockets=={3:"round"})
+	drag_card(arm.options.guide,arm.slot_rect(5))
 	drag_card(arm.slot_rect(3,true),arm.slot_rect(5))
 	assert(arm.kit().sockets[3]=="guide" and arm.kit().slots[5]=="round")
 	drag_card(arm.slot_rect(5),arm.LIBRARY)
@@ -227,7 +232,7 @@ func drag_and_drop():
 	assert(g.battle.local_actor.kits.switch==Program.example("switch",1))
 	print("PASS all 20 icons, drag to equip, legal swaps, socket transfer, invalid drops, removal and cancel")
 
-func load_kit(index:int, slots:Array, charm:=0):
+func load_kit(index:int, slots:Array, charm:=0, sockets:={}):
 	g.clear_mobs()
 	g.battle.advance(1.5)
 	g.battle.local_actor.points=2
@@ -237,7 +242,7 @@ func load_kit(index:int, slots:Array, charm:=0):
 	press(KEY_K)
 	var arm=g.armory
 	arm.select_frame(index)
-	arm.actor.kits[arm.frame()]={"slots":slots,"sockets":{}}
+	arm.actor.kits[arm.frame()]={"slots":slots,"sockets":sockets}
 	arm.actor.charm=charm
 	arm.refresh()
 	press(KEY_ENTER)
@@ -276,7 +281,7 @@ func live_fire():
 	assert(g.battle.bullets.size()==2 and g.battle.state().points==0)
 	g.battle.fly(0.4)
 	assert(g.enemies.is_empty())
-	load_kit(1,["while","ready","guide","",""])
+	load_kit(1,["while","ready","round","",""],0,{1:"guide"})
 	assert(g.battle.input("basic") and "死循环" in g.battle.error_text and g.battle.bullets.size()==1)
 	load_kit(2,["ready","true","","guide","",""])
 	assert(g.battle.input("basic") and g.battle.bullets[0].effect.school=="true")

@@ -92,7 +92,9 @@ func input(op:String, choice:int=-1):
 				if not result.program.effects.is_empty(): fire_gun(result.actor_id,result.program.effects)
 		"pulse":
 			wave(pos,Rules.PULSE_RADIUS,"pulse")
-			for m in targets: strike(m,result.actor_id,result.power,"pulse")
+			for m in targets:
+				var powered=local_actor.relics.has("A4") and enemy_rate(m.body.position)<1
+				strike(m,result.actor_id,result.power+(2 if powered else 0),"pulse")
 		"slow":
 			fields[result.actor_id] = {"pos":pos,"time":float(result.power)}
 		"heal":
@@ -107,6 +109,8 @@ func hammer():
 	report(program)
 	swing_reach = 0.0
 	var landed := false
+	var interrupted=null
+	var nearest:=INF
 	for effect in program.effects:
 		var radius:float = world.loadout.reach() + (Program.EXTRA_REACH if effect.long else 0.0)
 		swing_reach = maxf(radius,swing_reach)
@@ -115,9 +119,21 @@ func hammer():
 		if targets.is_empty(): continue
 		var charged:bool = not landed and world.strikes>0
 		var amount:int = effect.power+world.loadout.damage()-1+int(charged)
-		for m in targets: strike(m,LOCAL_ID,amount,"hammer",effect.school,effect.key)
+		for m in targets:
+			if local_actor.relics.has("A3") and m.windup>0:
+				var distance=world.player.position.distance_squared_to(m.body.position)
+				if distance<nearest:
+					nearest=distance
+					interrupted=m
+			strike(m,LOCAL_ID,amount,"hammer",effect.school,effect.key)
 		if charged: world.strikes-=1
 		landed = true
+	if interrupted!=null:
+		var origin=interrupted.body.position
+		wave(origin,3.0,"pulse")
+		for m in world.enemies.duplicate():
+			if m!=interrupted and origin.distance_to(m.body.position)<=3.0 and world.plan.clear_path(origin,m.body.position):
+				strike(m,LOCAL_ID,1,"hammer","physical","A3")
 	if landed: rules.basic_landed(LOCAL_ID)
 
 func strike(m:Dictionary, id:int, amount:int, source:String, school:="", card:=""):
@@ -199,6 +215,9 @@ func hit_segment(a:Vector3,end:Vector3,b:Dictionary) -> bool:
 	var pos:Vector3=target.body.position
 	var amount=Rules.projectile_power(effect.power,effect.key,target.kind,effect.fan)
 	strike(target,b.source_id,amount,"gun",effect.school,effect.key)
+	if effect.key=="guide" and target.hp==1 and world.strikes>0 and local_actor.relics.has("A2"):
+		world.strikes-=1
+		strike(target,b.source_id,1,"gun","true","A2")
 	if effect.splash:
 		wave(pos,Program.SPLASH_RADIUS,"splash")
 		for m in world.enemies.duplicate():
@@ -224,6 +243,12 @@ func step_bullet(b:Dictionary,dt:float) -> bool:
 		for zone in fields.values():
 			if crosses(a,end,zone.pos,Rules.FIELD_RADIUS):
 				wave(a,0.65,"absorb")
+				if local_actor.relics.has("A1") and not zone.has("disarmed"):
+					zone.disarmed=true
+					if not local_actor.relics.A1.has(b.source_id):
+						local_actor.relics.A1[b.source_id]=true
+						world.strikes+=2
+						world.notify("司机的尖嘴钳  /  强击电芯 +2")
 				return true
 		if crosses(a,end,world.player.position,0.58) and world.plan.clear_path(a,world.player.position):
 			world.hurt_player(b.source_id)

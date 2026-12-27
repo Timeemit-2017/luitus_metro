@@ -2,10 +2,11 @@
 
 ## 玩法设计
 
-- [武器槽位与卡牌战斗 v0.2](武器槽位与卡牌战斗设计稿-v0.2.md) · [装卡界面](../build/previews-22/fork.png) · 拓扑、技力、报错与双抗
+- [条件分支与卡牌获取 v0.3](条件分支与卡牌获取设计稿-v0.3.md) · [商店](../build/previews-23/vendor.png) · [装卡](../build/previews-23/fork.png) · 起手牌、清区、开箱、独立库存与藏品
+- [武器槽位与卡牌战斗 v0.2](武器槽位与卡牌战斗设计稿-v0.2.md) · 武器拓扑、20 张卡、技力、报错与双抗
 - [基本战斗机制 v0.1](基本战斗机制设计稿-v0.1.md) · 技力回路、主动技能、敌人行为与原始武器数值
 - [随机路网与站点](随机路网与站点设计稿-v0.1.md) · 线路、换乘、站内遭遇与结局
-- [夜班藏品与饰品](夜班藏品设计稿-v0.1.md) · [25 件藏品图鉴](images/collectibles.png) · [贴图与源文件](../art_src/aseprite/collectibles/README.md) · 玩法尚未实装
+- [夜班藏品与饰品](夜班藏品设计稿-v0.1.md) · [25 件藏品图鉴](images/collectibles.png) · [贴图与源文件](../art_src/aseprite/collectibles/README.md) · 首批 8 件可购买并生效
 
 ## 小说与世界观
 

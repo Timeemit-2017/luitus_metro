@@ -24,6 +24,7 @@ const SKILL_ICONS = {
 }
 var game
 var diagram=preload("res://route_map.gd").new()
+var store=preload("res://ui/market_view.gd").new()
 const font = preload("res://fonts/fusion-pixel-12px-proportional-zh_hans.ttf")
 var bold = FontVariation.new()
 const SHADE=Color("080c12c9")
@@ -54,6 +55,7 @@ func key(txt,x,y,w=34):
 func _draw():
 	draw_set_transform(Vector2.ZERO,0,size/Vector2(1440,810))
 	var g = game
+	texture_filter=TEXTURE_FILTER_NEAREST if g.pause in ["gear","shop","cards"] else TEXTURE_FILTER_PARENT_NODE
 	if g.pause in ["intro","prep","help","abandon"]:
 		g.dispatch.draw(self)
 		return
@@ -64,8 +66,8 @@ func _draw():
 		elif g.pause=="map":diagram.draw(self)
 		elif g.pause in ["event","ending"]:event_view()
 		elif g.pause=="module":module_view()
-		elif g.pause=="gear":gear_view()
-		elif g.pause=="shop":shop_view()
+		elif g.pause=="gear":store.draw_box(self)
+		elif g.pause=="shop":store.draw(self)
 		elif g.pause=="pack" or g.pause=="wait":facility()
 		else:end_view()
 		return
@@ -126,6 +128,11 @@ func _draw():
 	if g.battle.error_time>0:caption(g.battle.error_text,665,RED)
 	clock_display()
 	Radio.draw(self)
+	if g.found_card_time>0:
+		rect(22,85,276,60,SHADE)
+		g.armory.draw_icon(self,g.found_card,Vector2(54,115),52)
+		label(Rules.Program.CARDS[g.found_card].name+"  +1",92,112,19,ICE,true)
+		label("K  装卡   /   持有 %d 张"%combat_state.inventory[g.found_card],92,135,15,DIM)
 	if combat_state.weapon=="gun":
 		var cursor=g.aim_cursor/get_viewport_rect().size*Vector2(1440,810)
 		var gap=5.0+g.battle.recoil*13.0
@@ -508,57 +515,6 @@ func archive_view():
 	label("已取得冷库授权    ·    可直接到 A 口海洋实验室取箱" if report else "收集进度   %d / 6     ·     翻阅期间时间暂停"%game.found.size(),300,571,19,DIM)
 	label("[ E ]    收起",300,630,24,GOLD,true)
 
-func shop_row(i:int) -> Rect2:
-	return Rect2(318,263+i*97,804,84)
-
-func shop_hover() -> int:
-	var mouse=get_local_mouse_position()*Vector2(1440,810)/size
-	for i in game.shop_stock.size():
-		if shop_row(i).has_point(mouse):return i
-	return -1
-
-func shop_view():
-	var g=game
-	rect(288,119,864,571,Color("0a131bf9"))
-	rect(288,119,864,4,GOLD)
-	label(Rail.NAMES[g.stop]+"  /  非付费区",322,165,18,DIM)
-	label(g.shop_name,320,218,35,INK,true)
-	label("急救包  %d     强击  %d"%[g.medkits,g.strikes],682,212,19,AQUA,true)
-	mid("金币  %d"%g.coins,1033,213,25,GOLD,true)
-	var hover=shop_hover()
-	for i in g.shop_stock.size():
-		var b=shop_row(i)
-		var y=b.position.y
-		var offer=g.shop_stock[i]
-		var unavailable=g.shop_unavailable(offer)
-		var active=unavailable==""
-		draw_rect(b,Color("23343d") if hover==i else Color("14222d"))
-		rect(b.position.x,y,3,b.size.y,GOLD if active else BORDER)
-		key(str(i+1),343,y+48)
-		label(offer.item.title,401,y+35,23,INK,true)
-		label(offer.item.desc,402,y+64,17,DIM)
-		mid("%d 金币"%offer.price,890,y+50,20,GOLD if active else DIM,true)
-		rect(964,y+21,136,43,GOLD if active else Color("273843"))
-		mid("购买" if active else unavailable,1032,y+49,17,BG if active else DIM,true)
-	label(g.shop_feedback if g.shop_feedback!="" else "击倒怪物可获得金币。本摊装备限购一件。",322,597,19,AQUA)
-	rect(319,619,802,1,BORDER)
-	label("数字键 1 / 2 / 3 或点击购买",322,661,18,INK)
-	label("E / Esc  离开",992,661,18,DIM)
-
-func gear_view():
-	var supply=game.area==game.Rooms.SIDE
-	mid("检修室补给 · 三选一" if supply else "选择一件装备",720,213,40,INK,true)
-	mid("每间限取一次    /    补给可累积    /    时间已暂停" if supply else "物资箱    /    时间已暂停",720,258,19,AQUA)
-	var count = game.cards.size()
-	for i in count:
-		var x = 720+(i-(count-1)*0.5)*386
-		rect(x-180,310,360,216,BG)
-		rect(x-180,310,360,4,GOLD)
-		mid("[ %d ]"%(i+1),x,368,24,GOLD,true)
-		var item = game.cards[i]
-		mid(item.title,x,426,32,INK,true)
-		mid(item.desc,x,483,19,DIM)
-	mid("数字键选择     /     Esc 暂不拾取",720,611,21,DIM)
 
 func end_view():
 	var win = game.pause=="win"

@@ -28,10 +28,10 @@ const CARDS = {
 	"low":{"name":"背水","type":TEST,"tip":"当前生命不超过上限的一半"},
 	"follow":{"name":"补射","type":TEST,"tip":"本次攻击已经成功执行过至少一个谓词"},
 	"faulted":{"name":"上次报错","type":TEST,"tip":"这把武器上次攻击发生过报错，含已旁路的报错"},
-	"wounded":{"name":"伤后应答","type":TEST,"socket":true,"tip":"生命未满时触发自带子槽，随后回到主路"},
+	"wounded":{"name":"伤后应答","type":TEST,"tip":"当前生命低于上限"},
 	"twice":{"name":"双发","type":LOOP,"count":2,"tip":"重复下一个完整表达式 2 次，每次独立扣费"},
 	"thrice":{"name":"三发","type":LOOP,"count":3,"tip":"重复下一个完整表达式 3 次，每次独立扣费"},
-	"while":{"name":"条件循环","type":LOOP,"tip":"后接无子槽条件和循环体，每轮重读条件"}
+	"while":{"name":"条件循环","type":LOOP,"tip":"循环下一张条件牌的支路，每轮重读条件"}
 }
 const EXAMPLES = {
 	"hammer":[
@@ -41,16 +41,16 @@ const EXAMPLES = {
 	],
 	"gun":[
 		["标准引导",["guide","","","",""]],
-		["保底溅射",["ready","splash","info","guide",""]],
-		["用完再停",["while","ready","round","guide",""]],
+		["保底溅射",["splash","ready","guide","",""],{1:"info"}],
+		["用完再停",["while","ready","guide","",""],{1:"round"}],
 		["过载连射",["thrice","round","guide","",""]],
-		["循环故障",["while","ready","guide","",""]]
+		["循环故障",["while","ready","round","",""],{1:"guide"}]
 	],
 	"switch":[
-		["自动换弹",["ready","splash","info","guide","",""]],
-		["满载贯通",["full","true","","round","","guide"]],
+		["余量追击",["ready","splash","info","guide","",""]],
+		["满载贯通",["full","true","","guide","",""]],
 		["双路齐射",["","fan","round","splash","info",""]],
-		["故障回退",["faulted","guide","","info","",""]]
+		["故障补射",["faulted","guide","","info","",""]]
 	]
 }
 const CHARMS = ["未佩戴", "旁路夹", "回收保险"]
@@ -67,19 +67,25 @@ static func example(frame:String, index:=0) -> Dictionary:
 	var sample = EXAMPLES[frame][index]
 	return {"slots":sample[1].duplicate(), "sockets":sample[2].duplicate() if sample.size()>2 else {}}
 
-static func defaults() -> Dictionary:
+static func defaults(training:=false) -> Dictionary:
 	var kits = {}
 	for frame in WEAPONS: kits[frame] = example(frame)
+	if not training:
+		kits.switch.slots[1]="round"
+		kits.switch.slots[2]=""
 	return kits
 
-static func plain_test(key:String) -> bool:
-	return CARDS.has(key) and CARDS[key].type==TEST and not CARDS[key].get("socket",false)
+static func is_condition(key:String) -> bool:
+	return CARDS.has(key) and CARDS[key].type==TEST
+
+static func has_socket(frame:String, slot:int, key:String) -> bool:
+	return is_condition(key) and FRAMES[frame].get("gate",-1)!=slot
 
 static func allowed(frame:String, slot:int, child:bool, key:String) -> bool:
 	if key=="": return true
 	if not CARDS.has(key): return false
 	var card = CARDS[key]
-	if FRAMES[frame].get("gate",-1)==slot: return plain_test(key)
+	if FRAMES[frame].get("gate",-1)==slot: return not child and is_condition(key)
 	if child and card.type!=VERB: return false
 	return not card.has("for") or card["for"]==("hammer" if frame=="hammer" else "gun")
 
@@ -92,7 +98,7 @@ static func valid(frame:String, kit:Dictionary) -> bool:
 	for i in kit.slots.size():
 		if not kit.slots[i] is String or not allowed(frame,i,false,kit.slots[i]): return false
 	for i in kit.sockets:
-		if not i is int or i<0 or i>=kit.slots.size() or kit.slots[i]!="wounded": return false
+		if not i is int or i<0 or i>=kit.slots.size() or not has_socket(frame,i,kit.slots[i]): return false
 		if not kit.sockets[i] is String or not allowed(frame,i,true,kit.sockets[i]): return false
 	return true
 
@@ -109,15 +115,17 @@ func run(frame:String, kit:Dictionary, actor:Dictionary, charm:int) -> Dictionar
 	_charm = charm
 	_previous_fault = actor.get("faulted",{}).get(frame,false)
 	_stopped = false
-	_result = {"points":actor.points,"effects":[],"errors":[],"visited":[],"steps":0,"refund":0}
+	_result = {"points":actor.points,"effects":[],"errors":[],"visited":[],"branches":[],"steps":0,"refund":0}
 	var layout = FRAMES[frame]
-	var route := -1
+	var extra := true
 	if layout.has("gate"):
 		var gate = kit.slots[layout.gate]
 		_result.visited.append(layout.gate)
-		if gate!="": route = 0 if _test(gate) else 1
+		if gate!="": extra = _test(gate)
+	# The switch's upper lane is its built-in extra branch. The lower
+	# lane and the join remain on the original path in either case.
 	for i in layout.lanes.size():
-		if route==-1 or route==i: _lane(layout.lanes[i])
+		if i!=0 or extra: _lane(layout.lanes[i])
 	if layout.has("join") and kit.slots[layout.join[0]]!="": _lane(layout.join)
 	_result.extra_delay = maxi(0,_result.effects.size()-1)*EXTRA_DELAY
 	return _result
@@ -159,14 +167,16 @@ func _read(path:Array, pos:int) -> Dictionary:
 	var key = _kit.slots[slot] if pos<path.size() else ""
 	var expr = {"slot":slot,"key":key,"after":pos+1}
 	if key=="" or CARDS[key].type==VERB: return expr
-	if CARDS[key].get("socket",false):
+	if is_condition(key):
 		expr.body = {"slot":slot,"key":_kit.sockets.get(slot,""),"child":true}
 		return expr
 	if key=="while":
 		expr.test = _kit.slots[path[pos+1]] if pos+1<path.size() else ""
-		if not plain_test(expr.test): return expr
+		if not is_condition(expr.test): return expr
 		expr.test_slot = path[pos+1]
-		pos+=1
+		expr.after = pos+2
+		expr.body = {"slot":expr.test_slot,"key":_kit.sockets.get(expr.test_slot,""),"child":true}
+		return expr
 	expr.body = _read(path,pos+1)
 	expr.after = expr.body.after
 	return expr
@@ -177,6 +187,7 @@ func _eval(expr:Dictionary, mods:Dictionary) -> bool:
 	_result.steps+=1
 	if _result.steps>MAX_STEPS: return _fault("limit",slot)
 	if slot not in _result.visited: _result.visited.append(slot)
+	if expr.get("child",false) and slot not in _result.branches: _result.branches.append(slot)
 	if key=="": return _fault("null",slot,expr.get("child",false))
 	var card = CARDS[key]
 	match card.type:
@@ -196,7 +207,7 @@ func _eval(expr:Dictionary, mods:Dictionary) -> bool:
 			if _test(key): return _eval(expr.body,mods)
 		LOOP:
 			if key=="while":
-				if not plain_test(expr.test): return _fault("condition",slot)
+				if not is_condition(expr.test): return _fault("condition",slot)
 				if expr.test_slot not in _result.visited: _result.visited.append(expr.test_slot)
 				while _test(expr.test):
 					var before:int = _result.points

@@ -5,6 +5,8 @@ const Art = preload("res://art.gd")
 const Audio = preload("res://audio.gd")
 const UI = preload("res://hud.gd")
 const Items = preload("res://items.gd")
+const Market = preload("res://market.gd")
+const CardPool = preload("res://combat/card_pool.gd")
 const Loadout = preload("res://loadout.gd")
 const Battlefield = preload("res://combat/battlefield.gd")
 const Rules = preload("res://combat/session.gd")
@@ -90,12 +92,16 @@ var searched_rooms = []
 const REPORT = ["研究中心 · 海床调查报告","重复信号停止后的第七分钟，海面又升高了两厘米。","有人把发生器的坐标用黑笔涂掉了。","封底夹着一张仍然有效的冷库通行证。"]
 var used = []
 var cards = []
+var box_cards = []
+var found_card = ""
+var found_card_time = 0.0
 var medkits = 0
 var strikes = 0
 var coins:int:
 	get:return battle.local_actor.coins
 	set(value):battle.local_actor.coins=value
 var shop_stock = []
+var shop_choice = 0
 var shop_feedback = ""
 var sold_gear = []
 var shop_id="shop"
@@ -214,7 +220,7 @@ func preview_member():
 func deploy(training:=false):
 	if pause!=("intro" if training else "prep"):return
 	var weapon=1 if training else dispatch.weapon
-	if not battle.rules.deploy(Battlefield.LOCAL_ID,dispatch.member,weapon):return
+	if not battle.rules.deploy(Battlefield.LOCAL_ID,dispatch.member,weapon,training):return
 	visited=[BASE_STATION]
 	if training:
 		enter(BASE_STATION,Rail.PLATFORMS[rail.primary(BASE_STATION)],-1)
@@ -227,7 +233,7 @@ func deploy(training:=false):
 	leave_intro()
 	driver.pose("field" if weapon==1 else "idle",0.0)
 	if training:
-		notify("星湖里实战    K  装配武器卡牌    /    F  消解来弹",5)
+		notify("战斗试玩    K  全卡自由装配    /    F  消解来弹",5)
 	else:
 		notify("%s  /  %s已生效   ·   从 B 口返回站厅，午夜前为谭淼送药"%[Crew.ROLES[dispatch.member].name,Crew.ROLES[dispatch.member].skill],5)
 
@@ -445,15 +451,15 @@ func interact():
 			if area in [Rooms.SIDE,Rooms.SHELTER]:enter(tunnel.home,Rooms.TUNNEL,area)
 			else:enter(stop,Rooms.HALL,area)
 		"supply":
-			cards=Items.cache_choices(loadout.unused_ids(),run_seed+tunnel.room_id.hash())
-			pause="gear"
+			open_box(Items.cache_choices(loadout.unused_ids(),run_seed+tunnel.room_id.hash()))
 		"line0","line1","line2":enter(stop,Rail.PLATFORMS[int(s.id.right(1))],area)
 		"contact":
 			pause="event"
 		"shop","shop_alt","dealer":
 			shop_id=s.id
 			shop_name=s.title
-			shop_stock=Items.counter_stock(run_seed,stop,shop_id,rail.dealer)
+			shop_stock=Market.stock(run_seed,stop,shop_id,rail.dealer)
+			shop_choice=0
 			shop_feedback=""
 			pause="shop"
 		"wing","wing_b":enter(stop,Rooms.EXITS[s.id],area)
@@ -479,13 +485,10 @@ func interact():
 			if not stop in found:found.append(stop)
 			pause="note"
 		"gear":
-			cards=loadout.unused_ids()
-			if cards.is_empty():
-				notify("已收集全部装备")
-				return
-			cards.shuffle()
-			cards=cards.slice(0,3).map(Items.get_def)
-			pause="gear"
+			var ids=CardPool.order(run_seed,box_id()+"/gear",loadout.unused_ids())
+			var offers=ids.slice(0,3).map(Items.get_def)
+			while offers.size()<3: offers.append(Items.cache_choices([],0)[offers.size()])
+			open_box(offers)
 		"pack","wait","wait2":
 			if not riding and threats.count(stop)>0:
 				notify(threats.summary(stop),5)
@@ -541,23 +544,12 @@ func counter_key():
 	return "%d/%s"%[stop,shop_id]
 
 func shop_unavailable(offer) -> String:
-	if offer.item is Items.ItemEffect:
-		if counter_key() in sold_gear:return "已售罄"
-		if offer.item.id in loadout.gear:return "已装备"
-	if coins<offer.price:return "还差 %d 金币"%(offer.price-coins)
-	return ""
+	return Market.unavailable(self,offer)
 
 func buy(i:int):
 	if pause!="shop" or area!=Rooms.HALL or i<0 or i>=shop_stock.size():return
-	var offer=shop_stock[i]
-	var problem=shop_unavailable(offer)
-	if problem!="":
-		shop_feedback=problem
-		return
-	coins-=offer.price
-	if offer.item is Items.ItemEffect:sold_gear.append(counter_key())
-	offer.item.grant(self)
-	shop_feedback="已购买  "+offer.item.title+"    /    -%d 金币"%offer.price
+	shop_choice=i
+	shop_feedback=Market.buy(self,shop_stock[i])
 
 func sync_loadout():
 	max_hp = BASE_HP + loadout.max_hp_bonus()
@@ -623,8 +615,24 @@ func use_door():
 	if d.id=="shelter":enter(rail.rescue,Rooms.SHELTER,Rooms.TUNNEL)
 	else:enter(tunnel.home,Rooms.SIDE,Rooms.TUNNEL)
 
+func box_id() -> String:
+	return "room/"+tunnel.room_id if area==Rooms.SIDE else "hall/%d"%stop
+
+func open_box(offers:Array):
+	cards=offers
+	box_cards=[] if battle.local_actor.training else CardPool.box(run_seed,box_id())
+	pause="gear"
+
+func gain_card(source:String,key:=""):
+	if battle.local_actor.training: return
+	if key=="": key=CardPool.drop(run_seed,source)
+	if not battle.rules.acquire_card(Battlefield.LOCAL_ID,key,source).is_empty():
+		found_card=key
+		found_card_time=4.0
+
 func choose(i):
 	if pause!="gear" or i<0 or i>=cards.size():return
+	if not box_cards.is_empty(): gain_card(box_id(),box_cards[i])
 	if area==Rooms.SIDE:
 		tunnel.searched[tunnel.room_id]=true
 		art.markers.supply.visible=false
@@ -633,6 +641,7 @@ func choose(i):
 		art.markers.gear.visible=false
 	cards[i].grant(self)
 	cards=[]
+	box_cards=[]
 	pause=""
 	sound.play("item")
 
@@ -720,13 +729,29 @@ func _unhandled_input(e):
 		dispatch.handle(self,e)
 		return
 	if pause=="shop":
-		if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT and e.pressed:
-			buy(hud.shop_hover())
+		if e is InputEventMouse:
+			var hover=hud.store.hit(e.position*Vector2(1440,810)/hud.size.max(Vector2.ONE),shop_choice)
+			if hover>=0 and hover!=shop_choice:
+				shop_choice=hover
+				shop_feedback=""
+			if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT and e.pressed:
+				buy(hover)
 		if e is InputEventKey and e.pressed and not e.echo:
-			if e.keycode in [KEY_1,KEY_2,KEY_3]:buy(e.keycode-KEY_1)
+			if e.keycode>=KEY_1 and e.keycode<=KEY_6:buy(e.keycode-KEY_1)
+			if e.keycode in [KEY_ENTER,KEY_KP_ENTER]:buy(shop_choice)
+			if e.keycode in [KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]:
+				var step={KEY_LEFT:-1,KEY_RIGHT:1,KEY_UP:-3,KEY_DOWN:3}[e.keycode]
+				shop_choice=posmod(shop_choice+step,shop_stock.size())
+				shop_feedback=""
 			if e.keycode in [KEY_ESCAPE,KEY_E]:
 				shop_stock.clear()
 				pause=""
+		return
+	if pause=="gear" and e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT and e.pressed:
+		for i in cards.size():
+			if hud.store.box_rect(i).has_point(e.position*Vector2(1440,810)/hud.size.max(Vector2.ONE)):
+				choose(i)
+				break
 		return
 	if e is InputEventMouseMotion and pause=="" and rotating:
 		yaw=wrapf(yaw-e.relative.x*0.004,-PI,PI)
@@ -789,7 +814,10 @@ func _unhandled_input(e):
 		if k in [KEY_R,KEY_ESCAPE]:get_tree().reload_current_scene()
 		return
 	if pause=="gear":
-		if k==KEY_ESCAPE:pause=""
+		if k==KEY_ESCAPE:
+			cards=[]
+			box_cards=[]
+			pause=""
 		if k in [KEY_1,KEY_2,KEY_3]:choose(k-KEY_1)
 		return
 	if k in [KEY_TAB,KEY_ESCAPE,KEY_M]:
@@ -945,12 +973,16 @@ func defeat(m,event):
 	if riding:
 		if enemies.is_empty() and not riding.id in safe_cars:
 			safe_cars.append(riding.id)
+			gain_card("car/%d"%riding.id)
 			notify("车厢安全 · 可使用整理台和座椅")
 	elif m.has("unit") and threats.count(stop,area)==0:
+		gain_card("clear/%d/%d/%d"%[threats.phase,stop,area])
 		var slot=(stop+area+threats.phase)%Rules.SKILLS.size()
 		var reward=battle.rules.award_chip(event.actor_id,Rules.SKILLS[slot],true)
 		if reward.restored>0:passive_time=1.65
-		var chip=Rules.NAMES[slot]+("已满级 · 金币 +1" if reward.coins else "升至 %d 级"%reward.level)
+		var extra=clear_relics(reward.coins>0)
+		var chip=Rules.NAMES[slot]+("已满级 · 金币 +%d"%reward.coins if reward.coins else "升至 %d 级"%reward.level)
+		if extra>0: chip+="  藏品 +%d 金币"%extra
 		if threats.count(stop)==0:
 			if threats.phase==1:hp=mini(max_hp,hp+2)
 			notify(chip+"   /   全站已清空 · 长椅可用"+(" · 生命 +2" if threats.phase==1 else ""),4)
@@ -963,10 +995,39 @@ func defeat(m,event):
 	m.sprite.pose("fall",0.0)
 	fallen.append({"body":m.body,"sprite":m.sprite,"age":0.0})
 
+func clear_relics(duplicate_chip:bool) -> int:
+	var owned=battle.local_actor.relics
+	if owned.has("B2"):
+		stamina=minf(100,stamina+26)
+		tired=false
+	var extra=0
+	if owned.has("C1"):
+		var cleared=owned.C1.get_or_add(stop,[])
+		if area not in cleared:
+			cleared.append(area)
+			if cleared.size()==3: extra+=2
+	if owned.has("C5") and duplicate_chip and owned.C5.get(stop,-1)!=threats.phase:
+		owned.C5[stop]=threats.phase
+		extra+=2
+	coins+=extra
+	return extra
+
+func take_damage(source_id:String,amount:int) -> bool:
+	var saved=false
+	var owned=battle.local_actor.relics
+	if hp>0 and amount>=hp and medkits>0 and owned.has("B5") and owned.B5.get("phase",-1)!=threats.phase:
+		owned.B5.phase=threats.phase
+		medkits-=1
+		amount=hp-1
+		saved=true
+		notify("急救包快拆扣  /  急救包 -1，保留 1 点生命")
+	battle.rules.hurt_actor(Battlefield.LOCAL_ID,source_id,amount)
+	return saved
+
 func hurt_player(source_id):
 	if invuln>0 or hp<=0:return
 	last_attacker=source_id
-	battle.rules.hurt_actor(Battlefield.LOCAL_ID,source_id,1)
+	take_damage(source_id,1)
 	invuln=1.2
 	sound.play("danger")
 	if hp<=0:finish(false)
@@ -1170,6 +1231,7 @@ func advance(dt):
 	cool-=dt
 	invuln-=dt
 	msg_time-=dt
+	found_card_time=maxf(0,found_card_time-dt)
 	passive_time=maxf(0,passive_time-dt)
 	check_phase()
 	check_encounter()

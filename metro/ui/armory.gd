@@ -2,6 +2,8 @@ extends RefCounted
 ## Paused workbench. The draft belongs to the menu until the player commits.
 const Program = preload("res://combat/weapon_program.gd")
 const Rules = preload("res://combat/session.gd")
+const Pool = preload("res://combat/card_pool.gd")
+const Market = preload("res://market.gd")
 const ATLAS = preload("res://ui/cards/atlas.png")
 const SIZE = Vector2(1440,810)
 const DARK = Color("09131c")
@@ -31,6 +33,7 @@ var preview:Dictionary
 var options:Dictionary
 var drag:Dictionary
 var feedback:String
+var occupied:Dictionary
 var ui
 
 func frame() -> String:
@@ -76,7 +79,21 @@ func select_frame(i:int):
 	refresh()
 
 func refresh():
+	occupied=Pool.used(actor.kits)
 	preview=Program.new().run(frame(),kit(),trial,actor.charm)
+
+func available(key:String) -> int:
+	return actor.inventory.get(key,0)-occupied.get(key,0)
+
+func missing(key:String) -> String:
+	if not actor.inventory.has(key): return "尚未获得，可通过清区、开箱或购买获得"
+	return "已装在"+Pool.holders(actor.kits,key)+"，请先卸下"
+
+func can_apply(next:Dictionary) -> bool:
+	if not Program.valid(frame(),next): return false
+	var all_kits=actor.kits.duplicate()
+	all_kits[frame()]=next
+	return Pool.shortage(actor,all_kits)==""
 
 func cycle_life():
 	trial.hp=trial.hp-1 if trial.hp>1 else actor.max_hp
@@ -100,9 +117,14 @@ func select_slot(i:int, nested:bool):
 func put(key:String):
 	if key==selected(): return
 	if not Program.allowed(frame(),slot,child,key):
-		feedback="子槽仅接收谓词" if child else "分叉只接收无子槽条件"
+		feedback="支路仅接收谓词" if child else "分叉只接收条件"
 		return
-	write_card(kit(),[slot,child],key)
+	var next=kit().duplicate(true)
+	write_card(next,[slot,child],key)
+	if not can_apply(next):
+		feedback=missing(key)
+		return
+	actor.kits[frame()]=next
 	select_slot(slot,child)
 	refresh()
 
@@ -127,7 +149,7 @@ func proposal(to:Array) -> Dictionary:
 	var next=kit().duplicate(true)
 	if not source.is_empty(): write_card(next,source,card_at(to),attachment(to))
 	write_card(next,to,drag.key,attachment(source))
-	return next if Program.valid(frame(),next) else {}
+	return next if can_apply(next) else {}
 
 func example_index() -> int:
 	for i in Program.EXAMPLES[frame()].size():
@@ -135,6 +157,9 @@ func example_index() -> int:
 	return -1
 
 func cycle_sample():
+	if not actor.training:
+		feedback="战斗试玩可使用全部示例"
+		return
 	var i=(example_index()+1)%Program.EXAMPLES[frame()].size()
 	actor.kits[frame()]=Program.example(frame(),i)
 	select_slot(0,false)
@@ -166,7 +191,7 @@ func positions() -> Array:
 	var out=[]
 	for i in kit().slots.size():
 		out.append([i,false])
-		if kit().slots[i]=="wounded": out.append([i,true])
+		if Program.has_socket(frame(),i,kit().slots[i]): out.append([i,true])
 	return out
 
 func hovered_slot() -> Array:
@@ -235,6 +260,9 @@ func mouse(g,e):
 		var place=hovered_slot()
 		if not place.is_empty(): select_slot(place[0],place[1])
 		var key=hovered_card() if place.is_empty() else selected()
+		if place.is_empty() and key!="" and not actor.training and available(key)<=0:
+			feedback=missing(key)
+			return
 		if key!="": drag={"key":key,"source":place,"start":pointer,"moving":false}
 
 func handle(g,e):
@@ -298,8 +326,17 @@ func draw(view):
 			var tip=tab.position+Vector2(73,22)
 			for v in [Vector2(7,-6),Vector2(7,6)]: ui.draw_line(tip,tip+v,ink,3)
 		ui.label(str(i+1),tab.position.x+11,136,16,ink,true)
-	var sample=example_index()
-	button(SAMPLE,"P   示例   /   "+("自定义" if sample<0 else Program.EXAMPLES[frame()][sample][0]),ui.AQUA)
+	if actor.training:
+		var sample=example_index()
+		button(SAMPLE,"P   示例   /   "+("自定义" if sample<0 else Program.EXAMPLES[frame()][sample][0]),ui.AQUA)
+	else:
+		var total=0
+		var free=0
+		for key in actor.inventory:
+			total+=actor.inventory[key]
+			free+=available(key)
+		ui.draw_rect(SAMPLE,PANEL)
+		ui.mid("空闲  %d    /    持有  %d"%[free,total],SAMPLE.get_center().x,136,19,ui.AQUA,true)
 	draw_board()
 	draw_preview()
 	draw_palette()
@@ -316,6 +353,15 @@ func draw(view):
 	else:
 		ui.label("拖拽装入     /     ← →  选槽      ↑ ↓  选卡      空格  装入      Del  卸下",56,766,18,ui.DIM)
 	button(SAVE,"Enter    保存并装备",ui.GOLD,true,22)
+	for i in actor.relics.size():
+		var relic=Market.RELICS[actor.relics.keys()[i]]
+		var tile=Rect2(272+i*41,34,38,38)
+		ui.draw_rect(tile,PANEL)
+		ui.draw_texture_rect(relic.icon,tile,false)
+		if tile.has_point(pointer) and not dragging():
+			ui.draw_rect(tile,ui.GOLD,false,2)
+			ui.rect(264,82,976,60,DARK)
+			ui.label(relic.name+"    "+relic.tip,283,120,17,ui.GOLD,true)
 	if dragging():
 		var pos=(pointer+Vector2(14,-76)).clamp(Vector2(4,4),SIZE-Vector2(80,98))
 		ui.draw_rect(Rect2(pos+Vector2(5,6),Vector2(76,94)),Color("02070ca8"))
@@ -323,10 +369,13 @@ func draw(view):
 	ui=null
 
 func icon(key:String,center:Vector2,side:float):
+	draw_icon(ui,key,center,side)
+
+static func draw_icon(view,key:String,center:Vector2,side:float):
 	var cell=ICON_ORDER.find(key)
 	var src=Rect2((cell%5)*64,floori(cell/5.0)*64,64,64)
 	var size=Vector2.ONE*side
-	ui.draw_texture_rect_region(ATLAS,Rect2((center-size/2).round(),size),src)
+	view.draw_texture_rect_region(ATLAS,Rect2((center-size/2).round(),size),src)
 
 func chamfer(r:Rect2,cut:int,color:Color):
 	var a=r.position
@@ -351,7 +400,7 @@ func card_face(r:Rect2,key:String,border:Color):
 		ui.draw_circle(pt,12,DARK)
 		ui.draw_circle(pt,10,ui.ICE)
 		ui.mid(cost,pt.x,pt.y+5,13 if key=="boost" else 15,DARK,true)
-	if card.get("socket",false):
+	if card.type==Program.TEST:
 		ui.draw_rect(Rect2(r.end-Vector2(15,15),Vector2(10,10)),tint,false,2)
 
 func link_slots(a:int,b:int):
@@ -368,12 +417,8 @@ func link_slots(a:int,b:int):
 	ui.draw_colored_polygon(PackedVector2Array([end,end+Vector2(-9,-6),end+Vector2(-9,6)]),color)
 	if a==0 and frame()=="switch":
 		var p=Vector2(x,end.y)
-		ui.draw_circle(p,14,DARK)
-		ui.draw_arc(p,13,0,TAU,24,color,2)
-		if b==1:
-			ui.draw_polyline(PackedVector2Array([p+Vector2(-6,0),p+Vector2(-1,5),p+Vector2(7,-5)]),color,2)
-		else:
-			for v in [Vector2(5,5),Vector2(-5,5)]: ui.draw_line(p-v,p+v,color,2)
+		ui.rect(p.x-30,p.y-15,60,30,DARK)
+		ui.mid("追加" if b==1 else "主路",p.x,p.y+6,16,color,true)
 
 func draw_board():
 	ui.rect(56,166,840,363,PANEL)
@@ -411,8 +456,10 @@ func draw_slot(place:Array):
 		if legal and hovering:
 			chamfer(r.grow(7),11,Color(ui.AQUA,0.32))
 			border=ui.INK
-	if nested and frame()!="switch":
-		ui.rect(r.get_center().x-1,r.position.y-11,2,11,COLORS["条件"])
+	if nested:
+		if i not in preview.branches and not active and not dragging() and not hovering: border=EDGE
+		if frame()!="switch": ui.rect(r.get_center().x-1,r.position.y-11,2,11,ui.AQUA if i in preview.branches else EDGE)
+		ui.mid("+",r.position.x-12,r.get_center().y+6,19,ui.AQUA if i in preview.branches else ui.DIM,true)
 	if key!="":
 		card_face(r,key,border)
 	else:
@@ -481,16 +528,30 @@ func draw_palette():
 		var border=ui.INK if over or focused else Color(tint,0.44)
 		if over or focused: chamfer(r.grow(3),8,Color(tint,0.36))
 		card_face(r,key,border)
+		if not actor.training:
+			var free=available(key)
+			if free==0: chamfer(r,7,Color("06101abd") if not actor.inventory.has(key) else Color("06101a85"))
+			ui.rect(r.position.x,r.end.y-17,23,17,DARK)
+			ui.mid(str(free),r.position.x+11,r.end.y-3,14,ui.AQUA if free else ui.DIM,true)
 	ui.rect(939,583,424,1,EDGE)
 	if dragging(): detail=drag.key
 	if detail=="":
 		var hint="拖入一张卡牌"
 		if not place.is_empty() and place[1]: hint="子槽只接收谓词"
-		elif frame()=="switch" and slot==0: hint="装条件选路，留空走两路"
+		elif frame()=="switch" and slot==0: hint="下路常通，条件成立时加开上路"
 		ui.label(hint,941,631,20,ui.INK,true)
 	else:
 		var card=Program.CARDS[detail]
 		var cost="    %d 技力"%card.cost if card.type==Program.VERB else ""
 		ui.label(card.name+cost,941,626,21,COLORS[card.type],true)
-		ui.label(card.tip,941,661,17,ui.INK)
+		if not actor.training:
+			ui.label("空闲 %d / 共 %d"%[available(detail),actor.inventory.get(detail,0)],1220,623,16,ui.AQUA)
+		ui.label(card.tip,941,655,17,ui.INK)
+		if feedback=="":
+			var info="成立时追加支路，主路照常执行" if card.type==Program.TEST else ""
+			if not actor.training:
+				if not actor.inventory.has(detail): info="清区、开箱或购买可获得"
+				elif occupied.get(detail,0)>0:
+					info=("成立时追加，主路常通   /   " if card.type==Program.TEST else "已装在  ")+Pool.holders(actor.kits,detail)
+			ui.label(info,941,683,15,ui.DIM)
 	if feedback!="": ui.label(feedback,941,686,15,ui.RED,true)

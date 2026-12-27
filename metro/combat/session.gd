@@ -5,6 +5,7 @@ signal resolved(event: Dictionary)
 
 const Crew = preload("res://crew.gd")
 const Program = preload("res://combat/weapon_program.gd")
+const CardPool = preload("res://combat/card_pool.gd")
 const SKILLS = ["pulse", "slow", "heal"]
 const NAMES = ["震荡", "缓滞场", "应急修复"]
 const COST = {"pulse":1, "slow":1, "heal":2}
@@ -31,6 +32,7 @@ func register_actor(id:int, life:int=5) -> bool:
 	_actors[id] = {
 		"id":id, "seq":0, "weapon":"hammer", "module":0, "member":-1,
 		"gun_frame":"gun", "kits":Program.defaults(), "charm":0, "faulted":{},
+		"training":false, "inventory":CardPool.START.duplicate(), "claimed":{}, "relics":{},
 		"points":2, "capacity":2, "elapsed":0.0, "interval":5.0, "cycles":0,
 		"level":{"pulse":1,"slow":1,"heal":1},
 		"cd":{"pulse":0.0,"slow":0.0,"heal":0.0,"basic":0.0},
@@ -39,14 +41,18 @@ func register_actor(id:int, life:int=5) -> bool:
 	return true
 
 # The host commits the preview once, before the first gameplay command.
-func deploy(id:int, member:int, weapon:int) -> bool:
+func deploy(id:int, member:int, weapon:int, training:=false) -> bool:
 	if not _actors.has(id) or member<0 or member>=Crew.ROLES.size():return false
 	if weapon<0 or weapon>=Crew.WEAPONS.size():return false
 	var p:Dictionary=_actors[id]
 	if p.member!=-1 or p.seq!=0 or p.hp<=0:return false
 	p.member=member
 	p.weapon=Crew.WEAPONS[weapon]
-	_emit(id,"deploy",{"member":member,"weapon":p.weapon})
+	p.training=training
+	if training:
+		p.kits=Program.defaults(true)
+		for key in Program.CARDS: p.inventory[key]=1
+	_emit(id,"deploy",{"member":member,"weapon":p.weapon,"training":training})
 	return true
 
 # Only the authority's world adapter holds this live reference. UI, replay
@@ -106,11 +112,13 @@ func submit(id:int, seq:int, op:String, choice:int=-1, checks:Dictionary={}) -> 
 			return _reject("请选择武器")
 		var kits = checks.get("kits",{})
 		var charm = checks.get("charm",-1)
-		if not kits is Dictionary or not charm is int or charm<0 or charm>=Program.CHARMS.size():
+		if not kits is Dictionary or kits.size()!=Program.WEAPONS.size() or not charm is int or charm<0 or charm>=Program.CHARMS.size():
 			return _reject("装配无效")
 		for frame in Program.WEAPONS:
 			if not kits.get(frame) is Dictionary or not Program.valid(frame,kits[frame]):
 				return _reject("槽位与卡牌不匹配")
+		var missing=CardPool.shortage(p,kits)
+		if missing!="": return _reject(Program.CARDS[missing].name+"数量不足")
 		for frame in Program.WEAPONS:
 			p.kits[frame] = {"slots":kits[frame].slots.duplicate(),"sockets":kits[frame].sockets.duplicate()}
 		p.charm = charm
@@ -161,6 +169,16 @@ func basic_landed(id:int):
 	if not _actors.has(id): return
 	var p:Dictionary = _actors[id]
 	if p.module==4: p.points = mini(p.capacity,p.points+1)
+
+# Only world-validated clears, chest choices and shop offers issue receipts.
+func acquire_card(id:int,key:String,source:String,price:=0) -> Dictionary:
+	if not _actors.has(id) or not Program.CARDS.has(key) or source=="" or price<0: return {}
+	var p:Dictionary=_actors[id]
+	if p.training or p.hp<=0 or p.claimed.has(source) or p.coins<price: return {}
+	p.coins-=price
+	p.claimed[source]=key
+	p.inventory[key]=p.inventory.get(key,0)+1
+	return _emit(id,"card",{"key":key,"source":source,"total":p.inventory[key],"price":price})
 
 func award_chip(id:int, skill:String, cleared_zone:=false) -> Dictionary:
 	if not _actors.has(id) or not SKILLS.has(skill): return {}
