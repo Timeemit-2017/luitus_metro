@@ -424,7 +424,54 @@ func load_kit(index:int, slots:Array, charm:=0, sockets:={}):
 	assert(g.pause=="")
 	g.aim_cursor=g.art.camera.unproject_position(g.player.position+Vector3(7,g.Battlefield.SHOT_HEIGHT,0))
 
+func wounded_guide():
+	g.hp=40
+	load_kit(1,["guide","wounded","","",""],0,{1:"true"})
+	var p=g.battle.local_actor
+	assert(p.weapon=="gun" and p.gun_frame=="gun" and p.charm==0)
+	assert(p.hp==40 and p.max_hp==50 and p.points==2 and p.capacity==2)
+	# Standard module, no hit recharge. Fire twice on the same loadout and
+	# same target, advancing only the attack cooldown between triggers.
+	assert(p.module==0 and p.elapsed==0)
+	var cycles=p.cycles
+	var target=dummy(5.0)
+	target.hp=200
+	var casts=[]
+	var record=func(event):
+		if event.has("program"):casts.append(event.program)
+	g.battle.rules.resolved.connect(record)
+	for i in 2:
+		assert(g.battle.input("basic"))
+		var shots=g.battle.bullets
+		assert(shots.size()==2 and shots[0].effect.key=="guide" and shots[1].effect.key=="true")
+		assert(shots[0].delay==0 and shots[1].delay==Program.SHOT_GAP)
+		var cast=casts[i]
+		assert(cast.start_points==2 and cast.points==2 and p.points==2)
+		assert(cast.side_paths==[side(1,2,0)] and cast.merges.is_empty() and cast.errors.is_empty())
+		g.battle.fly(0.4)
+		assert(target.hp==200-50*(i+1) and shots.is_empty() and p.points==2)
+		g.fight(g.hit_stop,Vector3.ZERO)
+		g.battle.advance(p.cd.basic)
+		assert(p.points==2 and p.cycles==cycles and p.elapsed==0)
+	g.hp=50
+	assert(g.battle.input("basic") and g.battle.bullets.size()==1)
+	assert(keys(casts[2])==["guide"] and casts[2].side_paths.is_empty() and casts[2].errors.is_empty())
+	g.battle.fly(0.4)
+	assert(target.hp==90 and p.points==2)
+	g.fight(g.hit_stop,Vector3.ZERO)
+	g.battle.advance(p.cd.basic)
+	g.hp=40
+	p.points=1
+	assert(g.battle.input("basic") and g.battle.bullets.size()==1)
+	assert(keys(casts[3])==["guide"] and casts[3].side_paths==[side(1,1,1)])
+	assert(casts[3].errors[0].code=="points" and casts[3].errors[0].child and p.points==1)
+	g.battle.fly(0.4)
+	assert(target.hp==80 and p.points==1 and p.cycles==cycles)
+	g.battle.rules.resolved.disconnect(record)
+	g.hp=g.max_hp
+
 func live_fire():
+	wounded_guide()
 	# Even at 10 remaining HP a guide hit does only its own damage.
 	for life in [39,40,41]:
 		load_kit(1,["guide","","","",""])
