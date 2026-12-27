@@ -21,6 +21,8 @@ var track_centres=[]
 const COUPLER=preload("res://look/Coupler.tscn")
 const DRIVER=preload("res://actors/driver.tscn")
 const SIGNAL=preload("res://actors/signal.tscn")
+const MONSTERS=[preload("res://actors/echo.tscn"),SIGNAL,preload("res://actors/seed.tscn")]
+const RIME=preload("res://actors/rime.tscn")
 var look=preload("res://look/lighting.gd").new()
 
 func root(parent:Node,pos:=Vector3.ZERO) -> Node3D:
@@ -256,13 +258,19 @@ func ring(p,c,r,width):
 	n.position.y = 0.095
 	return n
 
-func junk():
+static func monster_scene(species:String,kind:int) -> PackedScene:
+	return RIME if species=="rime" else MONSTERS[kind]
+
+func junk(species:String,kind:int):
 	var p=root(self)
-	pool(p,0,0.064,0,2.76,2.19,"030208",1.0)
-	p.add_child(SIGNAL.instantiate())
-	ring(p,"df4632",0.95,0.039)
-	pool(p,0,0.071,0,3.1,3.1,"ff3119",0.29)
-	light(p,0,1.41,0.92,"ff3017",1.55,2.45).light_cull_mask &= ~8
+	var tint="8aeaff" if species=="rime" else ["c39bf7","ff4729","5edfff"][kind]
+	if kind==1:pool(p,0,0.064,0,2.76,2.19,"030208",1.0)
+	var sprite=monster_scene(species,kind).instantiate()
+	sprite.name="Signal"
+	p.add_child(sprite)
+	ring(p,tint,0.95,0.039)
+	pool(p,0,0.071,0,3.1,3.1,tint,0.24)
+	light(p,0,1.41,0.92,tint,1.55,2.45).light_cull_mask &= ~8
 	return p
 
 func hide_trains():

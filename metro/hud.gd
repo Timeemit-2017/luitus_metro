@@ -2,6 +2,7 @@ extends Control
 
 const Radio = preload("res://ui/train_radio.gd")
 const Rules = preload("res://combat/session.gd")
+const Bestiary = preload("res://combat/bestiary.gd")
 const ICE = Color("80e7ff")
 const Rooms = preload("res://rooms.gd")
 const Rail = preload("res://rail.gd")
@@ -12,6 +13,7 @@ const DIM = Color("a0b3b6")
 const AQUA = Color("7dd7bf")
 const GOLD = Color("ffb551")
 const RED = Color("ff7168")
+const MONSTER_COLORS = [Color("dbbeff"),INK,ICE]
 const SCHOOLS = {"physical":GOLD,"magic":ICE,"true":Color("e7a6ff")}
 const WEAPON_ICONS = {
 	"hammer":{"icon":preload("res://ui/weapons/hammer.svg"),"key":"1","tint":GOLD},
@@ -55,7 +57,7 @@ func key(txt,x,y,w=34):
 func _draw():
 	draw_set_transform(Vector2.ZERO,0,size/Vector2(1440,810))
 	var g = game
-	texture_filter=TEXTURE_FILTER_NEAREST if g.pause in ["gear","shop","cards"] else TEXTURE_FILTER_PARENT_NODE
+	texture_filter=TEXTURE_FILTER_NEAREST if g.pause in ["gear","shop","cards","bestiary"] else TEXTURE_FILTER_PARENT_NODE
 	if g.pause in ["intro","prep","help","abandon"]:
 		g.dispatch.draw(self)
 		return
@@ -63,6 +65,7 @@ func _draw():
 		rect(0,0,1440,810,Color("030c18df"))
 		if g.pause=="note":archive_view()
 		elif g.pause=="cards":g.armory.draw(self)
+		elif g.pause=="bestiary":g.guide.draw(self)
 		elif g.pause=="map":diagram.draw(self)
 		elif g.pause in ["event","ending"]:event_view()
 		elif g.pause=="module":module_view()
@@ -257,13 +260,44 @@ func vitals(p):
 		rect(144,600,208,32,SHADE)
 		label("K   装卡    /    "+Rules.Program.FRAMES[frame].name,155,622,16,ICE,true)
 
-func ground_ring(pos,radius,color,alpha,width):
+func ground_ring(pos,radius,color,alpha,width,clip_z:=INF):
 	var outline=PackedVector2Array()
 	for i in 49:
 		var a=TAU*i/48.0
-		outline.append(screen(pos+Vector3(cos(a),0.05,sin(a))*radius))
+		var point=pos+Vector3(cos(a),0.05,sin(a))*radius
+		point.z=minf(point.z,clip_z)
+		outline.append(screen(point))
 	draw_colored_polygon(outline,Color(color,alpha))
 	draw_polyline(outline,color,width,true)
+
+func warning_line(origin:Vector3,end:Vector3,progress:float):
+	var a=screen(origin+Vector3.UP*0.1)
+	var b=screen(end+Vector3.UP*0.1)
+	if a.distance_squared_to(b)<1.0:return
+	draw_line(a,b,Color(RED,0.28),9,true)
+	draw_dashed_line(a,b,RED,2,9,true,true)
+	draw_line(a,a.lerp(b,progress),RED,3,true)
+
+func floor_mark(mark:Dictionary):
+	var col={"copy":RED,"nursery":AQUA,"rime":ICE}[mark.type]
+	var text={"copy":"复写","nursery":"喷灌","rime":"结霜"}[mark.type]
+	ground_ring(mark.pos,mark.radius,col,0.19,2.0,Bestiary.CURTAIN_Z if mark.type=="rime" else INF)
+	if mark.type=="rime":
+		# The crystal arms stop at the doorway like the slow effect itself.
+		for i in 12:
+			var axis=Vector3.RIGHT.rotated(Vector3.UP,i*TAU/12)
+			var tip=mark.pos+axis*mark.radius*0.94
+			if tip.z>=Bestiary.CURTAIN_Z:continue
+			var root=tip-axis*(0.94 if i%2 else 0.55)
+			draw_line(screen(root),screen(tip),Color(ICE,0.75),2,true)
+			for side in [-1,1]:
+				var branch=tip-axis*0.42+axis.rotated(Vector3.UP,side*0.93)*0.34
+				if branch.z<Bestiary.CURTAIN_Z:
+					draw_line(screen(tip-axis*0.42),screen(branch),Color(ICE,0.65),1.6,true)
+	var pt=screen(mark.pos)
+	rect(pt.x-42,pt.y+5,84,22,SHADE)
+	rect(pt.x-42,pt.y+27,84*mark.time/mark.duration,2,col)
+	mid("%s %.1f"%[text,mark.time],pt.x,pt.y+22,15,col,true)
 
 func battle_effects():
 	var g=game
@@ -274,20 +308,21 @@ func battle_effects():
 		mid("%.1f"%zone.time,pt.x,pt.y+21,16,ICE,true)
 	for fx in g.battle.waves:
 		var ratio=clampf(fx.age/0.38,0.01,1)
-		var color={"pulse":GOLD,"heal":AQUA,"absorb":ICE,"chime":ICE,"splash":GOLD}[fx.style]
+		var color={"pulse":GOLD,"heal":AQUA,"absorb":ICE,"chime":ICE,"splash":GOLD,"copy":RED}[fx.style]
 		ground_ring(fx.pos,fx.radius*sqrt(ratio),Color(color,1-ratio),0.12*(1-ratio),4)
+	for mark in g.battle.monsters.marks:floor_mark(mark)
 	for m in g.enemies:
 		if m.windup<=0:continue
-		if m.kind==1:
-			ground_ring(m.aim,1.6,RED,0.14,2.6)
+		var k=1-m.windup/m.windup_time
+		if m.kind==Bestiary.ENTITY:
+			ground_ring(m.aim,m.spec.radius,RED,0.14,2.6)
+			if m.species=="rime" and m.aim.z<Bestiary.CURTAIN_Z:
+				ground_ring(m.aim,Bestiary.ICE_RADIUS,ICE,0.05,1.4,Bestiary.CURTAIN_Z)
+		elif m.kind==Bestiary.ENERGY:
+			for ray in m.rays:warning_line(m.body.position,ray.end,k)
 		else:
-			var a=screen(m.body.position+Vector3.UP*0.1)
-			var b=screen(m.aim+Vector3.UP*0.1)
-			var k=1-m.windup/g.Battlefield.WINDUP[m.kind]
-			draw_line(a,b,Color(RED,0.28),9,true)
-			draw_dashed_line(a,b,RED,2,9,true,true)
-			draw_line(a,a.lerp(b,k),RED,3,true)
-			ground_ring(m.aim,0.8 if m.kind==0 else 0.55,RED,0.16,2.0)
+			warning_line(m.body.position,m.aim,k)
+			ground_ring(m.aim,Bestiary.LUNGE_RADIUS,RED,0.16,2.0)
 	for b in g.battle.bullets:
 		if b.delay>0:continue
 		var col=RED if b.hostile else SCHOOLS[b.effect.school]
@@ -306,17 +341,22 @@ func combat():
 	var g=game
 	for m in g.enemies:
 		var pos=screen(m.body.position+Vector3.UP*(2.75*m.body.scale.x))
-		if pos.y<114 or pos.y>738:continue
+		if pos.y < -36 or pos.y>798 or pos.x<0 or pos.x>1440:continue
+		pos.y=maxf(pos.y,111 if pos.x<274 else 42)
 		var len_bar=26+9*m.max_hp
 		rect(pos.x-len_bar/2-2,pos.y-5,len_bar+4,11,BG)
 		rect(pos.x-len_bar/2,pos.y-3,len_bar*float(m.hp)/m.max_hp,7,INK if m.flash>0 else RED)
-		var tint=[Color("dbbeff"),INK,ICE][m.kind]
-		var title=("!  " if m.windup>0 else "")+Rules.TYPES[m.kind]
+		var tint=MONSTER_COLORS[m.kind]
+		var title=m.spec.name
+		if Bestiary.armor(m)>0:title+=" · 甲"
+		if m.species=="shell":title+=" %d/2"%m.casts
+		if m.windup>0:
+			title="!  "+("回扑" if m.returning else m.spec.skill)+"  −"+str(m.spec.attack)
 		var w=title.length()*15+14
 		rect(pos.x-w/2,pos.y-30,w,23,SHADE)
 		mid(title,pos.x,pos.y-12,15,RED if m.windup>0 else tint,true)
 		if m.windup>0:
-			rect(pos.x-len_bar/2,pos.y+6,len_bar*(1.0-m.windup/g.Battlefield.WINDUP[m.kind]),3,RED)
+			rect(pos.x-len_bar/2,pos.y+6,len_bar*(1.0-m.windup/m.windup_time),3,RED)
 		elif m.stun>0:
 			rect(pos.x-len_bar/2,pos.y+6,len_bar*m.stun/0.24,3,GOLD)
 	for effect in g.impacts:

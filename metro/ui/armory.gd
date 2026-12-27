@@ -497,7 +497,7 @@ func direct_damage(kind:int) -> int:
 func draw_preview():
 	ui.rect(56,540,840,95,PANEL)
 	ui.label("技力  %d → %d"%[trial.points,preview.points],76,576,18,ui.ICE,true)
-	ui.label("直击    幻觉 %d     异常实体 %d     能量体 %d"%[direct_damage(0),direct_damage(1),direct_damage(2)],76,613,16,ui.DIM)
+	ui.label("直击    赶车影 %d     聚灯兽 %d     引弧核 %d"%[direct_damage(0),direct_damage(1),direct_damage(2)],76,613,16,ui.DIM)
 	var x=242
 	for effect in preview.effects:
 		icon(effect.key,Vector2(x,569),40)

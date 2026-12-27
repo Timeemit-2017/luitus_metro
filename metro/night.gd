@@ -9,6 +9,7 @@ const Market = preload("res://market.gd")
 const CardPool = preload("res://combat/card_pool.gd")
 const Loadout = preload("res://loadout.gd")
 const Battlefield = preload("res://combat/battlefield.gd")
+const Bestiary = preload("res://combat/bestiary.gd")
 const Rules = preload("res://combat/session.gd")
 const Crew = preload("res://crew.gd")
 const Dispatch = preload("res://ui/dispatch.gd")
@@ -16,6 +17,7 @@ const BASE_STATION = 2
 @export var player_outfit: PackedScene = preload("res://actors/trench.tscn")
 var dispatch = Dispatch.new()
 var armory = preload("res://ui/armory.gd").new()
+var guide = preload("res://ui/monster_guide.gd").new()
 var passive_time := 0.0
 var release_attack := false
 var portrait_light:OmniLight3D
@@ -217,12 +219,17 @@ func preview_member():
 	driver.pose("field" if dispatch.weapon==1 else "idle",0.0)
 	sync_actors()
 
-func deploy(training:=false):
+func deploy(training:=false,trial_species:=""):
 	if pause!=("intro" if training else "prep"):return
 	var weapon=1 if training else dispatch.weapon
 	if not battle.rules.deploy(Battlefield.LOCAL_ID,dispatch.member,weapon,training):return
 	visited=[BASE_STATION]
-	if training:
+	if training and trial_species!="":
+		var room=threats.trial_room(trial_species)
+		visited=[room.x]
+		enter(room.x,room.y,-1 if room.y in Rail.PLATFORMS else Rooms.HALL)
+		if area in Rooms.INTERIORS:place_trial_enemies()
+	elif training:
 		enter(BASE_STATION,Rail.PLATFORMS[rail.primary(BASE_STATION)],-1)
 	else:
 		art.stage.get_node("Briefing/Sign").visible=false
@@ -232,10 +239,35 @@ func deploy(training:=false):
 	release_attack=Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_physical_key_pressed(KEY_SPACE)
 	leave_intro()
 	driver.pose("field" if weapon==1 else "idle",0.0)
-	if training:
-		notify("战斗试玩    K  全卡自由装配    /    F  消解来弹",5)
+	if training and trial_species!="":
+		notify("试招  /  "+Bestiary.BOOK[trial_species].name+"    ·    N  查看弱点    /    K  全卡装配",4)
+	elif training:
+		notify("战斗试玩    N  异常观察簿    /    K  全卡装配    /    F  消解来弹",5)
 	else:
 		notify("%s  /  %s已生效   ·   从 B 口返回站厅，午夜前为谭淼送药"%[Crew.ROLES[dispatch.member].name,Crew.ROLES[dispatch.member].skill],5)
+
+func place_trial_enemies():
+	# Start within sight on the generated, connected floor. In the freezer,
+	# face each other across the insulating curtain whenever the path is clear.
+	var first=enemies[0]
+	if first.species=="rime" and plan.cells.get(Vector2i(-8,9),false):
+		player.position=Vector3(-8,0,9)
+	for m in enemies:
+		var origin=player.position if m==first else first.body.position
+		var distance=6.0 if m==first else 2.5
+		var best=INF
+		for cell in plan.cells:
+			if not plan.cells[cell]:continue
+			var point=Vector3(cell.x,0,cell.y)
+			if m.species=="rime" and point.z>=Bestiary.CURTAIN_Z:continue
+			if point.distance_to(player.position)<4.0:continue
+			var score=absf(origin.distance_to(point)-distance)
+			if m.species=="rime":score+=absf(point.x+8)*0.3
+			if score>=best or not plan.clear_path(origin,point):continue
+			m.body.position=point
+			best=score
+		m.unit.pos=m.body.position
+		m.sprite.face(player.position-m.body.position)
 
 func leave_intro():
 	pause=""
@@ -725,6 +757,9 @@ func _unhandled_input(e):
 	if pause=="cards":
 		armory.handle(self,e)
 		return
+	if pause=="bestiary":
+		guide.handle(self,e)
+		return
 	if pause in ["intro","prep","help","abandon"] or (pause in ["map","win","lose"] and e is InputEventMouseButton):
 		dispatch.handle(self,e)
 		return
@@ -825,6 +860,8 @@ func _unhandled_input(e):
 		return
 	if pause!="":return
 	match k:
+		KEY_N:
+			if waiting<=t:guide.open(self)
 		KEY_K:
 			if waiting<=t:armory.open(self)
 		KEY_1:battle.input("hammer")
@@ -883,20 +920,37 @@ func clear_mobs():
 	for corpse in fallen:corpse.body.free()
 	fallen.clear()
 
-func add_enemy(pos,kind,index):
-	var p=art.junk()
-	p.position=pos
-	p.scale=Vector3.ONE*[0.73,1.0,1.23][kind]
-	var max_life=[1,2,4][kind]
-	var sprite=p.get_node("Signal")
-	sprite.face(player.position-pos)
-	sprite.breath=fposmod(index*0.41,1.0)
+func add_enemy(pos,kind,index,unit:Dictionary={}):
+	var species=unit.get("species",Bestiary.BASE[kind])
 	var combat_id="car/%d/%d"%[riding.id,index] if riding else "%d/%d/%d/%d"%[threats.phase,stop,area,index]
-	sprite.modulate=[Color("c3bcff"),Color.WHITE,Color("77ebff")][kind]
-	enemies.append({"combat_id":combat_id,"lunge":Vector3.ZERO,"body":p,"sprite":sprite,"hp":max_life,"max_hp":max_life,"speed":[3.5,2.1,1.4][kind],
-		"resists":Rules.RESISTS[kind].duplicate(),
-		"side":1 if index%2 else -1,"index":index,"kind":kind,"stun":0.0,"flash":0.0,
-		"push":Vector3.ZERO,"windup":0.0,"cooldown":0.0,"aim":Vector3.ZERO})
+	var m={"combat_id":combat_id,"lunge":Vector3.ZERO,"returning":false,
+		"hp":unit.get("hp",Bestiary.BOOK[species].hp),"casts":unit.get("casts",0),
+		"side":1 if index%2 else -1,"index":index,"stun":0.0,"flash":0.0,
+		"push":Vector3.ZERO,"windup":0.0,"cooldown":0.0,"aim":Vector3.ZERO}
+	if not unit.is_empty():m.unit=unit
+	set_enemy_form(m,species,pos)
+	enemies.append(m)
+
+# Reuse the live target and its combat_id on aggregation. A form change is
+# neither a defeat nor a new spawn, including when the player revisits the room.
+func set_enemy_form(m:Dictionary,species:String,pos:Vector3):
+	if m.has("body"):m.body.free()
+	m.species=species
+	m.spec=Bestiary.BOOK[species]
+	m.kind=m.spec.kind
+	m.max_hp=m.spec.hp
+	m.resists={"physical":m.spec.physical,"magic":m.spec.magic}
+	m.windup_time=m.spec.windup
+	m.body=art.junk(species,m.kind)
+	m.body.position=pos
+	m.body.scale=Vector3.ONE*[0.88,1.0,1.12][m.kind]
+	m.sprite=m.body.get_node("Signal")
+	m.sprite.face(player.position-pos)
+	m.sprite.breath=fposmod(m.index*0.41,1.0)
+	if m.has("unit"):
+		m.unit.species=species
+		m.unit.kind=m.kind
+		m.unit.pos=pos
 
 func spawn_roster(reinforce:=false):
 	var units=threats.groups[stop][area]
@@ -905,9 +959,7 @@ func spawn_roster(reinforce:=false):
 		if u.hp<=0 or u.reserve!=reinforce:continue
 		if reinforce:u.pos=encounter_position(u.pos)
 		u.reserve=false
-		add_enemy(u.pos,u.kind,i)
-		enemies.back().hp=u.hp
-		enemies.back().unit=u
+		add_enemy(u.pos,u.kind,i,u)
 
 # Choose a nearby reachable entry, away from the player and fixtures.
 # This changes the placement of two reserved units, never their count.
@@ -954,9 +1006,10 @@ func hit_feedback(m,dir,damage,school):
 	if lethal:return
 	m.windup=0
 	m.lunge=Vector3.ZERO
+	m.returning=false
 	m.stun=0.14 if m.kind==2 else 0.24
 	m.flash=0.105
-	m.push=dir*(5.0 if m.kind==2 else 9.5)
+	m.push=dir*9.5 if m.kind==Bestiary.ENTITY else Vector3.ZERO
 	m.sprite.pose("hurt",0.0)
 
 func start_swing():
@@ -969,6 +1022,7 @@ func attack():
 
 func defeat(m,event):
 	enemies.erase(m)
+	battle.monsters.dismiss(m.combat_id)
 	if event.get("recovered",0)>0:passive_time=1.65
 	if riding:
 		if enemies.is_empty() and not riding.id in safe_cars:
@@ -1012,7 +1066,7 @@ func clear_relics(duplicate_chip:bool) -> int:
 	coins+=extra
 	return extra
 
-func take_damage(source_id:String,amount:int) -> bool:
+func take_damage(source_id:String,amount:int,drain:=0) -> bool:
 	var saved=false
 	var owned=battle.local_actor.relics
 	if hp>0 and amount>=hp and medkits>0 and owned.has("B5") and owned.B5.get("phase",-1)!=threats.phase:
@@ -1021,16 +1075,19 @@ func take_damage(source_id:String,amount:int) -> bool:
 		amount=hp-1
 		saved=true
 		notify("急救包快拆扣  /  急救包 -1，保留 1 点生命")
-	battle.rules.hurt_actor(Battlefield.LOCAL_ID,source_id,amount)
+	battle.rules.hurt_actor(Battlefield.LOCAL_ID,source_id,amount,drain)
 	return saved
 
-func hurt_player(source_id):
-	if invuln>0 or hp<=0:return
+func hurt_player(source_id,amount:=1,drain:=0) -> bool:
+	if invuln>0 or hp<=0:return false
 	last_attacker=source_id
-	take_damage(source_id,1)
+	var before=battle.local_actor.points
+	var saved=take_damage(source_id,amount,drain)
+	if not saved and battle.local_actor.points<before:notify("分诊铃 · 技力 −1",1.2)
 	invuln=1.2
 	sound.play("danger")
 	if hp<=0:finish(false)
+	return true
 
 func walk_cell(v):
 	var c=Vector2i(roundi(v.x),roundi(v.z))
@@ -1049,9 +1106,12 @@ func fight(dt,simulated=null):
 		hit_stop=maxf(0,hit_stop-dt)
 		return
 	var v = direction() if simulated==null else simulated
+	battle.monsters.tick(dt)
+	if hp<=0:return
 	if v:facing = v
 	stamina_tick(dt,v!=Vector3.ZERO,Input.is_physical_key_pressed(KEY_SHIFT))
-	var velocity = dash_dir*19.0 if dash>0 else v*loadout.speed(6.5)*(1.62 if sprinting else 1.0)
+	var pace=battle.monsters.player_rate(player.position)
+	var velocity = dash_dir*19.0 if dash>0 else v*loadout.speed(6.5)*(1.62 if sprinting else 1.0)*pace
 	var old_position=player.position
 	player.position = plan.move_actor(player.position,velocity*dt,true)
 	for i in range(fallen.size()-1,-1,-1):
@@ -1105,21 +1165,21 @@ func fight(dt,simulated=null):
 			continue
 		var diff = player.position-p.position
 		if not m.lunge.is_zero_approx():
-			battle.lunge(m,step)
+			battle.monsters.lunge(m,step)
 			if hp<=0:return
 			continue
 		if m.windup>0:
 			m.windup=maxf(0,m.windup-step)
-			m.sprite.pose("windup",1.0-m.windup/Battlefield.WINDUP[m.kind])
+			m.sprite.pose("windup",1.0-m.windup/m.windup_time)
 			if m.windup<=0:
-				battle.resolve_windup(m)
+				battle.monsters.release(m)
 				if hp<=0:return
 			continue
-		var in_range=diff.length()<Battlefield.RANGE[m.kind] and plan.clear_path(p.position,player.position)
+		var in_range=diff.length()<Bestiary.reach(m,powered) and plan.clear_path(p.position,player.position)
 		if in_range and m.cooldown<=0:
-			battle.begin_windup(m,diff)
+			battle.monsters.begin(m,player.position)
 			continue
-		var recovery=Battlefield.RECOVERY[m.kind]-m.cooldown
+		var recovery=m.spec.recovery-m.cooldown
 		if recovery<0.28:
 			m.sprite.pose("strike",recovery/0.28)
 		if diff.length()<1.0 or (m.kind==2 and in_range):
@@ -1137,7 +1197,7 @@ func fight(dt,simulated=null):
 					dir=offset.normalized()
 					break
 				m.route.remove_at(0)
-		var speed = m.speed*[1.0,1.1,1.25][threats.phase]*step
+		var speed = Bestiary.speed(m,heading,diff)*[1.0,1.1,1.25][threats.phase]*step
 		var dest = plan.move_actor(p.position,dir*speed)
 		if dest.distance_to(p.position)<speed*0.35:
 			dest = plan.move_actor(p.position,dir.rotated(Vector3.UP,m.side*PI/2)*speed)

@@ -1,6 +1,7 @@
 extends RefCounted
 const Rooms=preload("res://rooms.gd")
 const Rail=preload("res://rail.gd")
+const Bestiary=preload("res://combat/bestiary.gd")
 const NAMES=["余震","增援","停电"]
 const EVENTS=["清除区域怪物可恢复任务柜供电","全站出现增援，清空一站恢复 2 点生命","应急供电中断，敌人加速，清区可开柜"]
 # Same totals across seeds. Type and placement can still vary.
@@ -20,6 +21,7 @@ func setup(run_seed,rail=null):
 	seed_id=run_seed
 	var sample=Rooms.new()
 	sample.network=network
+	initial.clear()
 	for station in 6:
 		initial[station]={}
 		for line in network.lines_at(station):
@@ -29,6 +31,13 @@ func setup(run_seed,rail=null):
 		for z in [Rooms.HALL,Rooms.WING,Rooms.ANNEX]:
 			sample.build(station,z,Rail.PLATFORMS[network.primary(station)],0,run_seed)
 			initial[station][z]=sample.spawns.duplicate(true)
+			if z==Rooms.ANNEX and Bestiary.ANNEXES[station]=="rime":
+				# Prefer a validated cold-side spawn without adding a new actor.
+				var points=initial[station][z]
+				for i in points.size():
+					if points[i][0].z<Bestiary.CURTAIN_Z:
+						points.push_front(points.pop_at(i))
+						break
 	start(0)
 
 func start(index):
@@ -50,18 +59,59 @@ func start(index):
 			if count_here>0:count_here+=index
 			if station==0 and index==0 and z in Rail.PLATFORMS:count_here=0
 			count_here=mini(count_here,initial[station][z].size())
+			var spawns=initial[station][z]
+			var ranged=0
 			for i in count_here:
-				var pair=initial[station][z][i]
-				var kind=pair[1] if index==0 else rng.randi_range(0 if index==1 else 1,2)
-				# First visit to the survivors' hub demonstrates the field gun counter.
-				if station==2 and z in Rail.PLATFORMS and index==0 and i==1:kind=2
-				var enemy=unit(pair[0],kind)
+				var pair=spawns[i]
+				var species=choose_species(station,z,i,pair[1],rng)
+				if Bestiary.BOOK[species].kind==Bestiary.ENERGY:
+					if ranged>=(1 if index==0 else 2):
+						species=Bestiary.BASE[rng.randi_range(0,1)]
+					else:
+						ranged+=1
+				var enemy=unit(pair[0],species)
 				enemy.reserve=hostile and z==Rooms.HALL and i>=count_here-2
 				group.append(enemy)
 			groups[station][z]=group
 
-func unit(pos,kind):
-	return {"pos":pos,"kind":kind,"hp":[1,2,4][kind]}
+func choose_species(station:int,z:int,i:int,base:int,rng:RandomNumberGenerator) -> String:
+	if i==0:
+		if z==Rooms.WING:return Bestiary.WINGS[station]
+		if z==Rooms.ANNEX:return Bestiary.ANNEXES[station]
+		if phase==2:return "shell"
+	if phase==0:
+		if station==2 and z in Rail.PLATFORMS and i==1:return "arc"
+		return Bestiary.BASE[base]
+	if i==1:return "return" if rng.randi_range(0,1)==0 else "gate"
+	return Bestiary.BASE[rng.randi_range(0,2)]
+
+func unit(pos:Vector3,species:String) -> Dictionary:
+	var spec=Bestiary.BOOK[species]
+	return {"pos":pos,"species":species,"kind":spec.kind,"hp":spec.hp,"casts":0}
+
+# Only called at the start of a new all-card trial. Keep the regular room
+# ledger so leaving, returning and clearing this room work as in a night run.
+func trial_room(species:String) -> Vector2i:
+	var station=2
+	var zone=Rail.PLATFORMS[network.primary(station)]
+	if species in Bestiary.WINGS:
+		station=Bestiary.WINGS.find(species)
+		zone=Rooms.WING
+	elif species in Bestiary.ANNEXES:
+		station=Bestiary.ANNEXES.find(species)
+		zone=Rooms.ANNEX
+	var points=initial[station][zone]
+	var pos=points[2 if zone in Rail.PLATFORMS else 0][0]
+	var first=unit(pos,species)
+	first.reserve=false
+	var group=[first]
+	if species=="nursery":
+		var ally=unit(points[1][0],"scrap")
+		ally.reserve=false
+		ally.hp=1
+		group.append(ally)
+	groups[station][zone]=group
+	return Vector2i(station,zone)
 
 func count(station,zone=-1):
 	var total=0

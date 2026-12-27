@@ -1,0 +1,29 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://actors/sprite_actor.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://actors/sheets/seed_idle.png" id="idle"]
+[ext_resource type="Texture2D" path="res://actors/sheets/seed_walk.png" id="walk"]
+[ext_resource type="Texture2D" path="res://actors/sheets/seed_windup.png" id="windup"]
+[ext_resource type="Texture2D" path="res://actors/sheets/seed_strike.png" id="strike"]
+[ext_resource type="Texture2D" path="res://actors/sheets/seed_hurt.png" id="hurt"]
+[ext_resource type="Texture2D" path="res://actors/sheets/seed_fall.png" id="fall"]
+
+[node name="Seed" type="Sprite3D"]
+layers = 8
+cast_shadow = 2
+offset = Vector2(0, 54)
+pixel_size = 0.026
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("idle")
+hframes = 12
+vframes = 8
+script = ExtResource("1_script")
+clips = Dictionary[String, Texture2D]({
+"idle": ExtResource("idle"),
+"walk": ExtResource("walk"),
+"windup": ExtResource("windup"),
+"strike": ExtResource("strike"),
+"hurt": ExtResource("hurt"),
+"fall": ExtResource("fall")
+})

@@ -6,6 +6,7 @@ signal resolved(event: Dictionary)
 const Crew = preload("res://crew.gd")
 const Program = preload("res://combat/weapon_program.gd")
 const CardPool = preload("res://combat/card_pool.gd")
+const Bestiary = preload("res://combat/bestiary.gd")
 const SKILLS = ["pulse", "slow", "heal"]
 const NAMES = ["震荡", "缓滞场", "应急修复"]
 const COST = {"pulse":1, "slow":1, "heal":2}
@@ -13,11 +14,9 @@ const COOLDOWN = {"pulse":0.6, "slow":3.0, "heal":6.0}
 const MODULES = ["标准", "快充", "扩容", "余振", "汲取"]
 const INFO = ["每 5 秒恢复 1 点技力", "每 3 秒恢复 1 点技力", "上限提高至 3 点，每 5 秒恢复 1 点",
 	"每 5 秒恢复 1 点，每第 4 次额外恢复 1 点", "停止自然恢复，普攻命中恢复 1 点，群击计一次"]
-const TYPES = ["幻觉", "异常实体", "能量体"]
+const TYPES = Bestiary.TYPES
 const RESISTS = [
-	{"physical":0,"magic":0},
-	{"physical":0,"magic":75},
-	{"physical":50,"magic":0},
+	Bestiary.BOOK.rush, Bestiary.BOOK.scrap, Bestiary.BOOK.arc
 ]
 const PULSE_RADIUS = 5.5
 const FIELD_RADIUS = 6.0
@@ -193,12 +192,14 @@ func award_chip(id:int, skill:String, cleared_zone:=false) -> Dictionary:
 		restored=1
 	return _emit(id,"chip",{"skill":skill,"level":levels[skill],"coins":bonus,"restored":restored})
 
-func hurt_actor(id:int, attacker:String, amount:int) -> Dictionary:
+func hurt_actor(id:int, attacker:String, amount:int, drain:=0) -> Dictionary:
 	if not _actors.has(id) or amount<=0: return {}
 	var p:Dictionary = _actors[id]
 	if p.hp<=0: return {}
 	p.hp = maxi(0,p.hp-amount)
-	return _emit(id,"hurt",{"attacker_id":attacker,"amount":amount,"hp":p.hp,"lethal":p.hp==0})
+	var lost=clampi(drain,0,p.points)
+	p.points-=lost
+	return _emit(id,"hurt",{"attacker_id":attacker,"amount":amount,"hp":p.hp,"lethal":p.hp==0,"drained":lost})
 
 static func projectile_power(base:int, card:String, kind:int, fan:bool) -> int:
 	if card=="guide" and kind==2: base+=2
@@ -220,7 +221,8 @@ func damage(id:int, target:Dictionary, base:int, source:String, school:String=""
 			base=projectile_power(base,card,target.kind,false)
 	if school not in ["physical","magic","true"]: return {}
 	var resist:int = 0 if school=="true" else target.get("resists",RESISTS[target.kind])[school]
-	var amount = after_resist(base,resist)
+	var armor = 0 if school=="true" else Bestiary.armor(target)
+	var amount = maxi(1,after_resist(base,resist)-armor)
 	target.hp = maxi(0,target.hp-amount)
 	var lethal:bool = target.hp==0
 	var recovered:=0
@@ -233,5 +235,5 @@ func damage(id:int, target:Dictionary, base:int, source:String, school:String=""
 			if p.points==p.capacity:p.elapsed=0.0
 			recovered=1
 	return _emit(id,"damage",{"target_id":target.combat_id,"source":source,
-		"school":school,"card":card,"base":base,"resist":resist,
+		"school":school,"card":card,"base":base,"resist":resist,"armor":armor,
 		"amount":amount,"hp":target.hp,"lethal":lethal,"coins":int(lethal),"recovered":recovered})

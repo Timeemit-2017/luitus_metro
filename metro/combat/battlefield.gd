@@ -5,9 +5,8 @@ const Rules = preload("res://combat/session.gd")
 const Program = preload("res://combat/weapon_program.gd")
 const LOCAL_ID = 1
 const SHOT_HEIGHT = 1.32
-const WINDUP = [0.52,0.38,0.86]
-const RANGE = [4.6,1.65,12.0]
-const RECOVERY = [1.18,0.84,1.52]
+const MonsterActions = preload("res://combat/monster_actions.gd")
+var monsters:MonsterActions
 var rules = Rules.new()
 var world
 var local_actor: Dictionary
@@ -23,10 +22,12 @@ var error_time := 0.0
 
 func _init(game):
 	world = game
+	monsters=MonsterActions.new(game)
 	rules.register_actor(LOCAL_ID,world.BASE_HP)
 	local_actor = rules.bind_authority(LOCAL_ID)
 
 func reset_room():
+	monsters.marks.clear()
 	bullets.clear()
 	waves.clear()
 	fields.clear()
@@ -180,7 +181,8 @@ func barrel_blocked(b:Dictionary) -> bool:
 func launch(pos:Vector3, dir:Vector3, hostile:bool, source_id) -> Dictionary:
 	if dir.is_zero_approx(): dir = Vector3.FORWARD
 	var b={"pos":pos,"dir":dir.normalized(),"hostile":hostile,"source_id":source_id,
-		"left":16.0 if hostile else Rules.GUN_RANGE, "speed":9.0 if hostile else 25.0,
+		"left":Rules.Bestiary.SHOT_RANGE if hostile else Rules.GUN_RANGE, "speed":Rules.Bestiary.SHOT_SPEED if hostile else 25.0,
+		"damage":1,"drain":0,
 		"muzzle":pos+Vector3.UP*SHOT_HEIGHT,"aim_distance":1.0,"travel":0.0,"delay":0.0}
 	bullets.append(b)
 	return b
@@ -251,7 +253,7 @@ func step_bullet(b:Dictionary,dt:float) -> bool:
 						world.notify("司机的尖嘴钳  /  强击电芯 +2")
 				return true
 		if crosses(a,end,world.player.position,0.58) and world.plan.clear_path(a,world.player.position):
-			world.hurt_player(b.source_id)
+			world.hurt_player(b.source_id,b.damage,b.drain)
 			return true
 	elif hit_segment(a,end,b):return true
 	if not world.plan.clear_path(a,end): return true
@@ -278,36 +280,3 @@ func fly(dt:float):
 			continue
 		if step_bullet(b,dt): bullets.erase(b)
 		if world.hp<=0: return
-
-func begin_windup(m:Dictionary, diff:Vector3):
-	m.sprite.face(diff)
-	m.sprite.pose("windup",0.0)
-	m.windup = WINDUP[m.kind]
-	m.aim = world.player.position
-
-func resolve_windup(m:Dictionary):
-	m.cooldown = RECOVERY[m.kind]
-	m.sprite.pose("strike",0.0)
-	var pos:Vector3 = m.body.position
-	var player_pos:Vector3 = world.player.position
-	match m.kind:
-		0:
-			m.lunge = m.aim-pos
-		1:
-			if m.aim.distance_to(player_pos)<1.6 and pos.distance_to(player_pos)<2.35 and world.plan.clear_path(pos,player_pos):
-				world.hurt_player(m.combat_id)
-		2:
-			launch(pos,m.aim-pos,true,m.combat_id)
-
-func lunge(m:Dictionary, dt:float):
-	var from:Vector3 = m.body.position
-	var step:Vector3 = m.lunge.limit_length(18.0*dt)
-	var end:Vector3 = world.plan.move_actor(from,step)
-	m.body.position = end
-	m.lunge -= step
-	if m.has("unit"): m.unit.pos = end
-	m.sprite.pose("strike",1.0-clampf(m.lunge.length()/RANGE[0],0,1))
-	if not end.is_equal_approx(from+step): m.lunge = Vector3.ZERO
-	if crosses(from,end,world.player.position,0.85) and world.plan.clear_path(end,world.player.position):
-		world.hurt_player(m.combat_id)
-		m.lunge = Vector3.ZERO

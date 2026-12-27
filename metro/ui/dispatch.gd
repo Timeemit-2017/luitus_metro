@@ -82,6 +82,7 @@ func handle(g,e):
 			if k in [KEY_UP,KEY_W]:cursor=posmod(cursor-1,NAV.size())
 			elif k in [KEY_DOWN,KEY_S]:cursor=(cursor+1)%NAV.size()
 			elif k==KEY_T:activate(g,1)
+			elif k==KEY_N:g.guide.open(g)
 			elif accept:activate(g,cursor)
 		"help":
 			if k==KEY_ESCAPE or accept:g.pause="intro"
@@ -157,7 +158,7 @@ func main_menu():
 		ui.label(NAV[i],176,y+40,26,DARK if active else PAPER,true)
 		if i==1:ui.label("[ T ]",335,y+39,17,DARK if active else QUIET,true)
 	ui.rect(101,708,1235,1,RULE)
-	ui.label("↑ ↓   选择       Enter   确认",103,757,18,QUIET,true)
+	ui.label("↑ ↓   选择       Enter   确认       N   异常观察簿与试招",103,757,18,QUIET,true)
 	ui.label("22:30    —    00:00",1143,758,21,PAPER,true)
 	ui.rect(1117,742,9,14,AMBER)
 
@@ -258,7 +259,7 @@ func help():
 			ui.label(entry[0],x,342+j*57,18,PAPER,true)
 			ui.label(entry[1],x+156,342+j*57,18,QUIET)
 	ui.rect(96,623,1248,1,RULE)
-	ui.label("清空当前阶段的全站敌人，才能使用月台长椅快速候车。车厢座椅可等待到站。",96,676,19,AMBER)
+	ui.label("按 N 暂停查看异常观察簿。清空当前阶段的全站敌人后可在月台长椅快速候车。车内可坐下等待到站。",96,676,19,AMBER)
 	back_button()
 
 func confirm_exit():
