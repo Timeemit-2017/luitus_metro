@@ -88,6 +88,92 @@ func check_segments():
 	assert(view.heads.visible_instance_count==0 and view.tails.visible_instance_count==0)
 	print("PASS close aim bend, delayed fire, enemy rounds and batch resizing")
 
+func start_burst(slots:Array,sockets:={},weapon:="gun"):
+	g.clear_mobs()
+	g.battle.advance(2.0)
+	g.dash=0
+	g.player.position=Vector3(0,0,3.2)
+	g.yaw=0
+	g.zoom=24
+	g.update_camera(1)
+	var p=g.battle.local_actor
+	p.points=2
+	p.gun_frame=weapon
+	p.kits[weapon]={"slots":slots,"sockets":sockets}
+	press(KEY_2)
+	aim_at(g.player.position+Vector3.RIGHT*7)
+	assert(g.battle.input("basic"))
+	# Keep references even when earlier shots leave the room or hit cover.
+	return g.battle.bullets.duplicate()
+
+func check_moving_burst():
+	var shots=start_burst(["thrice","ready","thrice","ready","ready"],{1:"true",3:"true",4:"true"})
+	assert(shots.size()==7 and is_equal_approx(g.battle.local_actor.cd.basic,1.27))
+	var first_dir=shots[0].dir
+	var first_tip=shots[0].muzzle
+	for i in 7:
+		var b=shots[i]
+		if i>0:
+			# Hold the cursor still for the first sidestep, then sweep the aim.
+			if i>1:aim_at(g.player.position+Vector3.RIGHT.rotated(Vector3.UP,0.35*(i-1))*7)
+			g.fight(0.05,Vector3.FORWARD)
+			assert(b.delay>0 and b.travel==0)
+			g.fight(0.045 if i==1 else 0.04,Vector3.FORWARD)
+			assert(is_equal_approx(b.travel,0.005*b.speed))
+			assert(b.base.distance_to(shots[i-1].base)>0.4)
+			assert(not b.dir.is_equal_approx(shots[i-1].dir))
+		assert(b.delay==0 and b.effect.key=="true" and g.battle.local_actor.points==2)
+		assert(b.base.is_equal_approx(g.player.position) and b.muzzle.is_equal_approx(g.driver.muzzle_position()))
+		var origin=b.pos-b.dir*b.travel
+		assert(origin.distance_to(Vector3(b.muzzle.x,b.base.y,b.muzzle.z))<0.001)
+		assert((origin+b.dir*b.aim_distance).distance_to(g.gun_target())<0.001)
+		assert(is_equal_approx((b.pos+b.dir*b.left).distance_to(b.base),15.0))
+		assert(shots[0].dir==first_dir and shots[0].muzzle==first_tip)
+		view.sync()
+		if DisplayServer.get_name()!="headless":
+			var last=view.heads.visible_instance_count-1
+			assert(view.heads.get_instance_transform(last).origin.is_equal_approx(g.battle.tracer_point(b)))
+			if i>0:
+				var tail=view.tails.get_instance_transform(view.tails.visible_instance_count-1)
+				assert((tail.origin-tail.basis.y*0.5).distance_to(b.muzzle)<0.001)
+	print("PASS seven moving true shots, fixed and moving reticle, 15 m range and unchanged airborne rounds")
+
+func check_burst_edges():
+	var shots=start_burst(["","guide","","fan","round",""],{},"switch")
+	assert(shots.size()==4)
+	g.player.position.x+=1
+	aim_at(g.player.position+Vector3.FORWARD*4)
+	g.battle.fly(0.1)
+	var center=shots[1]
+	assert(center.muzzle.is_equal_approx(g.driver.muzzle_position()) and center.base==g.player.position)
+	assert(center.dir.dot(shots[0].dir)<0.5)
+	for i in [2,3]:
+		var side=shots[i]
+		assert(side.muzzle==center.muzzle and side.delay==0 and side.travel==center.travel)
+		assert(is_equal_approx(side.dir.angle_to(center.dir),deg_to_rad(15)))
+	assert(is_equal_approx(shots[2].dir.angle_to(shots[3].dir),deg_to_rad(30)))
+	# Only the new barrel is behind the wall. The first bullet is free to fly.
+	shots=start_burst(["twice","guide","","",""])
+	g.player.position.z-=2
+	aim_at(g.player.position+Vector3.RIGHT*6)
+	g.plan.walls.append(Rect2(0.72,g.player.position.z,0.50,1.2))
+	g.battle.fly(0.1)
+	g.plan.walls.pop_back()
+	assert(g.battle.bullets==[shots[0]])
+	shots=start_burst(["thrice","guide","","",""])
+	g.facing=Vector3.RIGHT
+	g.try_dash()
+	g.fight(0.05,Vector3.ZERO)
+	g.fight(0.05,Vector3.ZERO)
+	assert(g.driver.action=="dash" and shots[1].base==g.player.position)
+	g.dash=0
+	press(KEY_1)
+	g.fight(0.05,Vector3.ZERO)
+	g.fight(0.04,Vector3.LEFT)
+	assert(g.driver.action!="field" and shots[2].base==g.player.position and shots[2].effect.key=="guide")
+	g.clear_mobs()
+	print("PASS delayed switch fan, new barrel collision, dash and weapon swap during a burst")
+
 func frame(path:="")->Image:
 	# Sample after the normal process pass has synced world geometry.
 	await process_frame
@@ -167,5 +253,7 @@ func run():
 	check_segments()
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--shots="):await render(arg.trim_prefix("--shots="))
+	check_moving_burst()
+	check_burst_edges()
 	g.free()
 	quit()

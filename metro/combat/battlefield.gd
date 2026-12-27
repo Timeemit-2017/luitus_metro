@@ -162,31 +162,51 @@ func wave(pos:Vector3, radius:float, style:String):
 	waves.append({"pos":pos,"radius":radius,"style":style,"age":0.0})
 
 func fire_gun(actor_id:int, effects:Array):
-	gun_dir=aim()
-	recoil=0.24
-	var base:Vector3=world.player.position
-	var muzzle:Vector3=world.fire_pose(gun_dir)
-	var tip=Vector3(muzzle.x,base.y,muzzle.z)
-	var delta:Vector3=world.gun_target()-tip
-	# A click inside the barrel should not send the round back at the actor.
-	if delta.dot(gun_dir)<0.05:delta=gun_dir*Rules.GUN_RANGE
 	var trigger = {"landed":false}
-	var reach:Vector3=tip-base
 	for i in effects.size():
-		var spread = [0,-15,15] if effects[i].fan else [0]
+		# The program and its costs are final. Only the firing pose and aim
+		# wait for release. All pellets of one effect share one live sample.
+		var effect:Dictionary=effects[i].duplicate()
+		var volley={}
+		var spread = [0,-15,15] if effect.fan else [0]
 		for angle in spread:
-			var b=launch(tip,delta.rotated(Vector3.UP,deg_to_rad(angle)),false,actor_id)
-			b.muzzle=muzzle
-			b.aim_distance=delta.length()
-			b.effect=effects[i]
+			var b=launch(Vector3.ZERO,Vector3.FORWARD,false,actor_id)
+			b.effect=effect
 			b.trigger=trigger
-			b.base=base
+			b.volley=volley
+			b.angle=deg_to_rad(angle)
 			b.delay=i*Program.SHOT_GAP
-			b.from_barrel=i==0
-			# Keep range measured from the actor, independent of the pose.
-			var along=reach.dot(b.dir)
-			b.left=sqrt(Rules.GUN_RANGE*Rules.GUN_RANGE-reach.length_squared()+along*along)-along
-			if i==0 and barrel_blocked(b): bullets.erase(b)
+			if i==0 and _release_round(b,0.0): bullets.erase(b)
+
+func _release_round(b:Dictionary,age:float) -> bool:
+	var volley:Dictionary=b.volley
+	if volley.is_empty():
+		gun_dir=aim()
+		recoil=maxf(0.0,0.24-age) if local_actor.weapon=="gun" else 0.0
+		var base:Vector3=world.player.position
+		var muzzle:Vector3=world.fire_pose(gun_dir)
+		var tip=Vector3(muzzle.x,base.y,muzzle.z)
+		var delta:Vector3=world.gun_target()-tip
+		# A click inside the barrel should not send the round back at the actor.
+		if delta.dot(gun_dir)<0.05:delta=gun_dir*Rules.GUN_RANGE
+		volley.base=base
+		volley.muzzle=muzzle
+		volley.tip=tip
+		volley.aim_distance=delta.length()
+		volley.dir=delta.normalized()
+	b.base=volley.base
+	b.muzzle=volley.muzzle
+	b.pos=volley.tip
+	b.aim_distance=volley.aim_distance
+	b.dir=volley.dir.rotated(Vector3.UP,b.angle)
+	b.from_barrel=true
+	b.erase("volley")
+	b.erase("angle")
+	# Each pellet's range starts at the actor's position at release.
+	var reach:Vector3=b.pos-b.base
+	var along=reach.dot(b.dir)
+	b.left=sqrt(Rules.GUN_RANGE*Rules.GUN_RANGE-reach.length_squared()+along*along)-along
+	return barrel_blocked(b)
 
 # The hand-to-muzzle section must also collide for every delayed round.
 func barrel_blocked(b:Dictionary) -> bool:
@@ -245,10 +265,11 @@ func hit_segment(a:Vector3,end:Vector3,b:Dictionary) -> bool:
 func step_bullet(b:Dictionary,dt:float) -> bool:
 	if b.delay>0:
 		b.delay-=dt
-		if b.delay>0: return false
-		dt=-b.delay
+		# Repeated 90 ms ticks can leave a positive floating-point residue.
+		if b.delay>0.00000001: return false
+		dt=maxf(0.0,-b.delay)
 		b.delay=0.0
-		if barrel_blocked(b): return true
+		if b.has("volley") and _release_round(b,dt): return true
 	var dist:float = minf(b.left,b.speed*dt)
 	var a:Vector3 = b.pos
 	var end:Vector3 = a+b.dir*dist

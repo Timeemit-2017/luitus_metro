@@ -185,8 +185,19 @@ func hold_gun(distance: float, running: bool, recoil: float, travel := Vector3.Z
 
 func muzzle_position() -> Vector3:
 	assert(action=="field" and frame<muzzle_pixels.size())
-	var tip := muzzle_pixels[frame]+Vector2(0.5,0.5+gait_y)
-	var center := Vector2(texture.get_size()) / Vector2(hframes,vframes) * 0.5
+	return _muzzle_at(frame,gait_y)
+
+# An already queued shot can go off during a dash or after a weapon swap.
+# Sample the firing cel without replacing the action that's on screen.
+func firing_muzzle(direction:Vector3) -> Vector3:
+	var angle := atan2(direction.x,direction.z)-view_angle
+	var row := posmod(roundi(angle/STEP),vframes)
+	var columns := field_pose.get_width()/WIDTH
+	return _muzzle_at(row*columns+1,0)
+
+func _muzzle_at(index:int, lift:int) -> Vector3:
+	var tip := muzzle_pixels[index]+Vector2(0.5,0.5+lift)
+	var center := Vector2(WIDTH,field_pose.get_height()/float(vframes))*0.5
 	var local := ((tip-center)*Vector2(1,-1)+offset)*pixel_size
 	return to_global(Vector3(local.x,local.y,0))
 

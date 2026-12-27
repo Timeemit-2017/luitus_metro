@@ -758,6 +758,8 @@ func gun_aim() -> Vector3:
 	return delta.normalized() if delta.length_squared()>0.0001 else facing
 
 func fire_pose(direction:Vector3) -> Vector3:
+	if dash>0 or battle.local_actor.weapon!="gun":
+		return driver.firing_muzzle(direction)
 	# A click can precede the next movement tick or follow a camera turn.
 	# Select the firing cel before sampling its muzzle, keeping the current gait.
 	driver.face(direction)
@@ -1154,8 +1156,7 @@ func fight(dt,simulated=null):
 	if simulated==null and dash<=0 and hit<=0 and held and not release_attack:
 		battle.input("basic")
 	var gun=battle.local_actor.weapon=="gun"
-	var heading=facing
-	if gun:heading=battle.gun_dir if battle.recoil>0 else battle.aim()
+	var heading=battle.aim() if gun else facing
 	driver.face(dash_dir if dash>0 else heading)
 	if dash>0:driver.pose("dash",1.0-dash/0.16)
 	elif gun:
