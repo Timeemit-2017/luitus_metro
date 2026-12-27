@@ -122,15 +122,16 @@ func conditions():
 			kit={"slots":["guide",key,"guide","",""],"sockets":{1:"round"}}
 		var on=Program.new().run("gun",kit,a,0)
 		assert(on.errors.is_empty() and on.effects[-2].key=="round" and on.effects[-1].key=="guide")
+		assert(on.points==2 and on.merges.size()==1 and on.merges[0].branch==1)
 		a.hp=50
 		a.points=0
 		a.faulted.gun=false
 		var off=Program.new().run("gun",{"slots":[key,"guide","","",""],"sockets":{0:"round"}},a,0)
-		assert(off.errors.is_empty() and off.effects.size()==1 and off.effects[0].key=="guide")
+		assert(off.errors.is_empty() and off.effects.size()==1 and off.effects[0].key=="guide" and off.merges.is_empty())
 		var fork={"slots":[key,"round","","guide","","guide"],"sockets":{}}
 		assert(Program.valid("switch",fork))
 		assert(Program.new().run("switch",fork,a,0).effects.size()==2)
-	print("PASS six additive conditions, always-on original path, trigger-only spends and switch join")
+	print("PASS six additive conditions, always-on original path, independent branch balances and switch join")
 
 func tunnel_stock():
 	var cells=0

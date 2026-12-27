@@ -23,15 +23,15 @@ const CARDS = {
 	"fan":{"name":"群攻","type":MOD,"for":"gun","tip":"三向散射，每发伤害减半后按 10 点向上取整","guide":"3 枚子弹相邻夹角为 15°，技力只扣 1 次。整十伤害减半后按 10 点向上取整。"},
 	"long":{"name":"长柄","type":MOD,"for":"hammer","tip":"本段锤击半径增加 1.75 米","guide":"本段锤击半径增加 1.75 米。装备伸缩锤柄时，半径从 4 米增至 5.75 米。"},
 	"boost":{"name":"加压","type":MOD,"tip":"受修饰的谓词多消耗 1 点技力，基础伤害增加 20 点"},
-	"ready":{"name":"有余量","type":TEST,"tip":"当前技力至少为 1 点","guide":"当前技力至少为 1 点。条件成立后，若技力不足以执行支路中的谓词，仍会报错。"},
-	"full":{"name":"满载","type":TEST,"tip":"当前技力等于技力上限"},
+	"ready":{"name":"有余量","type":TEST,"tip":"当前路线至少剩余 1 点技力","guide":"当前路线至少剩余 1 点技力时开启支路。支路从起手技力开始，汇合时取较高余额。"},
+	"full":{"name":"满载","type":TEST,"tip":"当前路线的剩余技力等于技力上限","guide":"按当前路线的剩余技力判断是否满载。若成立，新支路从本次攻击的起手技力开始。"},
 	"low":{"name":"背水","type":TEST,"tip":"当前生命值不超过生命上限的一半"},
 	"follow":{"name":"补射","type":TEST,"tip":"本次攻击已成功执行至少 1 个谓词，无需命中","guide":"本次攻击已成功执行过谓词，无需命中。道岔枪首槽最先判定，此条件在该槽始终不成立。"},
 	"faulted":{"name":"上次报错","type":TEST,"tip":"这把武器上次攻击发生过报错，包括已旁路的报错","guide":"这把武器上次攻击发生过报错，包含旁路夹跳过的报错。每把武器独立记录。"},
 	"wounded":{"name":"伤后应答","type":TEST,"tip":"当前生命值低于生命上限"},
-	"twice":{"name":"双发","type":LOOP,"count":2,"tip":"下一个完整表达式共执行 2 次，每次单独结算技力","guide":"下一个完整表达式共执行 2 次。每次重新判断条件，按实际执行的谓词消耗技力。"},
-	"thrice":{"name":"三发","type":LOOP,"count":3,"tip":"下一个完整表达式共执行 3 次，每次单独结算技力","guide":"下一个完整表达式共执行 3 次。每次重新判断条件，按实际执行的谓词消耗技力。"},
-	"while":{"name":"条件循环","type":LOOP,"tip":"每轮判断下一张条件牌，条件成立时执行其支路","guide":"每轮判断条件，成立则执行子槽，否则继续主路。未消耗技力且条件仍成立时触发死循环报错。"}
+	"twice":{"name":"双发","type":LOOP,"count":2,"tip":"下一个完整表达式共执行 2 次，每次重判条件","guide":"下一个完整表达式执行 2 次。谓词在同一路连续扣费，条件每次成立都开新支路。"},
+	"thrice":{"name":"三发","type":LOOP,"count":3,"tip":"下一个完整表达式共执行 3 次，每次重判条件","guide":"下一个完整表达式执行 3 次。谓词在同一路连续扣费，条件每次成立都开新支路。"},
+	"while":{"name":"条件循环","type":LOOP,"tip":"下一张条件牌成立时，在同一支路循环执行子槽","guide":"条件成立后，支路从起手技力开始。每轮重判，未耗技力且条件仍成立时触发死循环报错。"}
 }
 const EXAMPLES = {
 	"hammer":[
@@ -50,11 +50,12 @@ const EXAMPLES = {
 		["余量追击",["ready","splash","info","guide","",""]],
 		["满载贯通",["full","true","","guide","",""]],
 		["双路齐射",["","fan","round","splash","info",""]],
-		["故障补射",["faulted","guide","","info","",""]]
+		["故障补射",["faulted","guide","","info","",""]],
+		["双路汇合",["full","true","","round","","info"]]
 	]
 }
 const CHARMS = ["未佩戴", "旁路夹", "回收保险"]
-const CHARM_TIPS = ["报错时停止本次攻击", "首次技力不足或空指针时跳过当前表达式", "报错停机，退回本次已花的 1 点技力"]
+const CHARM_TIPS = ["报错时停止本次攻击", "首次技力不足或空指针时跳过当前表达式", "报错停机，本次有净消耗时退回 1 点技力"]
 const ERRORS = {"points":"技力不足","null":"空指针","condition":"条件缺失","cycle":"死循环","limit":"超出执行上限"}
 const MAX_STEPS = 64
 const MAX_EFFECTS = 8
@@ -119,20 +120,45 @@ func run(frame:String, kit:Dictionary, actor:Dictionary, charm:int) -> Dictionar
 	_charm = charm
 	_previous_fault = actor.get("faulted",{}).get(frame,false)
 	_stopped = false
-	_result = {"points":actor.points,"effects":[],"errors":[],"visited":[],"branches":[],"steps":0,"refund":0}
+	_result = {"start_points":actor.points,"points":actor.points,"effects":[],"errors":[],
+		"visited":[],"branches":[],"merges":[],"steps":0,"refund":0}
 	var layout = FRAMES[frame]
-	var extra := true
 	if layout.has("gate"):
-		var gate = kit.slots[layout.gate]
-		_result.visited.append(layout.gate)
-		if gate!="": extra = _test(gate)
-	# The switch's upper lane is its built-in extra branch. The lower
-	# lane and the join remain on the original path in either case.
-	for i in layout.lanes.size():
-		if i!=0 or extra: _lane(layout.lanes[i],layout.get("amplifier",-1))
-	if layout.has("join") and kit.slots[layout.join[0]]!="": _lane(layout.join)
+		_fork(layout)
+	else:
+		_lane(layout.lanes[0],layout.get("amplifier",-1))
+	# Reconcile interrupted routes before calculating the actual net spend.
+	if _charm==2 and not _result.errors.is_empty() and _result.points<_result.start_points:
+		_result.points+=1
+		_result.refund=1
 	_result.extra_delay = maxi(0,_result.effects.size()-1)*EXTRA_DELAY
 	return _result
+
+func _merge(slot:int, main:int, branch:int):
+	_result.points=maxi(main,branch)
+	_result.merges.append({"slot":slot,"main":main,"branch":branch,"points":_result.points})
+
+func _fork(layout:Dictionary):
+	var gate=_kit.slots[layout.gate]
+	_result.visited.append(layout.gate)
+	var upper:=-1
+	if gate=="" or _test(gate):
+		if _lane(layout.lanes[0]): upper=_result.points
+		if _stopped: return
+		_result.points=_result.start_points
+	var main_ok=_lane(layout.lanes[1])
+	if upper>=0:
+		if _stopped:
+			# No join after a halt. Keep incurred costs without adding the
+			# costs of two parallel routes or crediting an unexecuted lane.
+			_result.points=mini(upper,_result.points)
+		elif main_ok:
+			_merge(layout.gate,_result.points,upper)
+		else:
+			_result.points=upper
+	if _stopped: return
+	_result.join_points=_result.points
+	if _kit.slots[layout.join[0]]!="": _lane(layout.join)
 
 func _test(key:String) -> bool:
 	match key:
@@ -150,12 +176,11 @@ func _fault(code:String, slot:int, child:=false) -> bool:
 	_result.errors.append({"code":code,"slot":slot,"child":child,"bypassed":bypass,
 		"text":"槽 %s · %s%s"%[where,ERRORS[code],"（已旁路）" if bypass else ""]})
 	_stopped = not bypass
-	if _charm==2 and _result.points<_actor.points:
-		_result.points+=1
-		_result.refund=1
 	return false
 
-func _lane(path:Array, amplifier:=-1):
+func _lane(path:Array, amplifier:=-1) -> bool:
+	var errors=_result.errors.size()
+	var effects=_result.effects.size()
 	var last = path.size()-1
 	while last>0 and _kit.slots[path[last]]=="": last-=1
 	var pos := 0
@@ -168,6 +193,8 @@ func _lane(path:Array, amplifier:=-1):
 		if expr.slot==amplifier and _result.effects.size()>first:
 			_result.effects[first].amp=amplify_bonus(expr.key)
 		pos = expr.after
+	# A lane consisting only of a bypassed failure cannot refill its sibling.
+	return _result.errors.size()==errors or _result.effects.size()>effects
 
 # Parse only within one physical lane. Missing operands remain inert until
 # evaluated, so a false guard can skip an empty socket without a fault.
@@ -189,6 +216,23 @@ func _read(path:Array, pos:int) -> Dictionary:
 	expr.body = _read(path,pos+1)
 	expr.after = expr.body.after
 	return expr
+
+func _branch(condition:String, body:Dictionary, mods:Dictionary, loop_slot:=-1) -> bool:
+	if not _test(condition): return true
+	var main:int=_result.points
+	_result.points=_result.start_points
+	# A while loop opens one branch. Only subsequent tests read that branch.
+	while true:
+		var before:int=_result.points
+		if not _eval(body,mods):
+			_result.points=mini(main,_result.points)
+			return false
+		if loop_slot<0 or not _test(condition): break
+		if _result.points==before:
+			_result.points=mini(main,_result.points)
+			return _fault("cycle",loop_slot)
+	_merge(body.slot,main,_result.points)
+	return true
 
 func _eval(expr:Dictionary, mods:Dictionary) -> bool:
 	var slot:int = expr.slot
@@ -213,17 +257,12 @@ func _eval(expr:Dictionary, mods:Dictionary) -> bool:
 			scoped[key] = true
 			return _eval(expr.body,scoped)
 		TEST:
-			if _test(key): return _eval(expr.body,mods)
+			return _branch(key,expr.body,mods)
 		LOOP:
 			if key=="while":
 				if not is_condition(expr.test): return _fault("condition",slot)
 				if expr.test_slot not in _result.visited: _result.visited.append(expr.test_slot)
-				while _test(expr.test):
-					var before:int = _result.points
-					if not _eval(expr.body,mods): return false
-					# None of the current guards can turn false without a
-					# spend. Hits and recharge occur after interpretation.
-					if _result.points==before and _test(expr.test): return _fault("cycle",slot)
+				return _branch(expr.test,expr.body,mods,slot)
 			else:
 				for i in card.count:
 					if not _eval(expr.body,mods): return false

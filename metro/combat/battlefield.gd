@@ -34,7 +34,7 @@ func reset_room():
 	waves.clear()
 	fields.clear()
 	recoil = 0.0
-	amplify_pending = false
+	cancel_swing()
 	error_time = 0.0
 
 func state() -> Dictionary:
@@ -108,6 +108,10 @@ func input(op:String, choice:int=-1):
 		"module":
 			world.pause = "pack"
 	return true
+
+func cancel_swing():
+	amplify_pending=false
+	rules.cancel_hammer(LOCAL_ID)
 
 func hammer():
 	var amplified=amplify_pending
@@ -270,7 +274,6 @@ func step_bullet(b:Dictionary,dt:float) -> bool:
 	return b.left<=0.001
 
 func advance(dt:float):
-	if not world.winding: amplify_pending=false
 	rules.advance(dt)
 	error_time=maxf(0,error_time-dt)
 	for id in fields.keys():

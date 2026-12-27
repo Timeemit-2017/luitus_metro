@@ -29,6 +29,7 @@ const GUN_RANGE = 15.0
 const GUN_DELAY = Program.FRAMES.gun.delay
 const HAMMER_DELAY = Program.FRAMES.hammer.delay
 var _actors := {}
+var _hammer_points := {}
 var _serial := 0
 
 func register_actor(id:int, life:int=BASE_HP) -> bool:
@@ -142,7 +143,8 @@ func submit(id:int, seq:int, op:String, choice:int=-1, checks:Dictionary={}) -> 
 		var frame:String = "hammer" if p.weapon=="hammer" else p.gun_frame
 		p.cd.basic = Program.FRAMES[frame].delay
 		result.weapon = p.weapon
-		if p.weapon=="gun": result.program = _execute(p,frame)
+		if p.weapon=="gun": result.program = _execute(p,frame,p.points)
+		else: _hammer_points[id] = p.points
 	elif SKILLS.has(op):
 		if p.cd[op]>0: return _reject("还需 %.1f 秒"%p.cd[op])
 		if p.points<COST[op]: return _reject("技力不足 · 需要 %d 点"%COST[op])
@@ -159,16 +161,27 @@ func submit(id:int, seq:int, op:String, choice:int=-1, checks:Dictionary={}) -> 
 	result.points = p.points
 	return _emit(id,"action",result)
 
-func _execute(p:Dictionary, frame:String) -> Dictionary:
-	var program = Program.new().run(frame,p.kits[frame],p,p.charm)
-	p.points = program.points
+func _execute(p:Dictionary, frame:String, start_points:int) -> Dictionary:
+	# Conditions see the SP at button press, even if a recharge or drain
+	# occurred during wind-up. Commit only this attack's net cost at contact.
+	var input = p
+	if start_points!=p.points:
+		input = p.duplicate()
+		input.points = start_points
+	var program = Program.new().run(frame,p.kits[frame],input,p.charm)
+	p.points = maxi(0,p.points-(start_points-program.points))
 	p.faulted[frame] = not program.errors.is_empty()
 	p.cd.basic += program.extra_delay
 	return program
 
-# World contact, not a second input. Cancelling the wind-up never spends SP.
+func cancel_hammer(id:int):
+	_hammer_points.erase(id)
+
+# Direct contacts in the combat previews have no preceding player input.
 func hammer_contact(id:int) -> Dictionary:
-	var program = _execute(_actors[id],"hammer")
+	var start:int = _hammer_points.get(id,_actors[id].points)
+	cancel_hammer(id)
+	var program = _execute(_actors[id],"hammer",start)
 	_emit(id,"contact",{"program":program,"weapon":"hammer"})
 	return program
 

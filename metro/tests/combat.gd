@@ -69,6 +69,40 @@ func cells():
 	assert(r.snapshot(2).cells==3 and r.snapshot(2).cd.basic==0)
 	print("PASS per-actor cells, no automatic refill, weapon, busy and shared cooldown checks")
 
+func attack_snapshot():
+	var rules=Rules.new()
+	for id in [1,2]:
+		rules.register_actor(id)
+		var actor=rules.bind_authority(id)
+		actor.kits.hammer={"slots":["full","smash",""],"sockets":{0:"chime"}}
+	var one=rules.bind_authority(1)
+	var two=rules.bind_authority(2)
+	one.points=1
+	one.elapsed=4.95
+	assert(rules.submit(1,1,"basic").ok and rules.submit(2,1,"amplify").ok)
+	assert(one.points==1 and two.points==2)
+	rules.advance(0.1)
+	assert(one.points==2 and rules.hurt_actor(2,"drain",1,1).drained==1)
+	assert(not rules.submit(1,2,"basic").ok)
+	var first=rules.hammer_contact(1)
+	var second=rules.hammer_contact(2)
+	# Recharging to full cannot open a branch mid-swing. A drain cannot
+	# remove a branch that was available, nor can the merge undo the drain.
+	assert(first.start_points==1 and first.effects.size()==1 and first.merges.is_empty())
+	assert(first.points==0 and one.points==1)
+	assert(second.start_points==2 and second.effects.size()==2 and second.merges[0].points==2)
+	assert(second.points==1 and two.points==0)
+	rules.advance(1.0)
+	one.points=0
+	assert(rules.submit(1,3,"amplify").ok)
+	rules.cancel_hammer(1)
+	assert(one.points==0)
+	one.points=2
+	rules.advance(1.0)
+	assert(rules.submit(1,4,"basic").ok)
+	assert(rules.hammer_contact(1).start_points==2 and one.points==1)
+	print("PASS hammer attack snapshots across wind-up recharge, drain, cancellation and separate actors")
+
 func players():
 	var rules=Rules.new()
 	rules.resolved.connect(func(event):events.append(event))
@@ -342,6 +376,7 @@ func trip():
 func run():
 	damage_scale()
 	cells()
+	attack_snapshot()
 	players()
 	recovery()
 	g=NIGHT.instantiate()

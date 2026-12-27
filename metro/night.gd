@@ -562,6 +562,7 @@ func wait_for(i):
 	dash=0
 	hit=0
 	winding=false
+	battle.cancel_swing()
 	swing.visible=false
 	driver.modulate=Color.WHITE
 	art.sit(player,seat,not riding.is_empty())
@@ -896,6 +897,7 @@ func try_dash():
 		dash = 0.16
 		hit=0
 		winding=false
+		battle.cancel_swing()
 		swing.visible=false
 		cool = loadout.dash_cooldown(1.42)
 		invuln = maxf(invuln,0.29)

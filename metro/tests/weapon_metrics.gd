@@ -67,8 +67,8 @@ func recovery():
 	assert(drain.cost==2 and drain.spent==56 and drain.faults==54 and drain.points==1)
 	# 70 swings and 5 extra effects take exactly 30 s. The sixth charge at
 	# the boundary is included in the balance, not spent on a 71st swing.
-	var edge=measure(["ready","swing",""],{"sockets":{0:"smash"},"actor":{"points":0}})
-	assert(edge.attacks==70 and edge.total==850 and edge.spent==5 and edge.points==1)
+	var edge=measure(["ready","smash",""],{"sockets":{0:"swing"},"actor":{"points":0}})
+	assert(edge.attacks==70 and edge.total==200 and edge.spent==5 and edge.points==1)
 	print("PASS five recharge modules, elapsed time, cycles, one recharge per burst and exact 30 s cutoff")
 
 func faults():
@@ -95,12 +95,27 @@ func hammer():
 	a=measure(["wounded","swing",""],{"enhanced":true,"sockets":{0:"chime"}})
 	assert(a.damage==10 and a.total==720 and a.cells==3)
 	a=measure(["low","swing",""],{"enhanced":true,"sockets":{0:"chime"},"actor":{"hp":25}})
-	assert(a.damage==50 and a.cost==1)
+	assert(a.damage==50 and a.cost==0 and a.spent==0)
 	a=measure(["chime","",""],{"enhanced":true,"actor":{"module":4,"cells":0}})
 	assert(a.damage==30 and a.total==2520 and a.cells==0 and a.points==2)
 	a=measure(["twice","chime",""],{"group":true,"actor":{"module":4}})
 	assert(a.damage==180 and a.cells==3+a.attacks and a.points==1)
 	print("PASS first expression bonus, skipped guards, fallback to normal, once-per-swing cells and drain")
+
+func branch_costs():
+	var a=measure(["ready","guide","","",""],{"sockets":{0:"round"},"actor":{"points":1}})
+	assert(a.damage==40 and a.cost==0 and a.spent==0 and a.total==45*40 and a.faults==0)
+	# Both paths can spend the same starting two points. Only the larger
+	# remainder can fund the join and only the final net cost enters efficiency.
+	a=measure(["full","true","","round","","info"])
+	assert(a.damage==110 and a.cost==2 and a.efficiency==55)
+	a=measure(["","info","","true","",""])
+	assert(a.damage==80 and a.cost==1 and a.efficiency==80)
+	a=measure(["round","ready","guide","",""],{"sockets":{1:"true"}})
+	assert(a.damage==80 and a.cost==1 and a.efficiency==80)
+	a=measure(["while","ready","guide","",""],{"sockets":{1:"round"}})
+	assert(a.damage==70 and a.cost==0 and a.total==38*70 and a.faults==0)
+	print("PASS branch SP, both join directions, net efficiency and repeated attacks after a zero-cost merge")
 
 func compare_session(frame:String,kit:Dictionary,charm:int,module:int):
 	# Replay uncached attacks on the authority clock against one energy target.
@@ -173,6 +188,7 @@ func _initialize():
 	recovery()
 	faults()
 	hammer()
+	branch_costs()
 	timelines()
 	examples()
 	quit()
