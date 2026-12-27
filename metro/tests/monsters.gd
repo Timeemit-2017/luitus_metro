@@ -277,7 +277,8 @@ func guide():
 	press(KEY_N)
 	assert(g.pause=="bestiary" and g.guide.entries[g.guide.cursor]==m.species)
 	for i in Bestiary.BOOK.size():
-		press(KEY_DOWN)
+		press(KEY_RIGHT)
+		assert(g.guide.is_visible(g.guide.cursor))
 		assert(g.guide.portrait!=null and g.guide.portrait.get_height()==8*144)
 	g._process(0.1)
 	assert(g.t==time)
@@ -307,7 +308,13 @@ func trials():
 	root.add_child(g)
 	g.set_process(false)
 	press(KEY_N)
-	for i in 3:press(KEY_UP)
+	for i in 3:press(KEY_LEFT)
+	assert(g.guide.entries[g.guide.cursor]=="rime")
+	var wheel=InputEventMouseButton.new()
+	wheel.button_index=MOUSE_BUTTON_WHEEL_DOWN
+	wheel.pressed=true
+	wheel.position=g.guide.row(g.guide.cursor).get_center()*g.hud.size/Vector2(1440,810)
+	g._unhandled_input(wheel)
 	press(KEY_ENTER)
 	assert(g.pause=="" and g.stop==4 and g.area==Rooms.ANNEX)
 	assert(g.battle.local_actor.training and g.enemies.size()==1 and g.enemies[0].species=="rime")

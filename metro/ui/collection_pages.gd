@@ -6,7 +6,15 @@ const Armory=preload("res://ui/armory.gd")
 const IconFrames=preload("res://ui/icon_frames.gd")
 const Pool=preload("res://combat/card_pool.gd")
 const Program=preload("res://combat/weapon_program.gd")
-const COLUMNS=5
+const COLUMNS=4
+const ROWS=4
+const GRID=Rect2(84,119,664,594)
+const CELL_SIZE=Vector2(160,144)
+const CELL_STEP=Vector2(168,150)
+const ICON_SIDE=92
+const DETAIL=Rect2(785,119,571,594)
+const ART_CENTER=Vector2(1241,218)
+const ART_SIDE=164
 const PANEL=Color("101e27")
 const TILE=Color("132531")
 const LINE=Color("344b59")
@@ -31,43 +39,41 @@ func snapshot(g):
 		actor=g.battle.state()
 	occupied={} if actor.is_empty() else Pool.used(actor.kits)
 
-func tile(i:int,is_card:bool) -> Rect2:
-	var step=150 if is_card else 120
-	return Rect2(84+137*(i%COLUMNS),119+step*floori(float(i)/COLUMNS),129,step-7)
+func tile(i:int,scroll_row:int) -> Rect2:
+	var cell=Vector2(i%COLUMNS,floori(float(i)/COLUMNS)-scroll_row)
+	return Rect2(GRID.position+cell*CELL_STEP,CELL_SIZE)
 
-func draw(ui,entries:Array,cursor:int,is_card:bool):
-	for i in entries.size():
-		var key=entries[i]
-		var box=tile(i,is_card)
-		var selected=i==cursor
-		var item=Program.CARDS[key] if is_card else relics[key]
-		var live=is_card or Market.RELICS.has(key)
-		var tint=Armory.COLORS[item.type] if is_card else VIOLET
-		var center=box.get_center()
-		var mark=""
-		if not live:mark="预览"
-		elif not actor.is_empty():
-			if not is_card and actor.relics.has(key):mark="持有"
-			if is_card and not actor.training and actor.inventory.has(key):mark="×%d"%actor.inventory[key]
-		ui.draw_rect(box,TILE.lerp(tint,0.16) if selected else TILE)
-		ui.draw_rect(box,tint if selected else LINE,false,3 if selected else 1)
-		ui.label(item.type if is_card else key,box.position.x+9,box.position.y+21,14,tint,true)
-		ui.label(mark,box.end.x-37,box.position.y+21,14,ui.AQUA if live else ui.DIM,true)
-		if is_card:
-			Armory.draw_icon(ui,key,center-Vector2(0,5),92)
-		else:
-			IconFrames.draw(ui,IconFrames.MEDAL,item.icon,center-Vector2(0,7),64)
-		ui.mid(item.get("short",item.name),center.x,box.end.y-11,16 if item.name.length()>6 else 18,
-			tint if selected else (ui.INK if live else ui.DIM),true)
-	ui.rect(785,119,571,594,PANEL)
-	if is_card:card_detail(ui,entries[cursor])
-	else:relic_detail(ui,entries[cursor])
+# All three collections share the same hit box, inset outline, label and art area.
+func frame(ui,box:Rect2,selected:bool,hovered:bool,tint:Color,tag:String,mark:String,title:String,live:=true):
+	ui.draw_rect(box,tint if selected else (ui.DIM if hovered else LINE))
+	ui.draw_rect(box.grow(-3 if selected else -1),TILE.lerp(tint,0.16) if selected else TILE)
+	ui.label(tag,box.position.x+10,box.position.y+22,15,tint,true)
+	var w=ui.bold.get_string_size(mark,HORIZONTAL_ALIGNMENT_LEFT,-1,15).x
+	ui.label(mark,box.end.x-w-10,box.position.y+22,15,ui.AQUA if live else ui.DIM,true)
+	ui.mid(title,box.get_center().x,box.end.y-11,18,tint if selected else (ui.INK if live else ui.DIM),true)
+
+func icon_center(box:Rect2) -> Vector2:
+	return box.get_center()-Vector2(0,5)
+
+func draw_item(ui,box:Rect2,selected:bool,hovered:bool,key:String,is_card:bool):
+	var item=Program.CARDS[key] if is_card else relics[key]
+	var live=is_card or Market.RELICS.has(key)
+	var tint=Armory.COLORS[item.type] if is_card else VIOLET
+	var mark=""
+	if not live:mark="预览"
+	elif not actor.is_empty():
+		if not is_card and actor.relics.has(key):mark="持有"
+		if is_card and not actor.training and actor.inventory.has(key):mark="×%d"%actor.inventory[key]
+	frame(ui,box,selected,hovered,tint,item.type if is_card else key,mark,item.get("short",item.name),live)
+	if is_card:Armory.draw_icon(ui,key,icon_center(box),ICON_SIDE)
+	else:IconFrames.draw(ui,IconFrames.MEDAL,item.icon,icon_center(box),ICON_SIDE)
 
 func heading(ui,title:String,category:String,subtitle:String,tint:Color):
-	ui.rect(785,119,571,4,tint)
-	ui.label(category,817,179,20,tint,true)
-	ui.label(title,815,240,32 if title.length()>8 else 38,ui.INK,true)
-	ui.label(subtitle,817,291,19,ui.GOLD,true)
+	ui.draw_rect(DETAIL,PANEL)
+	ui.rect(DETAIL.position.x,DETAIL.position.y,DETAIL.size.x,4,tint)
+	ui.label(category,817,173,20,tint,true)
+	ui.label(title,815,225,32,ui.INK,true)
+	ui.label(subtitle,817,271,17,ui.GOLD,true)
 	ui.rect(817,328,506,1,LINE)
 
 func paragraph(ui,caption:String,body:String,y:int,tint:Color):
@@ -82,7 +88,7 @@ func relic_detail(ui,key:String):
 		status="柜台出售    /    %d 金币"%Market.RELIC_PRICE
 		if not actor.is_empty():status+="    /    "+("已持有" if actor.relics.has(key) else "未持有")
 	heading(ui,item.name,key+"     /     "+Catalog.GROUPS[key.left(1)],status,VIOLET)
-	IconFrames.draw(ui,IconFrames.MEDAL,item.icon,Vector2(1241,225),160)
+	IconFrames.draw(ui,IconFrames.MEDAL,item.icon,ART_CENTER,ART_SIDE)
 	paragraph(ui,"藏品效果" if live else "预计效果",item.tip,374,VIOLET)
 	ui.rect(817,508,506,1,LINE)
 	paragraph(ui,"使用提示" if live else "用法预览",Catalog.HINTS.get(key,"购买后在本次夜班持续生效。"),552,ui.AQUA)
@@ -100,7 +106,7 @@ func card_detail(ui,key:String):
 	var subtitle=weapon
 	if card.type==Program.VERB:subtitle+="    /    %d 技力"%card.cost
 	heading(ui,card.name,card.type+"     /     "+("基础卡" if basic else "进阶卡"),subtitle,tint)
-	Armory.draw_icon(ui,key,Vector2(1241,225),168)
+	Armory.draw_icon(ui,key,ART_CENTER,ART_SIDE)
 	paragraph(ui,"触发条件" if card.type==Program.TEST else "卡牌效果",card.tip,370,tint)
 	var hint=TIPS[card.type]
 	if key=="while":hint="后面紧接一张条件牌，子槽装入攻击。试试「有余量」配「普通子弹」，换成免费弹会触发死循环报错。"

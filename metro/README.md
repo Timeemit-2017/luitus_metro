@@ -43,7 +43,9 @@
 
 ## 夜班图鉴
 
-在主菜单或行车图点击「夜班图鉴」，也可以在夜班中按 **N** 暂停查阅。用 **1 / 2 / 3**、Tab 或点击页签切换分类，方向键、滚轮或点击选择条目。按 **N** 或 **Esc** 返回原界面。所有条目都可直接查阅。
+在主菜单或行车图点击「夜班图鉴」，也可以在夜班中按 **N** 暂停查阅。用 **1 / 2 / 3**、Tab 或点击页签切换分类，按 **N** 或 **Esc** 返回原界面。
+
+三页都用相同大小的格子。**滚轮上下滚动左侧列表，点击条目在右侧查看详情。** 滚动或移过其他格子时，详情和试招目标保持不变，即使当前选中的格子已滚出画面。每页分别记住滚动位置和选中项。用方向键选取时，列表会跟随到对应条目。
 
 | 按键 | 图鉴 | 能查到什么 |
 | --- | --- | --- |
@@ -189,7 +191,7 @@
 ## 工程与测试
 
 - [怪物数值表](combat/bestiary.gd)、[阶段编队](threats.gd)、[怪物技能](combat/monster_actions.gd)和[夜班图鉴](ui/monster_guide.gd)共用怪物编号。外观有[实体](actors/signal.tscn)、[幻觉](actors/echo.tscn)、[能量体](actors/seed.tscn)与[霜柜](actors/rime.tscn)四套，变体沿用对应类别的动作。运行 `godot --headless --quit-after 60 --script res://tests/monsters.gd`，验证编队、双抗和固定减伤、特技、聚合、跨区、冷库与试招，应显示九行 PASS。
-- [卡牌和藏品页](ui/collection_pages.gd)读取武器、柜台及背包数据，[藏品预览](ui/relic_catalog.gd)与商店货池分开。运行 `godot --headless --quit-after 120 --script res://tests/field_guide.gd` 检查 62 个条目、入口、暂停、试招限制、购买与装配草稿，应显示四行 PASS。
+- [卡牌和藏品页](ui/collection_pages.gd)读取武器、柜台及背包数据，[藏品预览](ui/relic_catalog.gd)与商店货池分开。运行 `godot --headless --quit-after 120 --script res://tests/field_guide.gd` 检查 62 个条目的等大网格、滚动边界、点击与键盘选取、分页记忆、各个入口、暂停、试招限制、购买与装配草稿，应显示五行 PASS。
 
 双击项目根目录的 [Build.cmd](../Build.cmd) 打包 Windows 试玩版。脚本按版本号递增，导出成功后生成固定夜班启动脚本，更新设计稿和本页的试玩链接，只保留最近两个版本。更早的试玩包和配套启动脚本移入回收站。Godot 安装在其他位置时，可用环境变量 `GODOT` 指定可执行文件。
 
