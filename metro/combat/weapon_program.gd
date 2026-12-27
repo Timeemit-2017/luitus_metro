@@ -23,15 +23,15 @@ const CARDS = {
 	"fan":{"name":"群攻","type":MOD,"for":"gun","tip":"三向散射，每发伤害减半后按 10 点向上取整","guide":"3 枚子弹相邻夹角为 15°，技力只扣 1 次。整十伤害减半后按 10 点向上取整。"},
 	"long":{"name":"长柄","type":MOD,"for":"hammer","tip":"本段锤击半径增加 1.75 米","guide":"本段锤击半径增加 1.75 米。装备伸缩锤柄时，半径从 4 米增至 5.75 米。"},
 	"boost":{"name":"加压","type":MOD,"tip":"受修饰的谓词多消耗 1 点技力，基础伤害增加 20 点"},
-	"ready":{"name":"有余量","type":TEST,"tip":"当前路线至少剩余 1 点技力","guide":"当前路线至少剩余 1 点技力时开启支路。支路从起手技力开始，汇合时保留较低的余额。"},
-	"full":{"name":"满载","type":TEST,"tip":"当前路线的剩余技力等于技力上限","guide":"按当前路线的剩余技力判断是否满载。若成立，新支路从本次攻击的起手技力开始。"},
-	"low":{"name":"背水","type":TEST,"tip":"当前生命值不超过生命上限的一半"},
-	"follow":{"name":"补射","type":TEST,"tip":"本次攻击已成功执行至少 1 个谓词，无需命中","guide":"本次攻击已成功执行过谓词，无需命中。道岔枪首槽最先判定，此条件在该槽始终不成立。"},
-	"faulted":{"name":"上次报错","type":TEST,"tip":"这把武器上次攻击发生过报错，包括已旁路的报错","guide":"这把武器上次攻击发生过报错，包含旁路夹跳过的报错。每把武器独立记录。"},
-	"wounded":{"name":"伤后应答","type":TEST,"tip":"当前生命值低于生命上限"},
-	"twice":{"name":"双发","type":LOOP,"count":2,"tip":"下一个完整表达式共执行 2 次，每次重判条件","guide":"下一个完整表达式执行 2 次。谓词在同一路连续扣费，条件每次成立都开新支路。"},
-	"thrice":{"name":"三发","type":LOOP,"count":3,"tip":"下一个完整表达式共执行 3 次，每次重判条件","guide":"下一个完整表达式执行 3 次。谓词在同一路连续扣费，条件每次成立都开新支路。"},
-	"while":{"name":"条件循环","type":LOOP,"tip":"下一张条件牌成立时，在同一支路循环执行子槽","guide":"条件成立后，支路从起手技力开始。每轮重判，未耗技力且条件仍成立时触发死循环报错。"}
+	"ready":{"name":"有余量","type":TEST,"joins_parent":false,"tip":"当前路线至少剩余 1 点技力","guide":"当前路线至少剩余 1 点技力时触发。子槽从起手技力开始扣费，不改变所在路线的余额。"},
+	"full":{"name":"满载","type":TEST,"joins_parent":false,"tip":"当前路线的剩余技力等于技力上限","guide":"当前路线剩余技力等于上限时触发。普通子槽独立扣费，道岔枪首槽则控制上路。"},
+	"low":{"name":"背水","type":TEST,"joins_parent":false,"tip":"当前生命值不超过生命上限的一半"},
+	"follow":{"name":"补射","type":TEST,"joins_parent":false,"tip":"本次攻击已成功执行至少 1 个谓词，无需命中","guide":"本次攻击已成功执行过谓词，无需命中。道岔枪首槽最先判定，此条件在该槽始终不成立。"},
+	"faulted":{"name":"上次报错","type":TEST,"joins_parent":false,"tip":"这把武器上次攻击发生过报错，包括已旁路的报错","guide":"这把武器上次攻击发生过报错，包含旁路夹跳过的报错。每把武器独立记录。"},
+	"wounded":{"name":"伤后应答","type":TEST,"joins_parent":false,"tip":"当前生命值低于生命上限"},
+	"twice":{"name":"双发","type":LOOP,"count":2,"tip":"下一个完整表达式共执行 2 次，每次重判条件","guide":"下一个完整表达式执行 2 次。谓词在同一路连续扣费，条件每次成立都开一条独立支路。"},
+	"thrice":{"name":"三发","type":LOOP,"count":3,"tip":"下一个完整表达式共执行 3 次，每次重判条件","guide":"下一个完整表达式执行 3 次。谓词在同一路连续扣费，条件每次成立都开一条独立支路。"},
+	"while":{"name":"条件循环","type":LOOP,"tip":"下一张条件牌成立时，在一条独立支路循环执行子槽","guide":"支路从起手技力开始，逐轮扣费重判。未耗技力且条件仍成立时触发死循环报错。"}
 }
 const EXAMPLES = {
 	"hammer":[
@@ -121,7 +121,7 @@ func run(frame:String, kit:Dictionary, actor:Dictionary, charm:int) -> Dictionar
 	_previous_fault = actor.get("faulted",{}).get(frame,false)
 	_stopped = false
 	_result = {"start_points":actor.points,"points":actor.points,"effects":[],"errors":[],
-		"visited":[],"branches":[],"merges":[],"steps":0,"refund":0}
+		"visited":[],"branches":[],"side_paths":[],"merges":[],"steps":0,"refund":0}
 	var layout = FRAMES[frame]
 	if layout.has("gate"):
 		_fork(layout)
@@ -219,20 +219,27 @@ func _read(path:Array, pos:int) -> Dictionary:
 
 func _branch(condition:String, body:Dictionary, mods:Dictionary, loop_slot:=-1) -> bool:
 	if not _test(condition): return true
-	var main:int=_result.points
-	_result.points=_result.start_points
-	# A while loop opens one branch. Only subsequent tests read that branch.
+	# A condition controls its own socket. The switch's built-in gate and
+	# physical join are handled by _fork, independently of the socket policy.
+	var joins:bool=CARDS[condition].joins_parent
+	var path={"slot":body.slot,"main":_result.points,"points":_result.start_points}
+	if not joins: _result.side_paths.append(path)
+	_result.points=path.points
+	var ok:=true
+	# A while loop opens one path. Only subsequent tests read that path.
 	while true:
 		var before:int=_result.points
-		if not _eval(body,mods):
-			_result.points=mini(main,_result.points)
-			return false
-		if loop_slot<0 or not _test(condition): break
+		ok=_eval(body,mods)
+		if not ok or loop_slot<0 or not _test(condition): break
 		if _result.points==before:
-			_result.points=mini(main,_result.points)
-			return _fault("cycle",loop_slot)
-	_merge(body.slot,main,_result.points)
-	return true
+			ok=_fault("cycle",loop_slot)
+			break
+	# Restore the caller on every exit, including faults and bypasses. A
+	# socket's private spend must never count towards a refund on the caller.
+	path.points=_result.points
+	_result.points=path.main
+	if joins and ok: _merge(body.slot,path.main,path.points)
+	return ok
 
 func _eval(expr:Dictionary, mods:Dictionary) -> bool:
 	var slot:int = expr.slot

@@ -87,11 +87,12 @@ func attack_snapshot():
 	var first=rules.hammer_contact(1)
 	var second=rules.hammer_contact(2)
 	# Recharging to full cannot open a branch mid-swing. A drain cannot
-	# remove a branch that was available, nor can the merge undo the drain.
-	assert(first.start_points==1 and first.effects.size()==1 and first.merges.is_empty())
+	# remove an available branch or be undone by a detached side path.
+	assert(first.start_points==1 and first.effects.size()==1 and first.side_paths.is_empty() and first.merges.is_empty())
 	assert(first.points==0 and one.points==1)
-	assert(second.start_points==2 and second.effects.size()==2 and second.merges[0].points==1)
-	assert(second.points==0 and two.points==0)
+	assert(second.start_points==2 and second.effects.size()==2 and second.merges.is_empty())
+	assert(second.side_paths[0].main==2 and second.side_paths[0].points==1)
+	assert(second.points==1 and two.points==0)
 	rules.advance(1.0)
 	one.points=0
 	assert(rules.submit(1,3,"amplify").ok)
@@ -101,8 +102,8 @@ func attack_snapshot():
 	rules.advance(1.0)
 	assert(rules.submit(1,4,"basic").ok)
 	var retry=rules.hammer_contact(1)
-	assert(retry.start_points==2 and retry.merges[0].points==1)
-	assert(retry.effects.size()==2 and retry.points==0 and one.points==0)
+	assert(retry.start_points==2 and retry.merges.is_empty() and retry.side_paths[0].points==1)
+	assert(retry.effects.size()==2 and retry.points==1 and one.points==1)
 	print("PASS hammer attack snapshots across wind-up recharge, drain, cancellation and separate actors")
 
 func players():

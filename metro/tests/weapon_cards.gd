@@ -47,6 +47,9 @@ func keys(result) -> Array:
 func bonuses(result) -> Array:
 	return result.effects.map(func(effect):return effect.amp)
 
+func side(slot:int,main:int,points:int)->Dictionary:
+	return {"slot":slot,"main":main,"points":points}
+
 func amplifier():
 	assert(Program.FRAMES.hammer.amplifier==0)
 	assert(Program.amplify_bonus("")==0 and Program.amplify_bonus("guide")==0)
@@ -77,19 +80,21 @@ func logic():
 	assert(keys(simulate(["low","swing",""],2,0,26,{0:"chime"}))==["swing"])
 	var a=simulate(["twice","ready","guide","",""],1,0,50,{1:"round"})
 	var b=simulate(["ready","round","guide","",""],1,0,50,{0:"round"})
-	assert(a.errors.is_empty() and keys(a)==["round","guide"] and a.points==0)
-	assert(a.start_points==1 and a.merges==[merge(1,1,0)])
-	assert(b.errors[0].code=="points" and keys(b)==["round"] and b.points==0)
-	assert(b.merges==[merge(0,1,0)])
+	assert(a.errors.is_empty() and keys(a)==["round","round","guide"] and a.points==1)
+	assert(a.start_points==1 and a.branches==[1] and a.merges.is_empty())
+	assert(a.side_paths==[side(1,1,0),side(1,1,0)])
+	assert(b.errors.is_empty() and keys(b)==["round","round","guide"] and b.points==0)
+	assert(b.side_paths==[side(0,1,0)] and b.merges.is_empty())
 	a=simulate(["splash","twice","round","follow","guide"],2,0,50,{3:"guide"})
 	assert(a.effects[0].splash and a.effects[1].splash and not a.effects[2].splash and a.effects.size()==4)
-	assert(a.points==0 and a.errors.is_empty() and a.merges==[merge(3,0,2)])
+	assert(a.points==0 and a.errors.is_empty() and a.side_paths==[side(3,0,2)] and a.merges.is_empty())
 	a=simulate(["wounded","swing",""])
-	assert(keys(a)==["swing"] and a.errors.is_empty())
+	assert(keys(a)==["swing"] and a.errors.is_empty() and a.side_paths.is_empty())
 	a=simulate(["wounded","swing",""],2,0,40)
 	assert(a.errors[0].code=="null" and a.errors[0].child and a.effects.is_empty())
+	assert(a.side_paths==[side(0,2,2)] and a.merges.is_empty() and a.points==2)
 	a=simulate(["wounded","swing",""],2,0,40,{0:"chime"})
-	assert(keys(a)==["chime","swing"] and a.points==1)
+	assert(keys(a)==["chime","swing"] and a.points==2 and a.side_paths==[side(0,2,1)])
 	a=simulate(["low","boost","swing"],2,0,20,{0:"swing"})
 	assert(a.points==1 and keys(a)==["swing","swing"] and a.effects[1].power==30)
 	a=simulate(["guide","","round","",""])
@@ -102,33 +107,35 @@ func merge(slot:int,main:int,branch:int)->Dictionary:
 	return {"slot":slot,"main":main,"branch":branch,"points":mini(main,branch)}
 
 func route_balances():
+	for key in Program.CARDS:
+		if Program.is_condition(key): assert(not Program.CARDS[key].joins_parent)
 	# Check the current lane first, then fund the child from the trigger.
 	var a=simulate(["round","ready","round","",""],2,0,50,{1:"true"})
-	assert(keys(a)==["round","true"] and a.points==0 and a.merges==[merge(1,1,0)])
-	assert(a.errors[0].code=="points" and a.errors[0].slot==2)
+	assert(keys(a)==["round","true","round"] and a.points==0 and a.errors.is_empty())
+	assert(a.side_paths==[side(1,1,0)] and a.merges.is_empty())
 	a=simulate(["round","full","round","ready","guide"],2,0,50,{1:"guide",3:"guide"})
-	assert(keys(a)==["round","round","guide"] and a.points==0 and a.merges.is_empty())
+	assert(keys(a)==["round","round","guide"] and a.points==0 and a.side_paths.is_empty())
 	a=simulate(["true","follow","true","",""],2,0,50,{1:"guide"})
-	assert(keys(a)==["true","guide"] and a.points==0 and a.merges==[merge(1,0,2)])
+	assert(keys(a)==["true","guide"] and a.points==0 and a.side_paths==[side(1,0,2)])
 	assert(a.errors[0].code=="points" and a.errors[0].slot==2)
-	# A paid child does not draw from its parent, even after the first merge
-	# has depleted the parent. Guards themselves still read the current lane.
+	# Repeating a condition creates a fresh child without draining the caller.
 	a=simulate(["thrice","wounded","guide","",""],2,0,40,{1:"true"})
-	assert(keys(a)==["true","true","true","guide"] and a.points==0 and a.errors.is_empty())
-	assert(a.merges==[merge(1,2,0),merge(1,0,0),merge(1,0,0)])
+	assert(keys(a)==["true","true","true","guide"] and a.points==2 and a.errors.is_empty())
+	assert(a.side_paths==[side(1,2,0),side(1,2,0),side(1,2,0)] and a.merges.is_empty())
 	a=simulate(["thrice","ready","guide","",""],2,0,50,{1:"true"})
-	assert(keys(a)==["true","guide"] and a.points==0 and a.merges==[merge(1,2,0)])
+	assert(keys(a)==["true","true","true","guide"] and a.points==2 and a.side_paths.size()==3)
 	a=simulate(["thrice","ready","guide","",""],2,0,50,{1:"round"})
-	assert(keys(a)==["round","round","round","guide"] and a.points==1)
-	assert(a.merges==[merge(1,2,1),merge(1,1,1),merge(1,1,1)])
-	# A main-lane hit after the join spends from the merged balance.
+	assert(keys(a)==["round","round","round","guide"] and a.points==2)
+	assert(a.side_paths==[side(1,2,1),side(1,2,1),side(1,2,1)])
+	# The chime is still the first amplified effect, but only smash charges the main lane.
 	a=simulate(["full","smash",""],2,0,50,{0:"chime"})
-	assert(keys(a)==["chime","smash"] and a.merges==[merge(0,2,1)] and a.points==0)
+	assert(keys(a)==["chime","smash"] and a.side_paths==[side(0,2,1)] and a.points==1)
 	assert(a.errors.is_empty() and bonuses(a)==[10,0])
 	a=simulate(["round","follow","round","",""],1,0,50,{1:"true"})
 	assert(a.start_points==1 and a.points==0 and a.errors[0].child and a.merges.is_empty())
+	assert(a.side_paths==[side(1,0,1)])
 	assert(keys(a)==["round"] and a.errors[0].code=="points")
-	print("PASS route-local tests, independent branch payment, repeated guards and minimum SP on return")
+	print("PASS independent socket balances, repeated guards and unchanged caller SP on success or failure")
 
 func branches():
 	var slots=["full","info","","guide","","round"]
@@ -136,8 +143,8 @@ func branches():
 	assert(keys(simulate(slots,1))==["guide","round"])
 	assert(keys(simulate(slots,0))==["guide"])
 	var a=simulate(["","splash","round","full","","guide"],2,0,50,{3:"true"})
-	assert(keys(a)==["round","true","guide"] and a.points==0 and not a.effects.back().splash)
-	assert(a.merges==[merge(3,2,0),merge(0,0,1)])
+	assert(keys(a)==["round","true","guide"] and a.points==1 and not a.effects.back().splash)
+	assert(a.side_paths==[side(3,2,0)] and a.merges==[merge(0,2,1)])
 	a=simulate(["ready","","","guide","","guide"],0)
 	assert(a.errors.is_empty() and keys(a)==["guide","guide"])
 	a=simulate(["ready","","","guide","","guide"])
@@ -152,7 +159,7 @@ func switch_merges():
 	var a=simulate(preset.slots)
 	assert(keys(a)==["true","round","guide"] and a.errors.is_empty() and a.points==0)
 	assert(a.start_points==2 and a.join_points==0)
-	assert(a.merges==[{"slot":0,"main":1,"branch":0,"points":0}])
+	assert(a.merges==[{"slot":0,"main":1,"branch":0,"points":0}] and a.side_paths.is_empty())
 	preset.slots[5]="info"
 	a=simulate(preset.slots)
 	assert(keys(a)==["true","round"] and a.join_points==0 and a.points==0)
@@ -170,28 +177,44 @@ func switch_merges():
 	assert(keys(a)==["true","true"] and a.merges==[merge(0,0,0)] and a.points==0)
 	a=simulate(["full","guide","","round","",""],1)
 	assert(keys(a)==["round"] and a.merges.is_empty() and a.points==0)
-	# Inner upper and lower merges precede the physical join, then slot 6
-	# can itself start a branch with the original two points.
+	# Sockets on both lanes and on slot 6 are terminal. Only the switch's
+	# built-in lanes meet, before interpreting the final socket.
 	a=simulate(["","round","follow","true","follow","follow"],2,0,50,{2:"info",4:"info",5:"true"})
 	assert(keys(a)==["round","info","true","info","true"] and a.points==0 and a.errors.is_empty())
-	assert(a.join_points==0 and a.merges==[merge(2,1,1),merge(4,0,1),merge(0,0,1),merge(5,0,0)])
+	assert(a.join_points==0 and a.merges==[merge(0,0,1)])
+	assert(a.side_paths==[side(2,1,1),side(4,0,1),side(5,0,0)])
 	assert(a.branches==[2,4,5] and a.visited==[0,1,2,3,4,5])
 	a=simulate(["","round","follow","true","follow","ready"],2,0,50,{2:"info",4:"info",5:"true"})
-	assert(keys(a)==["round","info","true","info"] and a.merges.size()==3 and a.points==0)
-	print("PASS switch independent starts, ties, disabled branch, empty join and nested merge order")
+	assert(keys(a)==["round","info","true","info"] and a.merges==[merge(0,0,1)] and a.points==0)
+	assert(a.side_paths==[side(2,1,1),side(4,0,1)])
+	a=simulate(["full","round","ready","guide","full","ready"],2,0,50,{2:"true",4:"true",5:"true"})
+	assert(keys(a)==["round","true","guide","true","true"] and a.errors.is_empty())
+	assert(a.join_points==1 and a.points==1 and a.merges==[merge(0,2,1)])
+	assert(a.side_paths==[side(2,1,0),side(4,2,0),side(5,1,0)])
+	a=simulate(["full","true","","ready","","ready"],1,0,50,{3:"round",5:"info"})
+	assert(keys(a)==["round","info"] and a.points==1 and a.join_points==1)
+	assert(a.merges.is_empty() and a.side_paths==[side(3,1,0),side(5,1,0)])
+	print("PASS switch minimum at the physical join only, disabled gate and ordered sockets on both lanes and slot 6")
 
 func interrupted_routes():
 	var a=simulate(["round","ready","guide","",""],2,1)
 	assert(a.errors[0].bypassed and a.merges.is_empty() and a.points==1 and keys(a)==["round","guide"])
+	assert(a.side_paths==[side(1,1,2)])
 	a=simulate(["round","boost","ready","guide",""],2,2,50,{2:"true"})
 	assert(a.errors[0].code=="points" and a.merges.is_empty() and a.refund==1 and a.points==2)
-	assert(keys(a)==["round"])
+	assert(keys(a)==["round"] and a.side_paths==[side(2,1,2)])
 	a=simulate(["ready","","guide","",""],2,2,50,{0:"true"})
-	assert(keys(a)==["true"] and a.errors[0].code=="null" and a.merges==[merge(0,2,0)])
-	assert(a.points==1 and a.refund==1)
+	assert(keys(a)==["true"] and a.errors[0].code=="null" and a.side_paths==[side(0,2,0)])
+	assert(a.points==2 and a.refund==0 and a.merges.is_empty())
 	a=simulate(["ready","","guide","",""],2,2,50,{0:"guide"})
-	assert(keys(a)==["guide"] and a.errors[0].code=="null" and a.merges==[merge(0,2,2)])
+	assert(keys(a)==["guide"] and a.errors[0].code=="null" and a.side_paths==[side(0,2,2)])
 	assert(a.points==2 and a.refund==0)
+	a=simulate(["","ready","","round","","guide"],2,1)
+	assert(keys(a)==["round","guide"] and a.errors[0].bypassed and a.points==1)
+	assert(a.side_paths==[side(1,2,2)] and a.merges.is_empty())
+	a=simulate(["","guide","","round","","ready"],2,2)
+	assert(a.join_points==1 and a.merges==[merge(0,1,2)] and a.side_paths==[side(5,1,2)])
+	assert(a.errors[0].child and a.refund==1 and a.points==2)
 	a=simulate(["","","","true","","guide"],2,1)
 	assert(keys(a)==["true","guide"] and a.merges.is_empty() and a.points==0)
 	a=simulate(["","true","","","","guide"],2,1)
@@ -205,16 +228,32 @@ func interrupted_routes():
 func loops():
 	var slots=["while","ready","guide","",""]
 	var loop=simulate(slots,2,0,50,{1:"round"})
-	assert(keys(loop)==["round","round","guide"] and loop.points==0 and loop.merges==[merge(1,2,0)])
-	assert(keys(simulate(slots,0))==["guide"])
+	assert(keys(loop)==["round","round","guide"] and loop.points==2 and loop.merges.is_empty())
+	assert(loop.side_paths==[side(1,2,0)])
+	loop=simulate(slots,0)
+	assert(keys(loop)==["guide"] and loop.side_paths.is_empty())
 	loop=simulate(["round","while","ready","round",""],2,0,50,{2:"round"})
-	assert(keys(loop)==["round","round","round"] and loop.points==0 and loop.merges==[merge(2,1,0)])
-	assert(loop.errors[0].code=="points" and loop.errors[0].slot==3)
+	assert(keys(loop)==["round","round","round","round"] and loop.points==0 and loop.merges.is_empty())
+	assert(loop.errors.is_empty() and loop.side_paths==[side(2,1,0)])
 	loop=simulate(["true","while","ready","guide",""],2,0,50,{2:"round"})
-	assert(keys(loop)==["true","guide"] and loop.points==0 and loop.merges.is_empty())
+	assert(keys(loop)==["true","guide"] and loop.points==0 and loop.side_paths.is_empty())
 	loop=simulate(["round","while","ready","guide",""],2,0,50,{2:"guide"})
 	assert(keys(loop)==["round","guide"] and loop.points==1 and loop.merges.is_empty())
-	assert(loop.errors[0].code=="cycle" and loop.errors[0].slot==1)
+	assert(loop.errors[0].code=="cycle" and loop.errors[0].slot==1 and loop.side_paths==[side(2,1,2)])
+	# A failure after two successful iterations cannot debit or refund the
+	# caller. A bypass lets the main lane pay for its own expensive shot.
+	for charm in [0,1,2]:
+		loop=simulate(["while","wounded","true","",""],2,charm,40,{1:"round"})
+		assert(loop.errors[0].code=="points" and loop.errors[0].bypassed==(charm==1))
+		assert(loop.side_paths==[side(1,2,0)] and loop.merges.is_empty() and loop.refund==0)
+		assert(keys(loop)==(["round","round","true"] if charm==1 else ["round","round"]))
+		assert(loop.points==(0 if charm==1 else 2))
+	loop=simulate(["round","while","wounded","guide",""],2,2,40,{2:"round"})
+	assert(loop.side_paths==[side(2,1,0)] and loop.points==2 and loop.refund==1)
+	loop=simulate(["thrice","thrice","ready","",""],2,2,50,{2:"true"})
+	assert(loop.effects.size()==Program.MAX_EFFECTS and loop.errors[0].code=="limit")
+	assert(loop.side_paths.size()==9 and loop.side_paths.back()==side(2,2,2))
+	assert(loop.points==2 and loop.refund==0 and loop.merges.is_empty())
 	var a=simulate(["while","ready","round","",""],2,1,50,{1:"guide"})
 	assert(keys(a)==["guide"] and a.errors[0].code=="cycle" and not a.errors[0].bypassed)
 	a=simulate(["while","info","guide","",""])
@@ -534,7 +573,7 @@ func live_cells():
 	g.hp-=1
 	a=dummy()
 	g.fight(0.02,Vector3.ZERO)
-	assert(a.hp==50 and g.strikes==99 and g.battle.local_actor.points==1)
+	assert(a.hp==50 and g.strikes==99 and g.battle.local_actor.points==2)
 	g.hp=g.max_hp
 	print("PASS contact-only cost, group hits, skips, bypasses, missed first strike and once-per-swing chime")
 
