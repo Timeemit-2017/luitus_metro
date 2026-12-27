@@ -207,6 +207,20 @@ func hovered_card() -> String:
 		if options[key].has_point(pointer): return key
 	return ""
 
+func inspected_card() -> String:
+	var place=hovered_slot()
+	if not place.is_empty():return card_at(place)
+	var key=hovered_card()
+	return cursor if key=="" else key
+
+func relic_rect(i:int) -> Rect2:
+	return Rect2(272+i*41,34,38,38)
+
+func inspected_relic() -> String:
+	for i in actor.relics.size():
+		if relic_rect(i).has_point(pointer):return actor.relics.keys()[i]
+	return ""
+
 func dragging() -> bool:
 	return not drag.is_empty() and drag.moving
 
@@ -353,10 +367,11 @@ func draw(view):
 		ui.label("拖到槽位装入       拖动换位       右键卸下",56,766,19,ui.INK)
 	else:
 		ui.label("拖拽装入     /     ← →  选槽      ↑ ↓  选卡      空格  装入      Del  卸下",56,766,18,ui.DIM)
+	if drag.is_empty():ui.label("N   夜班图鉴",937,766,18,ui.AQUA,true)
 	button(SAVE,"Enter    保存并装备",ui.GOLD,true,22)
 	for i in actor.relics.size():
 		var relic=Market.RELICS[actor.relics.keys()[i]]
-		var tile=Rect2(272+i*41,34,38,38)
+		var tile=relic_rect(i)
 		ui.draw_rect(tile,PANEL)
 		IconFrames.draw(ui,IconFrames.MEDAL,relic.icon,tile.get_center(),tile.size.x)
 		if tile.has_point(pointer) and not dragging():
@@ -517,9 +532,8 @@ func draw_palette():
 		ui.draw_rect(LIBRARY,ui.GOLD if LIBRARY.has_point(pointer) else EDGE,false,3)
 		ui.label("拖回卸下",1248,142,18,ui.GOLD,true)
 	else: button(CLEAR,"Del   卸下",ui.DIM,false,16)
-	var detail=cursor
+	var detail=inspected_card()
 	var place=hovered_slot()
-	if not place.is_empty(): detail=card_at(place)
 	for kind in ROWS:
 		var y=ROWS[kind]
 		ui.label(kind,940,y+3,17,COLORS[kind],true)
@@ -528,7 +542,6 @@ func draw_palette():
 		var r:Rect2=options[key]
 		var tint=COLORS[Program.CARDS[key].type]
 		var over=r.has_point(pointer)
-		if over: detail=key
 		var focused=key==cursor and pointer.x<0
 		var border=ui.INK if over or focused else Color(tint,0.44)
 		if over or focused: chamfer(r.grow(3),8,Color(tint,0.36))

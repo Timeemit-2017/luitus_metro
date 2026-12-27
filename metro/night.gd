@@ -242,7 +242,7 @@ func deploy(training:=false,trial_species:=""):
 	if training and trial_species!="":
 		notify("试招  /  "+Bestiary.BOOK[trial_species].name+"    ·    N  查看弱点    /    K  全卡装配",4)
 	elif training:
-		notify("战斗试玩    N  异常观察簿    /    K  全卡装配    /    F  消解来弹",5)
+		notify("战斗试玩    N  夜班图鉴    /    K  全卡装配    /    F  消解来弹",5)
 	else:
 		notify("%s  /  %s已生效   ·   从 B 口返回站厅，午夜前为谭淼送药"%[Crew.ROLES[dispatch.member].name,Crew.ROLES[dispatch.member].skill],5)
 
@@ -754,6 +754,10 @@ func _unhandled_input(e):
 	if e is InputEventMouseButton and e.button_index==MOUSE_BUTTON_LEFT:
 		if not e.pressed:release_attack=Input.is_physical_key_pressed(KEY_SPACE)
 		elif pause!="":release_attack=true
+	if e is InputEventKey and e.pressed and not e.echo and e.keycode==KEY_N:
+		if pause in ["map","shop","prep","gear"] or (pause=="cards" and armory.drag.is_empty()):
+			guide.open(self)
+			return
 	if pause=="cards":
 		armory.handle(self,e)
 		return

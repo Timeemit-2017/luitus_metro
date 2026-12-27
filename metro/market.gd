@@ -4,6 +4,9 @@ extends RefCounted
 const Items=preload("res://items.gd")
 const Pool=preload("res://combat/card_pool.gd")
 const Program=preload("res://combat/weapon_program.gd")
+const BASIC_PRICE=2
+const ADVANCED_PRICE=3
+const RELIC_PRICE=4
 const RELICS={
 	"A1":{"name":"司机的尖嘴钳","tip":"每个缓滞场拆掉的第一发敌弹提供 2 枚电芯。同一敌人每局只提供一次。","icon":preload("res://ui/collectibles/a1_pliers.png")},
 	"A2":{"name":"双路转接头","tip":"引导弹直击差 1 点就能击倒目标时，自动消耗 1 枚电芯补足伤害。","icon":preload("res://ui/collectibles/a2_splitter.png")},
@@ -22,8 +25,8 @@ static func stock(run_seed:int, station:int, counter:String, dealer:int) -> Arra
 		offer.title=offer.item.title
 		offer.desc=offer.item.desc
 	var index:int={"shop":station,"shop_alt":6,"dealer":7}[counter]
-	for price in [2,3]:
-		var deck=Pool.BASIC if price==2 else Pool.ADVANCED
+	for price in [BASIC_PRICE,ADVANCED_PRICE]:
+		var deck=Pool.BASIC if price==BASIC_PRICE else Pool.ADVANCED
 		var key=Pool.order(run_seed,"store/cards/%d"%price,deck)[index]
 		var card=Program.CARDS[key]
 		var desc=card.tip
@@ -31,7 +34,7 @@ static func stock(run_seed:int, station:int, counter:String, dealer:int) -> Arra
 		offers.append({"kind":"卡牌","card":key,"price":price,"title":card.name,"desc":desc,
 			"receipt":"shop/%d/%s/%d"%[station,counter,price]})
 	var id=Pool.order(run_seed,"store/relics",RELICS.keys())[index]
-	offers.append({"kind":"藏品","relic":id,"price":4,"title":RELICS[id].name,"desc":RELICS[id].tip})
+	offers.append({"kind":"藏品","relic":id,"price":RELIC_PRICE,"title":RELICS[id].name,"desc":RELICS[id].tip})
 	return offers
 
 static func unavailable(g,offer:Dictionary) -> String:

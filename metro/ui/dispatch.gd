@@ -8,12 +8,13 @@ const AMBER = Color("ffb74f")
 const DARK = Color("081018")
 const RULE = Color("627c8b80")
 const MINT = Color("85dfc6")
-const NAV = ["开始夜班","战斗试玩","操作说明","退出游戏"]
+const NAV = ["开始夜班","战斗试玩","操作说明","夜班图鉴","退出游戏"]
 const BAR = Rect2(990,578,376,70)
 const BACK = Rect2(58,727,215,60)
 const ABANDON = Rect2(731,447,216,57)
 const CANCEL = Rect2(491,447,216,57)
 const MAP_MENU = Rect2(1000,724,150,35)
+const MAP_GUIDE = Rect2(1190,724,168,35)
 const MAP_BACK = Rect2(1180,72,188,45)
 const RESULTS_BACK = Rect2(541,569,358,60)
 const BASE_SIZE = Vector2(1440,810)
@@ -24,7 +25,7 @@ var pointer := Vector2(-1,-1)
 var ui
 
 func nav_rect(i:int) -> Rect2:
-	return Rect2(103,360+i*73,402,61)
+	return Rect2(103,343+i*70,402,61)
 
 func member_rect(i:int) -> Rect2:
 	return Rect2(72,225+i*122,375,105)
@@ -37,7 +38,8 @@ func activate(g,index):
 		0:g.prepare_night()
 		1:g.deploy(true)
 		2:g.pause="help"
-		3:g.get_tree().quit()
+		3:g.guide.open(g)
+		4:g.get_tree().quit()
 
 func select(g,who:int,arm:int):
 	member=posmod(who,Crew.ROLES.size())
@@ -57,6 +59,7 @@ func handle(g,e):
 		elif click:
 			if g.pause=="map":
 				if MAP_MENU.has_point(pointer):g.pause="abandon"
+				elif MAP_GUIDE.has_point(pointer):g.guide.open(g)
 				elif MAP_BACK.has_point(pointer):g.close_map()
 			elif g.pause in ["win","lose"]:
 				if RESULTS_BACK.has_point(pointer):g.get_tree().reload_current_scene()
@@ -145,7 +148,7 @@ func main_menu():
 	ui.rect(106,277,80,30,AMBER)
 	ui.mid("夜  班",146,300,19,DARK,true)
 	ui.label("L U I T E S    M E T R O     /     N I G H T   S H I F T",204,298,15,AMBER,true)
-	line(118,390,118,611,Color("6f848a"),3)
+	line(118,nav_rect(0).get_center().y,118,nav_rect(NAV.size()-1).get_center().y,Color("6f848a"),3)
 	for i in NAV.size():
 		var r=nav_rect(i)
 		var y=r.position.y
@@ -157,8 +160,9 @@ func main_menu():
 		ring(118,y+31,13 if active else 9,AMBER if active else QUIET,active)
 		ui.label(NAV[i],176,y+40,26,DARK if active else PAPER,true)
 		if i==1:ui.label("[ T ]",335,y+39,17,DARK if active else QUIET,true)
+		if i==3:ui.label("[ N ]",335,y+39,17,DARK if active else QUIET,true)
 	ui.rect(101,708,1235,1,RULE)
-	ui.label("↑ ↓   选择       Enter   确认       N   异常观察簿与试招",103,757,18,QUIET,true)
+	ui.label("↑ ↓   选择       Enter   确认       N   夜班图鉴与试招",103,757,18,QUIET,true)
 	ui.label("22:30    —    00:00",1143,758,21,PAPER,true)
 	ui.rect(1117,742,9,14,AMBER)
 
@@ -259,7 +263,8 @@ func help():
 			ui.label(entry[0],x,342+j*57,18,PAPER,true)
 			ui.label(entry[1],x+156,342+j*57,18,QUIET)
 	ui.rect(96,623,1248,1,RULE)
-	ui.label("按 N 暂停查看异常观察簿。清空当前阶段的全站敌人后可在月台长椅快速候车。车内可坐下等待到站。",96,676,19,AMBER)
+	ui.label("按 N 暂停查阅夜班图鉴。按 1 / 2 / 3 查看怪物、卡牌、藏品。主界面进入怪物页可按 Enter 试招。",96,676,19,AMBER)
+	ui.label("清空当前阶段的全站敌人后可在月台长椅快速候车。车内可坐下等待到站。",96,718,18,QUIET)
 	back_button()
 
 func confirm_exit():

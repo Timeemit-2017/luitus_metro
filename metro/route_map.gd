@@ -170,6 +170,7 @@ func draw(view):
 		ui.label(role_title,1008,691,17,role.color,true)
 		ui.label(role.description,1008,717,16,INK)
 	ui.label("[ B ]  返回主界面",1008,747,16,MUTED)
+	ui.label("[ N ]  夜班图鉴",1200,747,16,AQUA,true)
 	ui=null
 	g=null
 

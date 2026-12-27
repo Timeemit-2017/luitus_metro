@@ -71,7 +71,7 @@ func draw(ui):
 	detail(ui,g.shop_stock[g.shop_choice])
 	ui.rect(114,641,1212,1,LINE)
 	ui.label(g.shop_feedback if g.shop_feedback!="" else "悬停查看效果    /    点击或按 1–6 购买",115,694,19,ui.AQUA,true)
-	ui.label("方向键  选择      Enter  购买      Esc  离开",907,694,18,ui.DIM)
+	ui.label("N  图鉴      方向键  选择      Enter  购买      Esc  离开",842,694,18,ui.DIM)
 
 func detail(ui,offer:Dictionary):
 	var g=ui.game
@@ -133,4 +133,5 @@ func draw_box(ui):
 			ui.label(card.name,x-43,525,22,Armory.COLORS[card.type],true)
 			ui.label("已有 %d 张"%g.battle.local_actor.inventory.get(key,0),x-43,558,16,ui.DIM)
 			if r.has_point(mouse): ui.mid(card.tip,720,640,19,ui.ICE)
-	ui.mid("点击或按 1 / 2 / 3 领取      Esc 暂不拾取",720,695,19,ui.DIM)
+	var guide="悬停按 N 查看图鉴      " if with_cards else ""
+	ui.mid(guide+"点击或按 1 / 2 / 3 领取      Esc 暂不拾取",720,695,19,ui.DIM)

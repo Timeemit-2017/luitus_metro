@@ -2,11 +2,11 @@
 
 [项目文稿目录](../docs/README.md) · 玩法设计、小说原稿与世界观设定
 
-双击 [Windows 最新版](../build/LuitesMetro-24.exe)，选择「开始夜班」进入星湖里。编辑时可双击上级目录 OpenGodot.cmd（本机 D 盘的 Godot 4.6.3），或在项目管理器中选择「导入」，打开本目录 project.godot，点「导入并编辑」。按 F5 运行完整流程，按 F6 单独试玩打开的场景。音频默认关闭。
+双击 [Windows 最新版](../build/LuitesMetro-25.exe)，选择「开始夜班」进入星湖里。编辑时可双击上级目录 OpenGodot.cmd（本机 D 盘的 Godot 4.6.3），或在项目管理器中选择「导入」，打开本目录 project.godot，点「导入并编辑」。按 F5 运行完整流程，按 F6 单独试玩打开的场景。音频默认关闭。
 
 ## 星湖里备战
 
-[主界面](../build/previews-21/title.png) · [选角和被动](../build/previews-21/prep.png) · [力场枪预览](../build/previews-21/lin.png) · [出发后的互助站](../build/previews-21/start.png)
+[主界面](../docs/images/guide-title.png) · [选角和被动](../build/previews-21/prep.png) · [力场枪预览](../build/previews-21/lin.png) · [出发后的互助站](../build/previews-21/start.png) · [第 21 版主界面](../build/previews-21/title.png)
 
 主界面用 ↑↓ 选择，Enter 确认，或直接点击。备战地点在星湖里 B 口星湖避难所的互助站。这里可以查看本局的送药目标，备战期间时钟、列车和敌人都暂停。
 
@@ -41,9 +41,21 @@
 
 [路网与站点设计稿](../docs/随机路网与站点设计稿-v0.1.md) · [三线行车图](../build/previews-15/network.png) · [共廊双环](../build/previews-15/corridor.png)
 
+## 夜班图鉴
+
+在主菜单或行车图点击「夜班图鉴」，也可以在夜班中按 **N** 暂停查阅。用 **1 / 2 / 3**、Tab 或点击页签切换分类，方向键、滚轮或点击选择条目。按 **N** 或 **Esc** 返回原界面。所有条目都可直接查阅。
+
+| 按键 | 图鉴 | 能查到什么 |
+| --- | --- | --- |
+| 1 | [怪物 · 17 种](../docs/images/guide-monster.png) | 出没地点、生命、攻击、双抗、减伤、技能和应对方法。战斗中优先选中最近的敌人，并标出在场数量 |
+| 2 | [卡牌 · 20 张](../docs/images/guide-card.png) | 效果、适用武器、装配方法和来源。普通夜班显示持有数、空闲数和占用武器 |
+| 3 | [藏品 · 25 件](../docs/images/guide-relic.png) | 效果、用法及持有状态。8 件可在柜台购买，另 17 件标有「预览」，本版无法获得 |
+
+在商店选中卡牌或藏品、在补给箱悬停含卡牌的选项，或在装配界面悬停卡牌或藏品后按 **N**，会直接打开对应条目。从装配界面进入时，图鉴按当前草稿显示占用情况。返回后仍可修改，按 Enter 才保存装配。
+
 ## 战斗试玩与武器装卡
 
-标题页按 **N** 打开[异常观察簿](../docs/images/monster-trial.png)，用 ↑↓、滚轮或鼠标选怪，按 **Enter** 直接到对应场景试招。六种公共怪在星湖里月台，十一种区域怪在各自的出口房间。试招开放全卡，育苗架会带一只受伤的聚灯兽供观察回血。按 Tab、B、Enter 回主界面再选。普通夜班也能按 N 暂停查阅，默认选中最近的在场怪物，按 N 或 Esc 返回。
+从主菜单进入图鉴的怪物页，按 **Enter** 或点击「试招」直接进入对应场景。六种公共怪在星湖里月台，十一种区域怪在各自的出口房间。试招开放全卡，育苗架会带一只受伤的聚灯兽供观察回血。按 Tab、B、Enter 回主界面再选。夜班中查图鉴不会开启试招。
 
 先试 **15 霜柜**。它抬起门板时会卸甲。让它砸在[冷库隔冷帘内](../docs/images/monster-cold.png)，再试着把红圈引到帘外缓冲间。帘内结霜持续 4 秒，走跑减速 40%，冲刺不受影响。详见[怪物设计总稿](../docs/怪物设计总稿-v0.1.md)。
 
@@ -124,7 +136,7 @@
 
 ## 试玩路线示例
 
-以下路线对应[固定夜班编号 0](../build/LuitesMetro-24-Seed0.cmd)。在项目目录执行 `godot -- --seed=0` 也可复现。其余夜班以 Tab 图和月台标识为准。
+以下路线对应[固定夜班编号 0](../build/LuitesMetro-25-Seed0.cmd)。在项目目录执行 `godot -- --seed=0` 也可复现。其余夜班以 Tab 图和月台标识为准。
 
 1. 在星湖里互助站向上走，按 E 领急救包。向下从 B 口返回站厅，过安检进闸，找到 03 线月台。乘下轨列车经望海台去白石公园。走到黄线旁按 E 上车，车内左侧座椅可等待到站，右侧是整理台。到站后靠近车门按 E 下车。
 2. 上楼进站厅，经黄色通道出闸，从 A 口去温室拿冷藏箱。任务柜断电时先清理本区怪物。
@@ -176,7 +188,8 @@
 
 ## 工程与测试
 
-- [怪物数值表](combat/bestiary.gd)、[阶段编队](threats.gd)、[怪物技能](combat/monster_actions.gd)和[异常观察簿](ui/monster_guide.gd)共用怪物编号。外观有[实体](actors/signal.tscn)、[幻觉](actors/echo.tscn)、[能量体](actors/seed.tscn)与[霜柜](actors/rime.tscn)四套，变体沿用对应类别的动作。运行 `godot --headless --quit-after 60 --script res://tests/monsters.gd`，验证编队、双抗和固定减伤、特技、聚合、跨区、冷库与试招，应显示九行 PASS。
+- [怪物数值表](combat/bestiary.gd)、[阶段编队](threats.gd)、[怪物技能](combat/monster_actions.gd)和[夜班图鉴](ui/monster_guide.gd)共用怪物编号。外观有[实体](actors/signal.tscn)、[幻觉](actors/echo.tscn)、[能量体](actors/seed.tscn)与[霜柜](actors/rime.tscn)四套，变体沿用对应类别的动作。运行 `godot --headless --quit-after 60 --script res://tests/monsters.gd`，验证编队、双抗和固定减伤、特技、聚合、跨区、冷库与试招，应显示九行 PASS。
+- [卡牌和藏品页](ui/collection_pages.gd)读取武器、柜台及背包数据，[藏品预览](ui/relic_catalog.gd)与商店货池分开。运行 `godot --headless --quit-after 120 --script res://tests/field_guide.gd` 检查 62 个条目、入口、暂停、试招限制、购买与装配草稿，应显示四行 PASS。
 
 双击项目根目录的 [Build.cmd](../Build.cmd) 打包 Windows 试玩版。脚本按版本号递增，导出成功后生成固定夜班启动脚本，更新设计稿和本页的试玩链接，只保留最近两个版本。更早的试玩包和配套启动脚本移入回收站。Godot 安装在其他位置时，可用环境变量 `GODOT` 指定可执行文件。
 
