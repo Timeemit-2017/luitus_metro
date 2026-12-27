@@ -508,7 +508,7 @@ func draw_board():
 		elif preview.has("join_points"):join="可用 %d"%preview.join_points
 		ui.mid(join,796,262,17,ui.GOLD if preview.has("join_points") else ui.DIM,true)
 	if frame()!="hammer" and (layout.has("gate") or not kit().sockets.is_empty()):
-		ui.label("支路从起手技力开始，汇合保留较高余额",305,192,16,ui.DIM)
+		ui.label("支路从起手技力开始，汇合保留最低余额",305,192,16,ui.DIM)
 	for pair in positions():
 		draw_slot(pair)
 		if pair[1]:draw_branch_points(pair[0])
