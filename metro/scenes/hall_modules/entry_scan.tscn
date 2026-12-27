@@ -1,0 +1,133 @@
+[gd_scene format=3]
+
+[ext_resource type="FontFile" path="res://fonts/fusion-pixel-12px-proportional-zh_hans.ttf" id="pixel_font"]
+[ext_resource type="Script" path="res://scenes/obstacle.gd" id="obstacle"]
+
+[ext_resource type="PackedScene" path="res://scenes/hall_modules/fence.tscn" id="fence"]
+
+[sub_resource type="BoxMesh" id="Unit"]
+
+[sub_resource type="StandardMaterial3D" id="Mat61727a"]
+albedo_color = Color(0.3804, 0.4471, 0.4784, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Mat6a858d"]
+albedo_color = Color(0.4157, 0.5216, 0.5529, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Mat3c5564"]
+albedo_color = Color(0.2353, 0.3333, 0.3922, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Glow78edd0"]
+albedo_color = Color(0.4706, 0.9294, 0.8157, 1)
+shading_mode = 0
+
+[sub_resource type="StandardMaterial3D" id="Mat546b77"]
+albedo_color = Color(0.3294, 0.4196, 0.4667, 1)
+roughness = 0.57
+
+[node name="EntryScan" type="Node3D"]
+
+[node name="Obstacles" type="Node3D" parent="."]
+
+[node name="安检机189" type="MeshInstance3D" parent="Obstacles"]
+position = Vector3(3.16, 0.545, -0.04)
+scale = Vector3(2.22, 1.09, 4.35)
+material_override = SubResource("Mat61727a")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = false
+kind = "安检机"
+
+[node name="探测门190" type="MeshInstance3D" parent="Obstacles"]
+position = Vector3(-1.83, 1.44, 0.05)
+scale = Vector3(0.36, 2.88, 1.07)
+material_override = SubResource("Mat6a858d")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = false
+kind = "探测门"
+
+[node name="探测门191" type="MeshInstance3D" parent="Obstacles"]
+position = Vector3(1.83, 1.44, 0.05)
+scale = Vector3(0.36, 2.88, 1.07)
+material_override = SubResource("Mat6a858d")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = false
+kind = "探测门"
+
+[node name="Portal192" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.94, 0.05)
+scale = Vector3(4.06, 0.27, 1.13)
+material_override = SubResource("Mat3c5564")
+mesh = SubResource("Unit")
+
+[node name="Detector193" type="MeshInstance3D" parent="."]
+position = Vector3(0, 3.09, 0.05)
+scale = Vector3(3.66, 0.046, 0.24)
+material_override = SubResource("Glow78edd0")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Legend194" type="Label3D" parent="."]
+position = Vector3(0, 2.95, 0.632)
+rotation = Vector3(0, 0, 0)
+text = "进站安检   /   IN"
+font = ExtResource("pixel_font")
+font_size = 80
+pixel_size = 0.0027
+modulate = Color(0.9529, 0.902, 0.8118, 1)
+outline_size = 0
+double_sided = false
+
+[node name="Legend198" type="Label3D" parent="."]
+position = Vector3(0.01, 0.046, -2.78)
+rotation = Vector3(-1.5708, 0, 0)
+text = "▼"
+font = ExtResource("pixel_font")
+font_size = 80
+pixel_size = 0.0081
+modulate = Color(0.3373, 0.902, 0.8745, 1)
+outline_size = 0
+double_sided = false
+
+[node name="Legend199" type="Label3D" parent="."]
+position = Vector3(0.01, 0.046, -6.24)
+rotation = Vector3(-1.5708, 0, 0)
+text = "▼"
+font = ExtResource("pixel_font")
+font_size = 80
+pixel_size = 0.0081
+modulate = Color(0.3373, 0.902, 0.8745, 1)
+outline_size = 0
+double_sided = false
+
+[node name="导流栏212" parent="Obstacles" instance=ExtResource("fence")]
+position = Vector3(2.94, 0.455, -3.55)
+scale = Vector3(0.26, 0.91, 2.2)
+material_override = SubResource("Mat546b77")
+kind = "导流栏"
+
+[node name="Entrance" type="Label3D" parent="."]
+position = Vector3(0, 2.95, -0.532)
+rotation = Vector3(0, 3.141593, 0)
+text = "进站安检   /   IN"
+font = ExtResource("pixel_font")
+font_size = 80
+pixel_size = 0.0027
+modulate = Color(0.9529, 0.902, 0.8118, 1)
+outline_size = 0
+double_sided = false
+
+[node name="InOnly" type="Label3D" parent="."]
+position = Vector3(0, 0.048, -4.32)
+rotation = Vector3(-1.5708, 0, 0)
+text = "进 站 安 检"
+font = ExtResource("pixel_font")
+font_size = 80
+pixel_size = 0.0078
+modulate = Color(0.3373, 0.902, 0.8745, 1)
+outline_size = 0
+double_sided = false

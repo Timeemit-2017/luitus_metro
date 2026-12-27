@@ -1,0 +1,97 @@
+[gd_scene format=3]
+
+[sub_resource type="BoxMesh" id="Block"]
+
+[sub_resource type="StandardMaterial3D" id="Enamel111923"]
+albedo_color = Color(0.067, 0.098, 0.137, 1)
+
+[sub_resource type="MultiMesh" id="MeshEnamel111923"]
+transform_format = 1
+instance_count = 34
+mesh = SubResource("Block")
+buffer = PackedFloat32Array(7.76, 0, 0, 0, 0, 0.19, 0, 2.31, 0, 0, 0.082, -1.698, 0.163, 0, 0, -3.85, 0, 2.62, 0, 1.23, 0, 0, 0.14, -1.698, 0.057, 0, 0, -1.85, 0, 0.96, 0, 1.62, 0, 0, 0.062, -1.737, 2.1, 0, 0, -2.4, 0, 0.098, 0, 1.08, 0, 0, 0.07, -1.737, 0.6, 0, 0, -3.07, 0, 0.14, 0, 0.78, 0, 0, 0.064, -1.718, 0.63, 0, 0, -3.39, 0, 0.124, 0, 2.79, 0, 0, 0.44, -0.96, 0.057, 0, 0, 1.85, 0, 0.96, 0, 1.62, 0, 0, 0.062, -1.737, 2.1, 0, 0, 2.4, 0, 0.098, 0, 1.08, 0, 0, 0.07, -1.737, 0.6, 0, 0, 3.07, 0, 0.14, 0, 0.78, 0, 0, 0.064, -1.718, 0.63, 0, 0, 3.39, 0, 0.124, 0, 2.79, 0, 0, 0.44, -0.96, 0.124, 0, 0, -3.3, 0, 0.087, 0, 2.784, 0, 0, 0.4, -1.1, 0.124, 0, 0, -2.2, 0, 0.087, 0, 2.784, 0, 0, 0.4, -1.1, 0.124, 0, 0, -1.1, 0, 0.087, 0, 2.784, 0, 0, 0.4, -1.1, 0.124, 0, 0, 0, 0, 0.087, 0, 2.784, 0, 0, 0.4, -1.1, 0.124, 0, 0, 1.1, 0, 0.087, 0, 2.784, 0, 0, 0.4, -1.1, 0.124, 0, 0, 2.2, 0, 0.087, 0, 2.784, 0, 0, 0.4, -1.1, 0.124, 0, 0, 3.3, 0, 0.087, 0, 2.784, 0, 0, 0.4, -1.1, 7.76, 0, 0, 0, 0, 0.19, 0, 2.31, 0, 0, 0.082, 1.698, 0.163, 0, 0, -3.85, 0, 2.62, 0, 1.23, 0, 0, 0.14, 1.698, 0.057, 0, 0, -1.85, 0, 0.96, 0, 1.62, 0, 0, 0.062, 1.737, 2.1, 0, 0, -2.4, 0, 0.098, 0, 1.08, 0, 0, 0.07, 1.737, 0.6, 0, 0, -3.07, 0, 0.14, 0, 0.78, 0, 0, 0.064, 1.718, 0.63, 0, 0, -3.39, 0, 0.124, 0, 2.79, 0, 0, 0.44, 0.96, 0.057, 0, 0, 1.85, 0, 0.96, 0, 1.62, 0, 0, 0.062, 1.737, 2.1, 0, 0, 2.4, 0, 0.098, 0, 1.08, 0, 0, 0.07, 1.737, 0.6, 0, 0, 3.07, 0, 0.14, 0, 0.78, 0, 0, 0.064, 1.718, 0.63, 0, 0, 3.39, 0, 0.124, 0, 2.79, 0, 0, 0.44, 0.96, 0.124, 0, 0, -3.3, 0, 0.087, 0, 2.784, 0, 0, 0.4, 1.1, 0.124, 0, 0, -2.2, 0, 0.087, 0, 2.784, 0, 0, 0.4, 1.1, 0.124, 0, 0, -1.1, 0, 0.087, 0, 2.784, 0, 0, 0.4, 1.1, 0.124, 0, 0, 0, 0, 0.087, 0, 2.784, 0, 0, 0.4, 1.1, 0.124, 0, 0, 1.1, 0, 0.087, 0, 2.784, 0, 0, 0.4, 1.1, 0.124, 0, 0, 2.2, 0, 0.087, 0, 2.784, 0, 0, 0.4, 1.1, 0.124, 0, 0, 3.3, 0, 0.087, 0, 2.784, 0, 0, 0.4, 1.1)
+
+[sub_resource type="StandardMaterial3D" id="Enamel714218"]
+albedo_color = Color(0.443, 0.259, 0.094, 1)
+
+[sub_resource type="MultiMesh" id="MeshEnamel714218"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("Block")
+buffer = PackedFloat32Array(2.22, 0, 0, -2.4, 0, 0.055, 0, 1.92, 0, 0, 0.049, -1.735, 2.22, 0, 0, 2.4, 0, 0.055, 0, 1.92, 0, 0, 0.049, -1.735, 2.22, 0, 0, -2.4, 0, 0.055, 0, 1.92, 0, 0, 0.049, 1.735, 2.22, 0, 0, 2.4, 0, 0.055, 0, 1.92, 0, 0, 0.049, 1.735)
+
+[sub_resource type="StandardMaterial3D" id="Enamel788886"]
+albedo_color = Color(0.471, 0.533, 0.525, 1)
+
+[sub_resource type="MultiMesh" id="MeshEnamel788886"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("Block")
+buffer = PackedFloat32Array(2.26, 0, 0, -2.4, 0, 0.042, 0, 2.177, 0, 0, 0.036, -1.698, 2.26, 0, 0, 2.4, 0, 0.042, 0, 2.177, 0, 0, 0.036, -1.698, 2.26, 0, 0, -2.4, 0, 0.042, 0, 2.177, 0, 0, 0.036, 1.698, 2.26, 0, 0, 2.4, 0, 0.042, 0, 2.177, 0, 0, 0.036, 1.698)
+
+[sub_resource type="StandardMaterial3D" id="Enamel3e535b"]
+albedo_color = Color(0.243, 0.325, 0.357, 1)
+
+[sub_resource type="MultiMesh" id="MeshEnamel3e535b"]
+transform_format = 1
+instance_count = 24
+mesh = SubResource("Block")
+buffer = PackedFloat32Array(7.76, 0, 0, 0, 0, 0.17, 0, 0.326, 0, 0, 0.1, -1.698, 0.049, 0, 0, -3.69, 0, 2.62, 0, 1.23, 0, 0, 0.062, -1.698, 0.071, 0, 0, 3.82, 0, 2.62, 0, 1.23, 0, 0, 0.083, -1.698, 0.9, 0, 0, -1.86, 0, 0.05, 0, 0.11, 0, 0, 0.096, -1.698, 0.9, 0, 0, -1.86, 0, 0.05, 0, 0.215, 0, 0, 0.096, -1.698, 0.9, 0, 0, -1.86, 0, 0.05, 0, 0.32, 0, 0, 0.096, -1.698, 0.81, 0, 0, -3.42, 0, 0.21, 0, 2.72, 0, 0, 0.55, -0.96, 0.9, 0, 0, 1.86, 0, 0.05, 0, 0.11, 0, 0, 0.096, -1.698, 0.9, 0, 0, 1.86, 0, 0.05, 0, 0.215, 0, 0, 0.096, -1.698, 0.9, 0, 0, 1.86, 0, 0.05, 0, 0.32, 0, 0, 0.096, -1.698, 0.81, 0, 0, 3.42, 0, 0.21, 0, 2.72, 0, 0, 0.55, -0.96, 7.63, 0, 0, 0, 0, 0.096, 0, 2.71, 0, 0, 0.11, -1.13, 7.76, 0, 0, 0, 0, 0.17, 0, 0.326, 0, 0, 0.1, 1.698, 0.049, 0, 0, -3.69, 0, 2.62, 0, 1.23, 0, 0, 0.062, 1.698, 0.071, 0, 0, 3.82, 0, 2.62, 0, 1.23, 0, 0, 0.083, 1.698, 0.9, 0, 0, -1.86, 0, 0.05, 0, 0.11, 0, 0, 0.096, 1.698, 0.9, 0, 0, -1.86, 0, 0.05, 0, 0.215, 0, 0, 0.096, 1.698, 0.9, 0, 0, -1.86, 0, 0.05, 0, 0.32, 0, 0, 0.096, 1.698, 0.81, 0, 0, -3.42, 0, 0.21, 0, 2.72, 0, 0, 0.55, 0.96, 0.9, 0, 0, 1.86, 0, 0.05, 0, 0.11, 0, 0, 0.096, 1.698, 0.9, 0, 0, 1.86, 0, 0.05, 0, 0.215, 0, 0, 0.096, 1.698, 0.9, 0, 0, 1.86, 0, 0.05, 0, 0.32, 0, 0, 0.096, 1.698, 0.81, 0, 0, 3.42, 0, 0.21, 0, 2.72, 0, 0, 0.55, 0.96, 7.63, 0, 0, 0, 0, 0.096, 0, 2.71, 0, 0, 0.11, 1.13)
+
+[sub_resource type="StandardMaterial3D" id="Enamela07547"]
+albedo_color = Color(0.627, 0.459, 0.278, 1)
+
+[sub_resource type="MultiMesh" id="MeshEnamela07547"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("Block")
+buffer = PackedFloat32Array(7.71, 0, 0, 0, 0, 0.05, 0, 0.44, 0, 0, 0.1, -1.698, 7.71, 0, 0, 0, 0, 0.05, 0, 0.44, 0, 0, 0.1, 1.698)
+
+[sub_resource type="StandardMaterial3D" id="Lightffd496"]
+shading_mode = 0
+albedo_color = Color(1, 0.831, 0.588, 1)
+
+[sub_resource type="MultiMesh" id="MeshLightffd496"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("Block")
+buffer = PackedFloat32Array(0.39, 0, 0, -3.07, 0, 0.046, 0, 0.8, 0, 0, 0.035, -1.764, 0.39, 0, 0, 3.07, 0, 0.046, 0, 0.8, 0, 0, 0.035, -1.764, 0.39, 0, 0, -3.07, 0, 0.046, 0, 0.8, 0, 0, 0.035, 1.764, 0.39, 0, 0, 3.07, 0, 0.046, 0, 0.8, 0, 0, 0.035, 1.764)
+
+[sub_resource type="StandardMaterial3D" id="Enamelae723e"]
+albedo_color = Color(0.682, 0.447, 0.243, 1)
+
+[sub_resource type="MultiMesh" id="MeshEnamelae723e"]
+transform_format = 1
+instance_count = 2
+mesh = SubResource("Block")
+buffer = PackedFloat32Array(7.81, 0, 0, 0, 0, 0.04, 0, 2.72, 0, 0, 0.058, -0.998, 7.81, 0, 0, 0, 0, 0.04, 0, 2.72, 0, 0, 0.058, 0.998)
+
+[node name="Coupler" type="Node3D"]
+
+[node name="Enamel111923" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("MeshEnamel111923")
+material_override = SubResource("Enamel111923")
+
+[node name="Enamel714218" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("MeshEnamel714218")
+material_override = SubResource("Enamel714218")
+
+[node name="Enamel788886" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("MeshEnamel788886")
+material_override = SubResource("Enamel788886")
+
+[node name="Enamel3e535b" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("MeshEnamel3e535b")
+material_override = SubResource("Enamel3e535b")
+
+[node name="Enamela07547" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("MeshEnamela07547")
+material_override = SubResource("Enamela07547")
+
+[node name="Lightffd496" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("MeshLightffd496")
+material_override = SubResource("Lightffd496")
+
+[node name="Enamelae723e" type="MultiMeshInstance3D" parent="."]
+multimesh = SubResource("MeshEnamelae723e")
+material_override = SubResource("Enamelae723e")

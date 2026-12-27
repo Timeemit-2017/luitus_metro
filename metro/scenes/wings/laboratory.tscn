@@ -1,0 +1,1554 @@
+[gd_scene format=3]
+
+[ext_resource type="FontFile" path="res://fonts/fusion-pixel-12px-proportional-zh_hans.ttf" id="pixel_font"]
+[ext_resource type="Script" path="res://scenes/room.gd" id="room"]
+[ext_resource type="Script" path="res://scenes/fixture.gd" id="fixture"]
+[ext_resource type="Script" path="res://scenes/obstacle.gd" id="obstacle"]
+
+[sub_resource type="BoxMesh" id="Unit"]
+
+[sub_resource type="StandardMaterial3D" id="Mat36555b"]
+albedo_color = Color(0.2118, 0.3333, 0.3569, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Mat293a43"]
+albedo_color = Color(0.1608, 0.2275, 0.2627, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Mat687683"]
+albedo_color = Color(0.4078, 0.4627, 0.5137, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Mat303c47"]
+albedo_color = Color(0.1882, 0.2353, 0.2784, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Mat39424a"]
+albedo_color = Color(0.2235, 0.2588, 0.2902, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Glow50eedd"]
+albedo_color = Color(0.3137, 0.9333, 0.8667, 1)
+shading_mode = 0
+
+[sub_resource type="StandardMaterial3D" id="Mat23323c"]
+albedo_color = Color(0.1373, 0.1961, 0.2353, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Glowffbb57"]
+albedo_color = Color(1, 0.7333, 0.3412, 1)
+shading_mode = 0
+
+[sub_resource type="StandardMaterial3D" id="Mat34414a"]
+albedo_color = Color(0.2039, 0.2549, 0.2902, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Mat6c8088"]
+albedo_color = Color(0.4235, 0.502, 0.5333, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Mat526471"]
+albedo_color = Color(0.3216, 0.3922, 0.4431, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Mat131d27"]
+albedo_color = Color(0.0745, 0.1137, 0.1529, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Mat497878"]
+albedo_color = Color(0.2863, 0.4706, 0.4706, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Mat344958"]
+albedo_color = Color(0.2039, 0.2863, 0.3451, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Mat36556a"]
+albedo_color = Color(0.2118, 0.3333, 0.4157, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Mat36b3ac"]
+albedo_color = Color(0.2118, 0.702, 0.6745, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Glow36b3ac"]
+albedo_color = Color(0.2118, 0.702, 0.6745, 1)
+shading_mode = 0
+
+[sub_resource type="StandardMaterial3D" id="Mat6c8289"]
+albedo_color = Color(0.4235, 0.5098, 0.5373, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Glow81b8c6"]
+albedo_color = Color(0.5059, 0.7216, 0.7765, 1)
+shading_mode = 0
+
+[sub_resource type="StandardMaterial3D" id="Mat81b8c6"]
+albedo_color = Color(0.5059, 0.7216, 0.7765, 1)
+roughness = 0.57
+
+[sub_resource type="CylinderMesh" id="Disk"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mat152127"]
+albedo_color = Color(0.0824, 0.1294, 0.1529, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Mat318da0"]
+albedo_color = Color(0.1922, 0.5529, 0.6275, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Glow64e5ee"]
+albedo_color = Color(0.3922, 0.898, 0.9333, 1)
+shading_mode = 0
+
+[sub_resource type="StandardMaterial3D" id="Mat162f37"]
+albedo_color = Color(0.0863, 0.1843, 0.2157, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Mat47aebb"]
+albedo_color = Color(0.2784, 0.6824, 0.7333, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Glow47aebb"]
+albedo_color = Color(0.2784, 0.6824, 0.7333, 1)
+shading_mode = 0
+
+[sub_resource type="StandardMaterial3D" id="Mat3281a6"]
+albedo_color = Color(0.1961, 0.5059, 0.651, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Glow3281a6"]
+albedo_color = Color(0.1961, 0.5059, 0.651, 1)
+shading_mode = 0
+
+[sub_resource type="StandardMaterial3D" id="Mat496c85"]
+albedo_color = Color(0.2863, 0.4235, 0.5216, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Mat4a717f"]
+albedo_color = Color(0.2902, 0.4431, 0.498, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Mat50616c"]
+albedo_color = Color(0.3137, 0.3804, 0.4235, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Mat405e65"]
+albedo_color = Color(0.251, 0.3686, 0.3961, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Mat141b25"]
+albedo_color = Color(0.0784, 0.1059, 0.1451, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Glow76abff"]
+albedo_color = Color(0.4627, 0.6706, 1, 1)
+shading_mode = 0
+
+[sub_resource type="StandardMaterial3D" id="Mat31424d"]
+albedo_color = Color(0.1922, 0.2588, 0.302, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Glow56e6df"]
+albedo_color = Color(0.3373, 0.902, 0.8745, 1)
+shading_mode = 0
+
+[node name="PelagicLaboratory" type="Node3D"]
+script = ExtResource("room")
+area = 3
+station = 1
+bounds = Vector2(22, 16)
+shuffle_layout = true
+scatter = 1
+partitions = 0
+crates = 3
+allow_mirror = false
+metadata/key_color = Color(0.3137, 0.9333, 0.8667, 1)
+metadata/fill_color = Color(0.4275, 0.702, 0.9647, 1)
+
+[node name="Floor" type="Node3D" parent="."]
+
+[node name="Shell" type="Node3D" parent="."]
+
+[node name="Markings" type="Node3D" parent="."]
+
+[node name="Obstacles" type="Node3D" parent="."]
+
+[node name="Fixtures" type="Node3D" parent="."]
+
+[node name="PowerLights" type="Node3D" parent="."]
+
+[node name="Tiles001" type="MeshInstance3D" parent="Floor"]
+position = Vector3(0, -0.15, 0)
+scale = Vector3(45, 0.3, 33)
+material_override = SubResource("Mat36555b")
+mesh = SubResource("Unit")
+
+[node name="Boundary002" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-22.62, 0.68, 0)
+scale = Vector3(0.34, 1.36, 33)
+material_override = SubResource("Mat293a43")
+mesh = SubResource("Unit")
+
+[node name="Trim003" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-22.62, 1.39, 0)
+scale = Vector3(0.4, 0.08, 33)
+material_override = SubResource("Mat687683")
+mesh = SubResource("Unit")
+
+[node name="Skirting004" type="MeshInstance3D" parent="Shell"]
+position = Vector3(0, 0.62, -16.72)
+scale = Vector3(45, 1.25, 0.3)
+material_override = SubResource("Mat303c47")
+mesh = SubResource("Unit")
+
+[node name="Post005" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-22.56, 1, -14)
+scale = Vector3(0.49, 2, 0.51)
+material_override = SubResource("Mat39424a")
+mesh = SubResource("Unit")
+
+[node name="RailLamp006" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-22.56, 2.04, -14)
+scale = Vector3(0.44, 0.07, 0.44)
+material_override = SubResource("Glow50eedd")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Post007" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-22.56, 1, -8)
+scale = Vector3(0.49, 2, 0.51)
+material_override = SubResource("Mat39424a")
+mesh = SubResource("Unit")
+
+[node name="RailLamp008" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-22.56, 2.04, -8)
+scale = Vector3(0.44, 0.07, 0.44)
+material_override = SubResource("Glow50eedd")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Post009" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-22.56, 1, -2)
+scale = Vector3(0.49, 2, 0.51)
+material_override = SubResource("Mat39424a")
+mesh = SubResource("Unit")
+
+[node name="RailLamp010" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-22.56, 2.04, -2)
+scale = Vector3(0.44, 0.07, 0.44)
+material_override = SubResource("Glow50eedd")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Post011" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-22.56, 1, 4)
+scale = Vector3(0.49, 2, 0.51)
+material_override = SubResource("Mat39424a")
+mesh = SubResource("Unit")
+
+[node name="RailLamp012" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-22.56, 2.04, 4)
+scale = Vector3(0.44, 0.07, 0.44)
+material_override = SubResource("Glow50eedd")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Post013" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-22.56, 1, 10)
+scale = Vector3(0.49, 2, 0.51)
+material_override = SubResource("Mat39424a")
+mesh = SubResource("Unit")
+
+[node name="RailLamp014" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-22.56, 2.04, 10)
+scale = Vector3(0.44, 0.07, 0.44)
+material_override = SubResource("Glow50eedd")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Boundary015" type="MeshInstance3D" parent="Shell"]
+position = Vector3(22.62, 0.68, 0)
+scale = Vector3(0.34, 1.36, 33)
+material_override = SubResource("Mat293a43")
+mesh = SubResource("Unit")
+
+[node name="Trim016" type="MeshInstance3D" parent="Shell"]
+position = Vector3(22.62, 1.39, 0)
+scale = Vector3(0.4, 0.08, 33)
+material_override = SubResource("Mat687683")
+mesh = SubResource("Unit")
+
+[node name="Skirting017" type="MeshInstance3D" parent="Shell"]
+position = Vector3(0, 0.62, 16.72)
+scale = Vector3(45, 1.25, 0.3)
+material_override = SubResource("Mat303c47")
+mesh = SubResource("Unit")
+
+[node name="Post018" type="MeshInstance3D" parent="Shell"]
+position = Vector3(22.56, 1, -14)
+scale = Vector3(0.49, 2, 0.51)
+material_override = SubResource("Mat39424a")
+mesh = SubResource("Unit")
+
+[node name="RailLamp019" type="MeshInstance3D" parent="Shell"]
+position = Vector3(22.56, 2.04, -14)
+scale = Vector3(0.44, 0.07, 0.44)
+material_override = SubResource("Glow50eedd")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Post020" type="MeshInstance3D" parent="Shell"]
+position = Vector3(22.56, 1, -8)
+scale = Vector3(0.49, 2, 0.51)
+material_override = SubResource("Mat39424a")
+mesh = SubResource("Unit")
+
+[node name="RailLamp021" type="MeshInstance3D" parent="Shell"]
+position = Vector3(22.56, 2.04, -8)
+scale = Vector3(0.44, 0.07, 0.44)
+material_override = SubResource("Glow50eedd")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Post022" type="MeshInstance3D" parent="Shell"]
+position = Vector3(22.56, 1, -2)
+scale = Vector3(0.49, 2, 0.51)
+material_override = SubResource("Mat39424a")
+mesh = SubResource("Unit")
+
+[node name="RailLamp023" type="MeshInstance3D" parent="Shell"]
+position = Vector3(22.56, 2.04, -2)
+scale = Vector3(0.44, 0.07, 0.44)
+material_override = SubResource("Glow50eedd")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Post024" type="MeshInstance3D" parent="Shell"]
+position = Vector3(22.56, 1, 4)
+scale = Vector3(0.49, 2, 0.51)
+material_override = SubResource("Mat39424a")
+mesh = SubResource("Unit")
+
+[node name="RailLamp025" type="MeshInstance3D" parent="Shell"]
+position = Vector3(22.56, 2.04, 4)
+scale = Vector3(0.44, 0.07, 0.44)
+material_override = SubResource("Glow50eedd")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Post026" type="MeshInstance3D" parent="Shell"]
+position = Vector3(22.56, 1, 10)
+scale = Vector3(0.49, 2, 0.51)
+material_override = SubResource("Mat39424a")
+mesh = SubResource("Unit")
+
+[node name="RailLamp027" type="MeshInstance3D" parent="Shell"]
+position = Vector3(22.56, 2.04, 10)
+scale = Vector3(0.44, 0.07, 0.44)
+material_override = SubResource("Glow50eedd")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Return" type="Node3D" parent="Fixtures"]
+position = Vector3(0, 0, 13.9)
+script = ExtResource("fixture")
+action_id = "hall"
+title = "返回站厅"
+tint = Color(1, 0.7333, 0.3412, 1)
+arrival_offset = Vector2(0, -2.65)
+
+[node name="Stair028" type="MeshInstance3D" parent="Fixtures/Return"]
+position = Vector3(0, 0.033, -1.38)
+scale = Vector3(3.65, 0.07, 0.312)
+material_override = SubResource("Mat23323c")
+mesh = SubResource("Unit")
+
+[node name="Lip029" type="MeshInstance3D" parent="Fixtures/Return"]
+position = Vector3(0, 0.08, -1.51)
+scale = Vector3(3.65, 0.026, 0.05)
+material_override = SubResource("Glowffbb57")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Stair030" type="MeshInstance3D" parent="Fixtures/Return"]
+position = Vector3(0, 0.033, -1.06)
+scale = Vector3(3.65, 0.07, 0.312)
+material_override = SubResource("Mat34414a")
+mesh = SubResource("Unit")
+
+[node name="Lip031" type="MeshInstance3D" parent="Fixtures/Return"]
+position = Vector3(0, 0.08, -1.19)
+scale = Vector3(3.65, 0.026, 0.05)
+material_override = SubResource("Mat6c8088")
+mesh = SubResource("Unit")
+
+[node name="Stair032" type="MeshInstance3D" parent="Fixtures/Return"]
+position = Vector3(0, 0.033, -0.74)
+scale = Vector3(3.65, 0.07, 0.312)
+material_override = SubResource("Mat23323c")
+mesh = SubResource("Unit")
+
+[node name="Lip033" type="MeshInstance3D" parent="Fixtures/Return"]
+position = Vector3(0, 0.08, -0.87)
+scale = Vector3(3.65, 0.026, 0.05)
+material_override = SubResource("Mat6c8088")
+mesh = SubResource("Unit")
+
+[node name="Stair034" type="MeshInstance3D" parent="Fixtures/Return"]
+position = Vector3(0, 0.033, -0.42)
+scale = Vector3(3.65, 0.07, 0.312)
+material_override = SubResource("Mat34414a")
+mesh = SubResource("Unit")
+
+[node name="Lip035" type="MeshInstance3D" parent="Fixtures/Return"]
+position = Vector3(0, 0.08, -0.55)
+scale = Vector3(3.65, 0.026, 0.05)
+material_override = SubResource("Mat6c8088")
+mesh = SubResource("Unit")
+
+[node name="Stair036" type="MeshInstance3D" parent="Fixtures/Return"]
+position = Vector3(0, 0.033, -0.1)
+scale = Vector3(3.65, 0.07, 0.312)
+material_override = SubResource("Mat23323c")
+mesh = SubResource("Unit")
+
+[node name="Lip037" type="MeshInstance3D" parent="Fixtures/Return"]
+position = Vector3(0, 0.08, -0.23)
+scale = Vector3(3.65, 0.026, 0.05)
+material_override = SubResource("Mat6c8088")
+mesh = SubResource("Unit")
+
+[node name="Stair038" type="MeshInstance3D" parent="Fixtures/Return"]
+position = Vector3(0, 0.033, 0.22)
+scale = Vector3(3.65, 0.07, 0.312)
+material_override = SubResource("Mat34414a")
+mesh = SubResource("Unit")
+
+[node name="Lip039" type="MeshInstance3D" parent="Fixtures/Return"]
+position = Vector3(0, 0.08, 0.09)
+scale = Vector3(3.65, 0.026, 0.05)
+material_override = SubResource("Mat6c8088")
+mesh = SubResource("Unit")
+
+[node name="Stair040" type="MeshInstance3D" parent="Fixtures/Return"]
+position = Vector3(0, 0.033, 0.54)
+scale = Vector3(3.65, 0.07, 0.312)
+material_override = SubResource("Mat23323c")
+mesh = SubResource("Unit")
+
+[node name="Lip041" type="MeshInstance3D" parent="Fixtures/Return"]
+position = Vector3(0, 0.08, 0.41)
+scale = Vector3(3.65, 0.026, 0.05)
+material_override = SubResource("Mat6c8088")
+mesh = SubResource("Unit")
+
+[node name="Stair042" type="MeshInstance3D" parent="Fixtures/Return"]
+position = Vector3(0, 0.033, 0.86)
+scale = Vector3(3.65, 0.07, 0.312)
+material_override = SubResource("Mat34414a")
+mesh = SubResource("Unit")
+
+[node name="Lip043" type="MeshInstance3D" parent="Fixtures/Return"]
+position = Vector3(0, 0.08, 0.73)
+scale = Vector3(3.65, 0.026, 0.05)
+material_override = SubResource("Mat6c8088")
+mesh = SubResource("Unit")
+
+[node name="Stair044" type="MeshInstance3D" parent="Fixtures/Return"]
+position = Vector3(0, 0.033, 1.18)
+scale = Vector3(3.65, 0.07, 0.312)
+material_override = SubResource("Mat23323c")
+mesh = SubResource("Unit")
+
+[node name="Lip045" type="MeshInstance3D" parent="Fixtures/Return"]
+position = Vector3(0, 0.08, 1.05)
+scale = Vector3(3.65, 0.026, 0.05)
+material_override = SubResource("Mat6c8088")
+mesh = SubResource("Unit")
+
+[node name="Stair046" type="MeshInstance3D" parent="Fixtures/Return"]
+position = Vector3(0, 0.033, 1.5)
+scale = Vector3(3.65, 0.07, 0.312)
+material_override = SubResource("Mat34414a")
+mesh = SubResource("Unit")
+
+[node name="Lip047" type="MeshInstance3D" parent="Fixtures/Return"]
+position = Vector3(0, 0.08, 1.37)
+scale = Vector3(3.65, 0.026, 0.05)
+material_override = SubResource("Glowffbb57")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Parapet048" type="MeshInstance3D" parent="Fixtures/Return"]
+position = Vector3(-1.93, 0.44, 0.07)
+scale = Vector3(0.19, 0.88, 3.5)
+material_override = SubResource("Mat526471")
+mesh = SubResource("Unit")
+
+[node name="Rail049" type="MeshInstance3D" parent="Fixtures/Return"]
+position = Vector3(-1.93, 0.934, 0.07)
+scale = Vector3(0.2, 0.08, 3.54)
+material_override = SubResource("Glowffbb57")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Parapet050" type="MeshInstance3D" parent="Fixtures/Return"]
+position = Vector3(1.93, 0.44, 0.07)
+scale = Vector3(0.19, 0.88, 3.5)
+material_override = SubResource("Mat526471")
+mesh = SubResource("Unit")
+
+[node name="Rail051" type="MeshInstance3D" parent="Fixtures/Return"]
+position = Vector3(1.93, 0.934, 0.07)
+scale = Vector3(0.2, 0.08, 3.54)
+material_override = SubResource("Glowffbb57")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Legend052" type="Label3D" parent="Fixtures/Return"]
+position = Vector3(0, 0.12, 0.85)
+rotation = Vector3(-1.5708, 0, 0)
+text = "▼     ▼     ▼"
+font = ExtResource("pixel_font")
+font_size = 80
+pixel_size = 0.0052
+modulate = Color(1, 0.7333, 0.3412, 1)
+outline_size = 0
+double_sided = false
+
+[node name="Fascia053" type="MeshInstance3D" parent="Shell"]
+position = Vector3(0, 2.83, -16.38)
+scale = Vector3(13, 2, 0.49)
+material_override = SubResource("Mat131d27")
+mesh = SubResource("Unit")
+
+[node name="Lintel054" type="MeshInstance3D" parent="Shell"]
+position = Vector3(0, 3.85, -16.38)
+scale = Vector3(13, 0.09, 0.5)
+material_override = SubResource("Glow50eedd")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Legend055" type="Label3D" parent="Shell"]
+position = Vector3(0, 3.17, -16.12)
+rotation = Vector3(0, 0, 0)
+text = "海 洋 研 究 中 心"
+font = ExtResource("pixel_font")
+font_size = 80
+pixel_size = 0.0111
+modulate = Color(0.3137, 0.9333, 0.8667, 1)
+outline_size = 0
+double_sided = false
+
+[node name="Legend056" type="Label3D" parent="Shell"]
+position = Vector3(0, 2.29, -16.12)
+rotation = Vector3(0, 0, 0)
+text = "P E L A G I C    /    L A B   0 7"
+font = ExtResource("pixel_font")
+font_size = 80
+pixel_size = 0.0046
+modulate = Color(0.9529, 0.902, 0.8118, 1)
+outline_size = 0
+double_sided = false
+
+[node name="Stripe057" type="MeshInstance3D" parent="Markings"]
+position = Vector3(-4.6, 0.013, 14)
+scale = Vector3(3, 0.014, 0.055)
+material_override = SubResource("Glow50eedd")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Stripe058" type="MeshInstance3D" parent="Markings"]
+position = Vector3(-21.05, 0.013, 0)
+scale = Vector3(0.065, 0.014, 28)
+material_override = SubResource("Glow50eedd")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Lamp059" type="OmniLight3D" parent="PowerLights"]
+position = Vector3(-17, 2.9, -10.88)
+light_color = Color(0.4275, 0.702, 0.9647, 1)
+light_energy = 3.8
+omni_range = 7
+
+[node name="Stripe060" type="MeshInstance3D" parent="Markings"]
+position = Vector3(4.6, 0.013, 14)
+scale = Vector3(3, 0.014, 0.055)
+material_override = SubResource("Glow50eedd")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Stripe061" type="MeshInstance3D" parent="Markings"]
+position = Vector3(21.05, 0.013, 0)
+scale = Vector3(0.065, 0.014, 28)
+material_override = SubResource("Glow50eedd")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Lamp062" type="OmniLight3D" parent="PowerLights"]
+position = Vector3(17, 2.9, -10.88)
+light_color = Color(0.4275, 0.702, 0.9647, 1)
+light_energy = 3.8
+omni_range = 7
+
+[node name="Lamp063" type="OmniLight3D" parent="PowerLights"]
+position = Vector3(0, 2.9, -14)
+light_color = Color(0.3137, 0.9333, 0.8667, 1)
+light_energy = 5.3
+omni_range = 7
+
+[node name="Intake064" type="MeshInstance3D" parent="Obstacles"]
+position = Vector3(-12.8, 0.62, 6.01)
+scale = Vector3(5.19, 1.24, 1.5)
+material_override = SubResource("Mat497878")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = false
+kind = "分诊台"
+
+[node name="隔墙065" type="MeshInstance3D" parent="Obstacles"]
+position = Vector3(-6.13, 0.825, 6.8)
+scale = Vector3(0.75, 1.65, 12.7)
+material_override = SubResource("Mat344958")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = false
+kind = "隔墙"
+layout_offsets = PackedVector2Array(0, -1.64, 0, 1.61)
+
+[node name="隔墙066" type="MeshInstance3D" parent="Obstacles"]
+position = Vector3(-14, 0.825, -6.85)
+scale = Vector3(16, 1.65, 0.59)
+material_override = SubResource("Mat344958")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = false
+kind = "隔墙"
+
+[node name="隔墙067" type="MeshInstance3D" parent="Obstacles"]
+position = Vector3(6.54, 0.825, -9.1)
+scale = Vector3(0.76, 1.65, 14.9)
+material_override = SubResource("Mat344958")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = false
+kind = "隔墙"
+
+[node name="隔墙068" type="MeshInstance3D" parent="Obstacles"]
+position = Vector3(12.05, 0.825, -1.9)
+scale = Vector3(11.7, 1.65, 0.7)
+material_override = SubResource("Mat344958")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = false
+kind = "隔墙"
+layout_offsets = PackedVector2Array(1.6, 0, -1.53, 0)
+
+[node name="样本池069" type="MeshInstance3D" parent="Obstacles"]
+position = Vector3(-0.36, 0.68, 2.01)
+scale = Vector3(8.14, 1.36, 4.28)
+material_override = SubResource("Mat36556a")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = false
+kind = "样本池"
+
+[node name="Water070" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-0.36, 1.399, 2.01)
+scale = Vector3(7.77, 0.071, 3.88)
+material_override = SubResource("Mat36b3ac")
+mesh = SubResource("Unit")
+
+[node name="AquariumLight071" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-0.36, 1.469, 0.08)
+scale = Vector3(7.89, 0.04, 0.061)
+material_override = SubResource("Glow36b3ac")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="AquariumEdge072" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-4.34, 1.549, 2.01)
+scale = Vector3(0.13, 0.27, 4.28)
+material_override = SubResource("Mat6c8289")
+mesh = SubResource("Unit")
+
+[node name="AquariumLight073" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-0.36, 1.469, 3.94)
+scale = Vector3(7.89, 0.04, 0.061)
+material_override = SubResource("Glow36b3ac")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="AquariumEdge074" type="MeshInstance3D" parent="Shell"]
+position = Vector3(3.62, 1.549, 2.01)
+scale = Vector3(0.13, 0.27, 4.28)
+material_override = SubResource("Mat6c8289")
+mesh = SubResource("Unit")
+
+[node name="Ripples075" type="MeshInstance3D" parent="Shell"]
+position = Vector3(2.2406, 1.448, 3.5538)
+scale = Vector3(0.293, 0.026, 0.041)
+material_override = SubResource("Glow81b8c6")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Ripples076" type="MeshInstance3D" parent="Shell"]
+position = Vector3(0.6215, 1.448, 2.3621)
+scale = Vector3(0.4803, 0.026, 0.041)
+material_override = SubResource("Mat81b8c6")
+mesh = SubResource("Unit")
+
+[node name="Ripples077" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-3.5341, 1.448, 0.6539)
+scale = Vector3(0.6675, 0.026, 0.041)
+material_override = SubResource("Mat81b8c6")
+mesh = SubResource("Unit")
+
+[node name="Ripples078" type="MeshInstance3D" parent="Shell"]
+position = Vector3(0.513, 1.448, 0.9347)
+scale = Vector3(0.8547, 0.026, 0.041)
+material_override = SubResource("Mat81b8c6")
+mesh = SubResource("Unit")
+
+[node name="Ripples079" type="MeshInstance3D" parent="Shell"]
+position = Vector3(2.304, 1.448, 2.7926)
+scale = Vector3(0.293, 0.026, 0.041)
+material_override = SubResource("Mat81b8c6")
+mesh = SubResource("Unit")
+
+[node name="Ripples080" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-2.7895, 1.448, 3.5026)
+scale = Vector3(0.4803, 0.026, 0.041)
+material_override = SubResource("Glow81b8c6")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Ripples081" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-1.6045, 1.448, 2.0234)
+scale = Vector3(0.6675, 0.026, 0.041)
+material_override = SubResource("Mat81b8c6")
+mesh = SubResource("Unit")
+
+[node name="Ripples082" type="MeshInstance3D" parent="Shell"]
+position = Vector3(2.7967, 1.448, 0.5245)
+scale = Vector3(0.8547, 0.026, 0.041)
+material_override = SubResource("Mat81b8c6")
+mesh = SubResource("Unit")
+
+[node name="Ripples083" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-0.9599, 1.448, 1.2044)
+scale = Vector3(0.293, 0.026, 0.041)
+material_override = SubResource("Mat81b8c6")
+mesh = SubResource("Unit")
+
+[node name="Ripples084" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-3.1662, 1.448, 3.0659)
+scale = Vector3(0.4803, 0.026, 0.041)
+material_override = SubResource("Mat81b8c6")
+mesh = SubResource("Unit")
+
+[node name="Ripples085" type="MeshInstance3D" parent="Shell"]
+position = Vector3(1.8795, 1.448, 3.3787)
+scale = Vector3(0.6675, 0.026, 0.041)
+material_override = SubResource("Glow81b8c6")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Cradle086" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-2.5252, 1.509, 2.01)
+scale = Vector3(0.79, 0.25, 0.79)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Mat152127")
+mesh = SubResource("Disk")
+
+[node name="Glass087" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-2.5252, 2.289, 2.01)
+scale = Vector3(0.71, 1.44, 0.71)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Mat318da0")
+mesh = SubResource("Disk")
+
+[node name="Tube088" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-2.5252, 1.739, 2.01)
+scale = Vector3(0.751, 0.072, 0.751)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Glow64e5ee")
+mesh = SubResource("Disk")
+
+[node name="Tube089" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-2.5252, 2.819, 2.01)
+scale = Vector3(0.751, 0.072, 0.751)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Glow64e5ee")
+mesh = SubResource("Disk")
+
+[node name="Cap090" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-2.5252, 3.029, 2.01)
+scale = Vector3(0.76, 0.19, 0.76)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Mat526471")
+mesh = SubResource("Disk")
+
+[node name="Specimen091" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-2.5252, 2.299, 2.7)
+scale = Vector3(0.29, 0.59, 0.082)
+material_override = SubResource("Mat162f37")
+mesh = SubResource("Unit")
+
+[node name="Cradle092" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-0.36, 1.509, 2.01)
+scale = Vector3(0.79, 0.25, 0.79)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Mat152127")
+mesh = SubResource("Disk")
+
+[node name="Glass093" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-0.36, 2.289, 2.01)
+scale = Vector3(0.71, 1.44, 0.71)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Mat318da0")
+mesh = SubResource("Disk")
+
+[node name="Tube094" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-0.36, 1.739, 2.01)
+scale = Vector3(0.751, 0.072, 0.751)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Glow64e5ee")
+mesh = SubResource("Disk")
+
+[node name="Tube095" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-0.36, 2.819, 2.01)
+scale = Vector3(0.751, 0.072, 0.751)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Glow64e5ee")
+mesh = SubResource("Disk")
+
+[node name="Cap096" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-0.36, 3.029, 2.01)
+scale = Vector3(0.76, 0.19, 0.76)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Mat526471")
+mesh = SubResource("Disk")
+
+[node name="Specimen097" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-0.36, 2.299, 2.7)
+scale = Vector3(0.29, 0.59, 0.082)
+material_override = SubResource("Mat162f37")
+mesh = SubResource("Unit")
+
+[node name="Cradle098" type="MeshInstance3D" parent="Shell"]
+position = Vector3(1.8052, 1.509, 2.01)
+scale = Vector3(0.79, 0.25, 0.79)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Mat152127")
+mesh = SubResource("Disk")
+
+[node name="Glass099" type="MeshInstance3D" parent="Shell"]
+position = Vector3(1.8052, 2.289, 2.01)
+scale = Vector3(0.71, 1.44, 0.71)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Mat318da0")
+mesh = SubResource("Disk")
+
+[node name="Tube100" type="MeshInstance3D" parent="Shell"]
+position = Vector3(1.8052, 1.739, 2.01)
+scale = Vector3(0.751, 0.072, 0.751)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Glow64e5ee")
+mesh = SubResource("Disk")
+
+[node name="Tube101" type="MeshInstance3D" parent="Shell"]
+position = Vector3(1.8052, 2.819, 2.01)
+scale = Vector3(0.751, 0.072, 0.751)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Glow64e5ee")
+mesh = SubResource("Disk")
+
+[node name="Cap102" type="MeshInstance3D" parent="Shell"]
+position = Vector3(1.8052, 3.029, 2.01)
+scale = Vector3(0.76, 0.19, 0.76)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Mat526471")
+mesh = SubResource("Disk")
+
+[node name="Specimen103" type="MeshInstance3D" parent="Shell"]
+position = Vector3(1.8052, 2.299, 2.7)
+scale = Vector3(0.29, 0.59, 0.082)
+material_override = SubResource("Mat162f37")
+mesh = SubResource("Unit")
+
+[node name="样本池104" type="MeshInstance3D" parent="Obstacles"]
+position = Vector3(-13.74, 0.68, -1.76)
+scale = Vector3(9.83, 1.36, 4.37)
+material_override = SubResource("Mat36556a")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = false
+kind = "样本池"
+
+[node name="Water105" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-13.74, 1.399, -1.76)
+scale = Vector3(9.46, 0.071, 3.97)
+material_override = SubResource("Mat47aebb")
+mesh = SubResource("Unit")
+
+[node name="AquariumLight106" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-13.74, 1.469, -3.735)
+scale = Vector3(9.58, 0.04, 0.061)
+material_override = SubResource("Glow47aebb")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="AquariumEdge107" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-18.565, 1.549, -1.76)
+scale = Vector3(0.13, 0.27, 4.37)
+material_override = SubResource("Mat6c8289")
+mesh = SubResource("Unit")
+
+[node name="AquariumLight108" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-13.74, 1.469, 0.215)
+scale = Vector3(9.58, 0.04, 0.061)
+material_override = SubResource("Glow47aebb")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="AquariumEdge109" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-8.915, 1.549, -1.76)
+scale = Vector3(0.13, 0.27, 4.37)
+material_override = SubResource("Mat6c8289")
+mesh = SubResource("Unit")
+
+[node name="Ripples110" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-10.5995, 1.448, -0.1837)
+scale = Vector3(0.3539, 0.026, 0.041)
+material_override = SubResource("Glow81b8c6")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Ripples111" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-12.5547, 1.448, -1.4005)
+scale = Vector3(0.58, 0.026, 0.041)
+material_override = SubResource("Mat81b8c6")
+mesh = SubResource("Unit")
+
+[node name="Ripples112" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-17.5731, 1.448, -3.1446)
+scale = Vector3(0.8061, 0.026, 0.041)
+material_override = SubResource("Mat81b8c6")
+mesh = SubResource("Unit")
+
+[node name="Ripples113" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-12.6857, 1.448, -2.8579)
+scale = Vector3(1.0322, 0.026, 0.041)
+material_override = SubResource("Mat81b8c6")
+mesh = SubResource("Unit")
+
+[node name="Ripples114" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-10.5229, 1.448, -0.9609)
+scale = Vector3(0.3539, 0.026, 0.041)
+material_override = SubResource("Mat81b8c6")
+mesh = SubResource("Unit")
+
+[node name="Ripples115" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-16.674, 1.448, -0.236)
+scale = Vector3(0.58, 0.026, 0.041)
+material_override = SubResource("Glow81b8c6")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Ripples116" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-15.2429, 1.448, -1.7463)
+scale = Vector3(0.8061, 0.026, 0.041)
+material_override = SubResource("Mat81b8c6")
+mesh = SubResource("Unit")
+
+[node name="Ripples117" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-9.928, 1.448, -3.2768)
+scale = Vector3(1.0322, 0.026, 0.041)
+material_override = SubResource("Mat81b8c6")
+mesh = SubResource("Unit")
+
+[node name="Ripples118" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-14.4644, 1.448, -2.5825)
+scale = Vector3(0.3539, 0.026, 0.041)
+material_override = SubResource("Mat81b8c6")
+mesh = SubResource("Unit")
+
+[node name="Ripples119" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-17.1288, 1.448, -0.6819)
+scale = Vector3(0.58, 0.026, 0.041)
+material_override = SubResource("Mat81b8c6")
+mesh = SubResource("Unit")
+
+[node name="Ripples120" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-11.0356, 1.448, -0.3625)
+scale = Vector3(0.8061, 0.026, 0.041)
+material_override = SubResource("Glow81b8c6")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Cradle121" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-16.3548, 1.509, -1.76)
+scale = Vector3(0.79, 0.25, 0.79)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Mat152127")
+mesh = SubResource("Disk")
+
+[node name="Glass122" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-16.3548, 2.289, -1.76)
+scale = Vector3(0.71, 1.44, 0.71)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Mat318da0")
+mesh = SubResource("Disk")
+
+[node name="Tube123" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-16.3548, 1.739, -1.76)
+scale = Vector3(0.751, 0.072, 0.751)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Glow64e5ee")
+mesh = SubResource("Disk")
+
+[node name="Tube124" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-16.3548, 2.819, -1.76)
+scale = Vector3(0.751, 0.072, 0.751)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Glow64e5ee")
+mesh = SubResource("Disk")
+
+[node name="Cap125" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-16.3548, 3.029, -1.76)
+scale = Vector3(0.76, 0.19, 0.76)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Mat526471")
+mesh = SubResource("Disk")
+
+[node name="Specimen126" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-16.3548, 2.299, -1.07)
+scale = Vector3(0.29, 0.59, 0.082)
+material_override = SubResource("Mat162f37")
+mesh = SubResource("Unit")
+
+[node name="Cradle127" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-13.74, 1.509, -1.76)
+scale = Vector3(0.79, 0.25, 0.79)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Mat152127")
+mesh = SubResource("Disk")
+
+[node name="Glass128" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-13.74, 2.289, -1.76)
+scale = Vector3(0.71, 1.44, 0.71)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Mat318da0")
+mesh = SubResource("Disk")
+
+[node name="Tube129" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-13.74, 1.739, -1.76)
+scale = Vector3(0.751, 0.072, 0.751)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Glow64e5ee")
+mesh = SubResource("Disk")
+
+[node name="Tube130" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-13.74, 2.819, -1.76)
+scale = Vector3(0.751, 0.072, 0.751)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Glow64e5ee")
+mesh = SubResource("Disk")
+
+[node name="Cap131" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-13.74, 3.029, -1.76)
+scale = Vector3(0.76, 0.19, 0.76)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Mat526471")
+mesh = SubResource("Disk")
+
+[node name="Specimen132" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-13.74, 2.299, -1.07)
+scale = Vector3(0.29, 0.59, 0.082)
+material_override = SubResource("Mat162f37")
+mesh = SubResource("Unit")
+
+[node name="Cradle133" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-11.1252, 1.509, -1.76)
+scale = Vector3(0.79, 0.25, 0.79)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Mat152127")
+mesh = SubResource("Disk")
+
+[node name="Glass134" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-11.1252, 2.289, -1.76)
+scale = Vector3(0.71, 1.44, 0.71)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Mat318da0")
+mesh = SubResource("Disk")
+
+[node name="Tube135" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-11.1252, 1.739, -1.76)
+scale = Vector3(0.751, 0.072, 0.751)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Glow64e5ee")
+mesh = SubResource("Disk")
+
+[node name="Tube136" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-11.1252, 2.819, -1.76)
+scale = Vector3(0.751, 0.072, 0.751)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Glow64e5ee")
+mesh = SubResource("Disk")
+
+[node name="Cap137" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-11.1252, 3.029, -1.76)
+scale = Vector3(0.76, 0.19, 0.76)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Mat526471")
+mesh = SubResource("Disk")
+
+[node name="Specimen138" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-11.1252, 2.299, -1.07)
+scale = Vector3(0.29, 0.59, 0.082)
+material_override = SubResource("Mat162f37")
+mesh = SubResource("Unit")
+
+[node name="样本池139" type="MeshInstance3D" parent="Obstacles"]
+position = Vector3(-7.44, 0.68, -11.1)
+scale = Vector3(8, 1.36, 3.82)
+material_override = SubResource("Mat36556a")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = false
+kind = "样本池"
+
+[node name="Water140" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-7.44, 1.399, -11.1)
+scale = Vector3(7.63, 0.071, 3.42)
+material_override = SubResource("Mat3281a6")
+mesh = SubResource("Unit")
+
+[node name="AquariumLight141" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-7.44, 1.469, -12.8)
+scale = Vector3(7.75, 0.04, 0.061)
+material_override = SubResource("Glow3281a6")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="AquariumEdge142" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-11.35, 1.549, -11.1)
+scale = Vector3(0.13, 0.27, 3.82)
+material_override = SubResource("Mat6c8289")
+mesh = SubResource("Unit")
+
+[node name="AquariumLight143" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-7.44, 1.469, -9.4)
+scale = Vector3(7.75, 0.04, 0.061)
+material_override = SubResource("Glow3281a6")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="AquariumEdge144" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-3.53, 1.549, -11.1)
+scale = Vector3(0.13, 0.27, 3.82)
+material_override = SubResource("Mat6c8289")
+mesh = SubResource("Unit")
+
+[node name="Ripples145" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-4.8841, 1.448, -9.7221)
+scale = Vector3(0.288, 0.026, 0.041)
+material_override = SubResource("Glow81b8c6")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Ripples146" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-6.4753, 1.448, -10.7857)
+scale = Vector3(0.472, 0.026, 0.041)
+material_override = SubResource("Mat81b8c6")
+mesh = SubResource("Unit")
+
+[node name="Ripples147" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-10.5595, 1.448, -12.3103)
+scale = Vector3(0.656, 0.026, 0.041)
+material_override = SubResource("Mat81b8c6")
+mesh = SubResource("Unit")
+
+[node name="Ripples148" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-6.582, 1.448, -12.0597)
+scale = Vector3(0.84, 0.026, 0.041)
+material_override = SubResource("Mat81b8c6")
+mesh = SubResource("Unit")
+
+[node name="Ripples149" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-4.8218, 1.448, -10.4015)
+scale = Vector3(0.288, 0.026, 0.041)
+material_override = SubResource("Mat81b8c6")
+mesh = SubResource("Unit")
+
+[node name="Ripples150" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-9.8278, 1.448, -9.7678)
+scale = Vector3(0.472, 0.026, 0.041)
+material_override = SubResource("Glow81b8c6")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Ripples151" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-8.6631, 1.448, -11.0881)
+scale = Vector3(0.656, 0.026, 0.041)
+material_override = SubResource("Mat81b8c6")
+mesh = SubResource("Unit")
+
+[node name="Ripples152" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-4.3376, 1.448, -12.4259)
+scale = Vector3(0.84, 0.026, 0.041)
+material_override = SubResource("Mat81b8c6")
+mesh = SubResource("Unit")
+
+[node name="Ripples153" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-8.0296, 1.448, -11.819)
+scale = Vector3(0.288, 0.026, 0.041)
+material_override = SubResource("Mat81b8c6")
+mesh = SubResource("Unit")
+
+[node name="Ripples154" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-10.1979, 1.448, -10.1576)
+scale = Vector3(0.472, 0.026, 0.041)
+material_override = SubResource("Mat81b8c6")
+mesh = SubResource("Unit")
+
+[node name="Ripples155" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-5.2391, 1.448, -9.8784)
+scale = Vector3(0.656, 0.026, 0.041)
+material_override = SubResource("Glow81b8c6")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Cradle156" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-9.568, 1.509, -11.1)
+scale = Vector3(0.79, 0.25, 0.79)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Mat152127")
+mesh = SubResource("Disk")
+
+[node name="Glass157" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-9.568, 2.289, -11.1)
+scale = Vector3(0.71, 1.44, 0.71)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Mat318da0")
+mesh = SubResource("Disk")
+
+[node name="Tube158" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-9.568, 1.739, -11.1)
+scale = Vector3(0.751, 0.072, 0.751)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Glow64e5ee")
+mesh = SubResource("Disk")
+
+[node name="Tube159" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-9.568, 2.819, -11.1)
+scale = Vector3(0.751, 0.072, 0.751)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Glow64e5ee")
+mesh = SubResource("Disk")
+
+[node name="Cap160" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-9.568, 3.029, -11.1)
+scale = Vector3(0.76, 0.19, 0.76)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Mat526471")
+mesh = SubResource("Disk")
+
+[node name="Specimen161" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-9.568, 2.299, -10.41)
+scale = Vector3(0.29, 0.59, 0.082)
+material_override = SubResource("Mat162f37")
+mesh = SubResource("Unit")
+
+[node name="Cradle162" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-7.44, 1.509, -11.1)
+scale = Vector3(0.79, 0.25, 0.79)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Mat152127")
+mesh = SubResource("Disk")
+
+[node name="Glass163" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-7.44, 2.289, -11.1)
+scale = Vector3(0.71, 1.44, 0.71)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Mat318da0")
+mesh = SubResource("Disk")
+
+[node name="Tube164" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-7.44, 1.739, -11.1)
+scale = Vector3(0.751, 0.072, 0.751)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Glow64e5ee")
+mesh = SubResource("Disk")
+
+[node name="Tube165" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-7.44, 2.819, -11.1)
+scale = Vector3(0.751, 0.072, 0.751)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Glow64e5ee")
+mesh = SubResource("Disk")
+
+[node name="Cap166" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-7.44, 3.029, -11.1)
+scale = Vector3(0.76, 0.19, 0.76)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Mat526471")
+mesh = SubResource("Disk")
+
+[node name="Specimen167" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-7.44, 2.299, -10.41)
+scale = Vector3(0.29, 0.59, 0.082)
+material_override = SubResource("Mat162f37")
+mesh = SubResource("Unit")
+
+[node name="Cradle168" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-5.312, 1.509, -11.1)
+scale = Vector3(0.79, 0.25, 0.79)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Mat152127")
+mesh = SubResource("Disk")
+
+[node name="Glass169" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-5.312, 2.289, -11.1)
+scale = Vector3(0.71, 1.44, 0.71)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Mat318da0")
+mesh = SubResource("Disk")
+
+[node name="Tube170" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-5.312, 1.739, -11.1)
+scale = Vector3(0.751, 0.072, 0.751)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Glow64e5ee")
+mesh = SubResource("Disk")
+
+[node name="Tube171" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-5.312, 2.819, -11.1)
+scale = Vector3(0.751, 0.072, 0.751)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Glow64e5ee")
+mesh = SubResource("Disk")
+
+[node name="Cap172" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-5.312, 3.029, -11.1)
+scale = Vector3(0.76, 0.19, 0.76)
+rotation = Vector3(0, 0, 0)
+material_override = SubResource("Mat526471")
+mesh = SubResource("Disk")
+
+[node name="Specimen173" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-5.312, 2.299, -10.41)
+scale = Vector3(0.29, 0.59, 0.082)
+material_override = SubResource("Mat162f37")
+mesh = SubResource("Unit")
+
+[node name="冷藏柜174" type="MeshInstance3D" parent="Obstacles"]
+position = Vector3(10.17, 1.355, -13.59)
+scale = Vector3(3.73, 2.71, 2.22)
+material_override = SubResource("Mat496c85")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = false
+kind = "冷藏柜"
+
+[node name="冷藏柜175" type="MeshInstance3D" parent="Obstacles"]
+position = Vector3(14.48, 1.355, -13.59)
+scale = Vector3(3.73, 2.71, 2.22)
+material_override = SubResource("Mat496c85")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = false
+kind = "冷藏柜"
+
+[node name="冷藏柜176" type="MeshInstance3D" parent="Obstacles"]
+position = Vector3(18.79, 1.355, -13.59)
+scale = Vector3(3.73, 2.71, 2.22)
+material_override = SubResource("Mat496c85")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = false
+kind = "冷藏柜"
+
+[node name="冷藏柜177" type="MeshInstance3D" parent="Obstacles"]
+position = Vector3(9.21, 1.23, -6.66)
+scale = Vector3(1.83, 2.46, 5.2)
+material_override = SubResource("Mat4a717f")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = false
+kind = "冷藏柜"
+
+[node name="阅览桌178" type="MeshInstance3D" parent="Obstacles"]
+position = Vector3(14, 0.61, 7.95)
+scale = Vector3(7.21, 1.22, 2)
+material_override = SubResource("Mat50616c")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = false
+kind = "阅览桌"
+
+[node name="Lamp179" type="OmniLight3D" parent="PowerLights"]
+position = Vector3(-9, 2.9, -2)
+light_color = Color(0.3961, 1, 1, 1)
+light_energy = 5.6
+omni_range = 7
+
+[node name="仪器架180" type="MeshInstance3D" parent="Obstacles"]
+position = Vector3(-9, 0.965, 13)
+scale = Vector3(4.57, 1.93, 1.48)
+material_override = SubResource("Mat405e65")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = true
+kind = "仪器架"
+
+[node name="仪器架181" type="MeshInstance3D" parent="Obstacles"]
+position = Vector3(-19, 0.965, 8)
+scale = Vector3(4.57, 1.93, 1.48)
+material_override = SubResource("Mat405e65")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = true
+kind = "仪器架"
+
+[node name="Lamp182" type="OmniLight3D" parent="PowerLights"]
+position = Vector3(9, 2.9, -2)
+light_color = Color(0.3961, 1, 1, 1)
+light_energy = 5.6
+omni_range = 7
+
+[node name="仪器架183" type="MeshInstance3D" parent="Obstacles"]
+position = Vector3(9, 0.965, 13)
+scale = Vector3(4.57, 1.93, 1.48)
+material_override = SubResource("Mat405e65")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = true
+kind = "仪器架"
+
+[node name="仪器架184" type="MeshInstance3D" parent="Obstacles"]
+position = Vector3(19, 0.965, 8)
+scale = Vector3(4.57, 1.93, 1.48)
+material_override = SubResource("Mat405e65")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = true
+kind = "仪器架"
+
+[node name="Board185" type="MeshInstance3D" parent="Shell"]
+position = Vector3(13, 2.1, -1.96)
+scale = Vector3(7, 0.75, 0.2)
+material_override = SubResource("Mat141b25")
+mesh = SubResource("Unit")
+
+[node name="Tube186" type="MeshInstance3D" parent="Shell"]
+position = Vector3(13, 2.4825, -1.96)
+scale = Vector3(7, 0.06, 0.25)
+material_override = SubResource("Glow76abff")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Legend187" type="Label3D" parent="Shell"]
+position = Vector3(13, 2.1, -1.845)
+rotation = Vector3(0, 0, 0)
+text = "冷 藏   07   →"
+font = ExtResource("pixel_font")
+font_size = 80
+pixel_size = 0.0063
+modulate = Color(0.4627, 0.6706, 1, 1)
+outline_size = 0
+double_sided = false
+
+[node name="Legend188" type="Label3D" parent="Markings"]
+position = Vector3(-11.48, 0.046, 9.04)
+rotation = Vector3(-1.5708, 0, 0)
+text = "←   授  权"
+font = ExtResource("pixel_font")
+font_size = 80
+pixel_size = 0.0097
+modulate = Color(0.3373, 0.902, 0.8745, 1)
+outline_size = 0
+double_sided = false
+
+[node name="Legend189" type="Label3D" parent="Markings"]
+position = Vector3(0, 0.046, 7.2)
+rotation = Vector3(-1.5708, 0, 0)
+text = "样 品 处 理"
+font = ExtResource("pixel_font")
+font_size = 80
+pixel_size = 0.0128
+modulate = Color(0.9529, 0.902, 0.8118, 1)
+outline_size = 0
+double_sided = false
+
+[node name="Legend190" type="Label3D" parent="Markings"]
+position = Vector3(0, 0.046, 8.61)
+rotation = Vector3(-1.5708, 0, 0)
+text = "S A M P L E   L A B"
+font = ExtResource("pixel_font")
+font_size = 80
+pixel_size = 0.0056
+modulate = Color(0.3137, 0.9333, 0.8667, 1)
+outline_size = 0
+double_sided = false
+
+[node name="Terminal" type="Node3D" parent="Fixtures"]
+position = Vector3(-16.41, 0, 10.51)
+script = ExtResource("fixture")
+action_id = "switch"
+title = "冷库终端"
+tint = Color(0.3373, 0.902, 0.8745, 1)
+arrival_offset = Vector2(0, 0)
+
+[node name="Base191" type="MeshInstance3D" parent="Fixtures/Terminal"]
+position = Vector3(0, 0.57, 0)
+scale = Vector3(1.5, 1.14, 1.29)
+material_override = SubResource("Mat31424d")
+mesh = SubResource("Unit")
+
+[node name="Readout192" type="MeshInstance3D" parent="Fixtures/Terminal"]
+position = Vector3(0, 1.5, -0.39)
+scale = Vector3(1, 0.39, 0.1)
+material_override = SubResource("Glow56e6df")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Beacon193" type="MeshInstance3D" parent="Fixtures/Terminal"]
+position = Vector3(0, 0.26, 0.68)
+scale = Vector3(0.77, 0.06, 0.05)
+material_override = SubResource("Glow56e6df")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Objective" type="Node3D" parent="Fixtures"]
+position = Vector3(14.48, 0, -8.75)
+script = ExtResource("fixture")
+action_id = "job"
+title = "冷藏箱"
+tint = Color(1, 0.7333, 0.3412, 1)
+arrival_offset = Vector2(0, 0)
+
+[node name="Base194" type="MeshInstance3D" parent="Fixtures/Objective"]
+position = Vector3(0, 0.57, 0)
+scale = Vector3(1.5, 1.14, 1.29)
+material_override = SubResource("Mat31424d")
+mesh = SubResource("Unit")
+
+[node name="Readout195" type="MeshInstance3D" parent="Fixtures/Objective"]
+position = Vector3(0, 1.5, -0.39)
+scale = Vector3(1, 0.39, 0.1)
+material_override = SubResource("Glowffbb57")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Beacon196" type="MeshInstance3D" parent="Fixtures/Objective"]
+position = Vector3(0, 0.26, 0.68)
+scale = Vector3(0.77, 0.06, 0.05)
+material_override = SubResource("Glowffbb57")
+mesh = SubResource("Unit")
+cast_shadow = 0

@@ -1,0 +1,176 @@
+[gd_scene format=3]
+
+[sub_resource type="BoxMesh" id="Unit"]
+
+[sub_resource type="StandardMaterial3D" id="Wall"]
+albedo_color = Color(0.2, 0.267, 0.341, 1)
+
+[sub_resource type="StandardMaterial3D" id="Seam"]
+albedo_color = Color(0.067, 0.098, 0.153, 1)
+
+[sub_resource type="StandardMaterial3D" id="Brace"]
+albedo_color = Color(0.314, 0.404, 0.478, 1)
+
+[sub_resource type="StandardMaterial3D" id="Pipe"]
+albedo_color = Color(0.094, 0.145, 0.216, 1)
+
+[sub_resource type="StandardMaterial3D" id="Cable"]
+albedo_color = Color(0.725, 0.502, 0.259, 1)
+
+[sub_resource type="StandardMaterial3D" id="Light"]
+shading_mode = 0
+albedo_color = Color(0.988, 0.878, 0.667, 1)
+
+[sub_resource type="StandardMaterial3D" id="Box"]
+albedo_color = Color(0.133, 0.204, 0.275, 1)
+
+[sub_resource type="StandardMaterial3D" id="Marker"]
+shading_mode = 0
+albedo_color = Color(0.369, 0.925, 0.855, 1)
+
+[node name="TunnelLining" type="Node3D"]
+
+[node name="Concrete" type="MeshInstance3D" parent="."]
+transform = Transform3D(48, 0, 0, 0, 5.2, 0, 0, 0, 0.35, 0, 2.6, -0.18)
+material_override = SubResource("Wall")
+mesh = SubResource("Unit")
+
+[node name="Joint0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.24, 0, 0, 0, 4.6, 0, 0, 0, 0.24, -23, 2.3, 0)
+material_override = SubResource("Seam")
+mesh = SubResource("Unit")
+
+[node name="Arch0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.27, 0, 0, 0, 4.6, 0, 0, 0, 0.27, -22.81, 2.3, 0.08)
+material_override = SubResource("Brace")
+mesh = SubResource("Unit")
+
+[node name="Joint1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.24, 0, 0, 0, 4.6, 0, 0, 0, 0.24, -17, 2.3, 0)
+material_override = SubResource("Seam")
+mesh = SubResource("Unit")
+
+[node name="Arch1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.27, 0, 0, 0, 4.6, 0, 0, 0, 0.27, -16.81, 2.3, 0.08)
+material_override = SubResource("Brace")
+mesh = SubResource("Unit")
+
+[node name="Joint2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.24, 0, 0, 0, 4.6, 0, 0, 0, 0.24, -11, 2.3, 0)
+material_override = SubResource("Seam")
+mesh = SubResource("Unit")
+
+[node name="Arch2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.27, 0, 0, 0, 4.6, 0, 0, 0, 0.27, -10.81, 2.3, 0.08)
+material_override = SubResource("Brace")
+mesh = SubResource("Unit")
+
+[node name="Joint3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.24, 0, 0, 0, 4.6, 0, 0, 0, 0.24, -5, 2.3, 0)
+material_override = SubResource("Seam")
+mesh = SubResource("Unit")
+
+[node name="Arch3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.27, 0, 0, 0, 4.6, 0, 0, 0, 0.27, -4.81, 2.3, 0.08)
+material_override = SubResource("Brace")
+mesh = SubResource("Unit")
+
+[node name="Joint4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.24, 0, 0, 0, 4.6, 0, 0, 0, 0.24, 1, 2.3, 0)
+material_override = SubResource("Seam")
+mesh = SubResource("Unit")
+
+[node name="Arch4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.27, 0, 0, 0, 4.6, 0, 0, 0, 0.27, 1.19, 2.3, 0.08)
+material_override = SubResource("Brace")
+mesh = SubResource("Unit")
+
+[node name="Joint5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.24, 0, 0, 0, 4.6, 0, 0, 0, 0.24, 7, 2.3, 0)
+material_override = SubResource("Seam")
+mesh = SubResource("Unit")
+
+[node name="Arch5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.27, 0, 0, 0, 4.6, 0, 0, 0, 0.27, 7.19, 2.3, 0.08)
+material_override = SubResource("Brace")
+mesh = SubResource("Unit")
+
+[node name="Joint6" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.24, 0, 0, 0, 4.6, 0, 0, 0, 0.24, 13, 2.3, 0)
+material_override = SubResource("Seam")
+mesh = SubResource("Unit")
+
+[node name="Arch6" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.27, 0, 0, 0, 4.6, 0, 0, 0, 0.27, 13.19, 2.3, 0.08)
+material_override = SubResource("Brace")
+mesh = SubResource("Unit")
+
+[node name="Joint7" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.24, 0, 0, 0, 4.6, 0, 0, 0, 0.24, 19, 2.3, 0)
+material_override = SubResource("Seam")
+mesh = SubResource("Unit")
+
+[node name="Arch7" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.27, 0, 0, 0, 4.6, 0, 0, 0, 0.27, 19.19, 2.3, 0.08)
+material_override = SubResource("Brace")
+mesh = SubResource("Unit")
+
+[node name="Conduit0" type="MeshInstance3D" parent="."]
+transform = Transform3D(48, 0, 0, 0, 0.116, 0, 0, 0, 0.18, 0, 1.35, 0.22)
+material_override = SubResource("Pipe")
+mesh = SubResource("Unit")
+
+[node name="Conduit1" type="MeshInstance3D" parent="."]
+transform = Transform3D(48, 0, 0, 0, 0.116, 0, 0, 0, 0.18, 0, 1.58, 0.22)
+material_override = SubResource("Pipe")
+mesh = SubResource("Unit")
+
+[node name="Conduit2" type="MeshInstance3D" parent="."]
+transform = Transform3D(48, 0, 0, 0, 0.116, 0, 0, 0, 0.18, 0, 1.79, 0.22)
+material_override = SubResource("Cable")
+mesh = SubResource("Unit")
+
+[node name="Conduit3" type="MeshInstance3D" parent="."]
+transform = Transform3D(48, 0, 0, 0, 0.116, 0, 0, 0, 0.18, 0, 3.24, 0.22)
+material_override = SubResource("Pipe")
+mesh = SubResource("Unit")
+
+[node name="LampHousing0" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.6, 0, 0, 0, 0.48, 0, 0, 0, 0.32, -12, 2.43, 0.18)
+material_override = SubResource("Seam")
+mesh = SubResource("Unit")
+
+[node name="WorkLight0" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.2, 0, 0, 0, 0.2, 0, 0, 0, 0.14, -12, 2.43, 0.36)
+material_override = SubResource("Light")
+mesh = SubResource("Unit")
+
+[node name="SwitchBox0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.22, 0, 0, 0, 1.76, 0, 0, 0, 0.39, -8, 1.82, 0.33)
+material_override = SubResource("Box")
+mesh = SubResource("Unit")
+
+[node name="Signal0" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.63, 0, 0, 0, 0.11, 0, 0, 0, 0.05, -8, 2.19, 0.54)
+material_override = SubResource("Marker")
+mesh = SubResource("Unit")
+
+[node name="LampHousing1" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.6, 0, 0, 0, 0.48, 0, 0, 0, 0.32, 12, 2.43, 0.18)
+material_override = SubResource("Seam")
+mesh = SubResource("Unit")
+
+[node name="WorkLight1" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.2, 0, 0, 0, 0.2, 0, 0, 0, 0.14, 12, 2.43, 0.36)
+material_override = SubResource("Light")
+mesh = SubResource("Unit")
+
+[node name="SwitchBox1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.22, 0, 0, 0, 1.76, 0, 0, 0, 0.39, 16, 1.82, 0.33)
+material_override = SubResource("Box")
+mesh = SubResource("Unit")
+
+[node name="Signal1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.63, 0, 0, 0, 0.11, 0, 0, 0, 0.05, 16, 2.19, 0.54)
+material_override = SubResource("Marker")
+mesh = SubResource("Unit")

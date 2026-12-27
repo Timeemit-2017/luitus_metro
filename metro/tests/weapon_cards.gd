@@ -1,0 +1,352 @@
+extends SceneTree
+## godot --headless --script res://tests/weapon_cards.gd
+const Program = preload("res://combat/weapon_program.gd")
+const Rules = preload("res://combat/session.gd")
+const NIGHT = preload("res://night.tscn")
+var g
+
+func _initialize():
+	call_deferred("run")
+
+func press(key):
+	var e=InputEventKey.new()
+	e.keycode=key
+	e.pressed=true
+	g._unhandled_input(e)
+
+func click(rect:Rect2):
+	mouse_button(rect.get_center(),true)
+	mouse_button(rect.get_center(),false)
+
+func mouse_button(pos:Vector2, down:bool, button:=MOUSE_BUTTON_LEFT):
+	var e=InputEventMouseButton.new()
+	e.button_index=button
+	e.position=pos*g.hud.size/Vector2(1440,810)
+	e.pressed=down
+	g._unhandled_input(e)
+
+func drag_card(from:Rect2, to:Rect2, drop:=true):
+	mouse_button(from.get_center(),true)
+	var e=InputEventMouseMotion.new()
+	e.button_mask=MOUSE_BUTTON_MASK_LEFT
+	e.position=to.get_center()*g.hud.size/Vector2(1440,810)
+	g._unhandled_input(e)
+	assert(g.armory.dragging())
+	if drop: mouse_button(to.get_center(),false)
+
+func simulate(slots:Array, points:=2, charm:=0, hp:=5, sockets:={}) -> Dictionary:
+	var frame={3:"hammer",5:"gun",6:"switch"}[slots.size()]
+	var kit={"slots":slots,"sockets":sockets}
+	assert(Program.valid(frame,kit))
+	var actor={"points":points,"capacity":2,"hp":hp,"max_hp":5}
+	return Program.new().run(frame,kit,actor,charm)
+
+func keys(result) -> Array:
+	return result.effects.map(func(effect):return effect.key)
+
+func logic():
+	var a=simulate(["twice","ready","round","guide",""],1)
+	var b=simulate(["ready","twice","round","guide",""],1)
+	assert(a.errors.is_empty() and keys(a)==["round","guide"] and a.points==0)
+	assert(b.errors[0].code=="points" and keys(b)==["round"] and b.points==0)
+	a=simulate(["splash","twice","round","follow","guide"])
+	assert(a.effects[0].splash and a.effects[1].splash and not a.effects[2].splash)
+	assert(a.points==0 and a.errors.is_empty())
+	a=simulate(["wounded","swing",""])
+	assert(keys(a)==["swing"] and a.errors.is_empty())
+	a=simulate(["wounded","swing",""],2,0,4)
+	assert(a.errors[0].code=="null" and a.errors[0].child and a.effects.is_empty())
+	a=simulate(["wounded","swing",""],2,0,4,{0:"chime"})
+	assert(keys(a)==["chime","swing"] and a.points==1)
+	a=simulate(["low","boost","swing"],2,0,2)
+	assert(a.points==1 and a.effects[0].power==3)
+	a=simulate(["guide","","round","",""])
+	assert(a.errors[0].slot==1 and keys(a)==["guide"])
+	a=simulate(["splash","","","",""])
+	assert(a.errors[0].code=="null" and a.effects.is_empty())
+	print("PASS prefix scope, shared balance, dynamic guards, missing operands, empty sockets and skipped branches")
+
+func branches():
+	var slots=["full","true","","round","","guide"]
+	assert(keys(simulate(slots))==["true","guide"])
+	assert(keys(simulate(slots,1))==["round","guide"])
+	assert(keys(simulate(slots,0))==[])
+	var a=simulate(["","splash","round","full","true","guide"])
+	assert(keys(a)==["round","guide"] and a.points==1 and not a.effects.back().splash)
+	a=simulate(["ready","guide","","","","guide"])
+	assert(a.errors.is_empty() and keys(a)==["guide","guide"])
+	a=simulate(["ready","guide","","","","guide"],0)
+	assert(a.errors[0].slot==3 and a.errors[0].code=="null" and a.effects.is_empty())
+	a=simulate(["","guide","splash","info","","guide"],2,1)
+	assert(a.errors[0].bypassed and keys(a)==["guide","info","guide"])
+	assert(not a.effects[1].splash)
+	print("PASS selected and unconditional forks, skipped nulls, shared SP, expression boundaries and single join")
+
+func loops():
+	var slots=["while","ready","round","guide",""]
+	assert(keys(simulate(slots))==["round","round","guide"])
+	assert(keys(simulate(slots,0))==["guide"])
+	var a=simulate(["while","ready","guide","round",""],2,1)
+	assert(keys(a)==["guide"] and a.errors[0].code=="cycle" and not a.errors[0].bypassed)
+	a=simulate(["while","info","guide","",""])
+	assert(a.errors[0].code=="condition" and a.points==2)
+	a=simulate(["thrice","thrice","guide","",""])
+	assert(a.effects.size()==Program.MAX_EFFECTS and a.errors[0].code=="limit")
+	a=simulate(["thrice","thrice","thrice","thrice","low"])
+	assert(a.steps==Program.MAX_STEPS+1 and a.errors[0].code=="limit")
+	slots=["thrice","round","guide","",""]
+	a=simulate(slots)
+	assert(keys(a)==["round","round"] and a.points==0)
+	a=simulate(slots,2,1)
+	assert(a.errors[0].bypassed and keys(a)==["round","round","guide"] and a.points==0)
+	a=simulate(["info","round","guide","",""],0,1)
+	assert(a.errors.size()==2 and not a.errors[1].bypassed and a.effects.is_empty())
+	a=simulate(slots,2,2)
+	assert(a.refund==1 and a.points==1 and keys(a)==["round","round"])
+	a=simulate(slots,0,2)
+	assert(a.refund==0 and a.points==0)
+	print("PASS while rechecks, malformed conditions, no progress, both hard limits, stop, bypass and bounded refund")
+
+func authority():
+	var r=Rules.new()
+	r.register_actor(1)
+	r.register_actor(2)
+	var draft=Program.defaults()
+	var checks={"kits":draft,"editing":true,"charm":0}
+	assert(not r.submit(1,1,"equip",2).ok)
+	draft.switch.slots[0]="wounded"
+	assert(not r.submit(1,2,"equip",2,checks).ok)
+	draft.switch=Program.example("switch",1)
+	draft.hammer.sockets[0]="swing"
+	assert(not r.submit(1,3,"equip",2,checks).ok)
+	draft.hammer=Program.example("hammer",1)
+	assert(r.submit(1,4,"equip",2,checks).ok)
+	draft.switch.slots[1]="guide"
+	assert(not r.submit(1,4,"basic").ok)
+	var action=r.submit(1,5,"basic")
+	assert(keys(action.program)==["true","guide"] and action.points==0)
+	assert(is_equal_approx(r.snapshot(1).cd.basic,0.82))
+	assert(r.snapshot(2).kits==Program.defaults() and r.snapshot(2).points==2)
+	assert(bytes_to_var(var_to_bytes(action))==action)
+	draft.switch=Program.example("switch",3)
+	assert(r.submit(1,6,"equip",2,checks).ok)
+	r.advance(1)
+	assert(r.submit(1,7,"basic").program.errors[0].code=="points")
+	assert(r.snapshot(1).faulted["switch"] and r.snapshot(2).faulted.is_empty())
+	r.advance(1)
+	assert(keys(r.submit(1,8,"basic").program)==["guide"])
+	assert(not r.snapshot(1).faulted["switch"])
+	for kind in 3:
+		var foe={"hp":30,"kind":kind,"combat_id":"dummy"}
+		var physical=r.damage(1,foe,3,"gun","physical","round")
+		var magic=r.damage(1,foe,4,"gun","magic","info")
+		var pure=r.damage(1,foe,4,"gun","true","true")
+		assert(physical.amount==[3,3,2][kind] and magic.amount==[4,1,4][kind])
+		assert(pure.amount==4 and pure.resist==0 and pure.school=="true")
+		if kind==1: assert(r.damage(1,foe,2,"pulse").amount==1)
+	print("PASS validated per-actor equipment, replay, independent drafts, cooldown, damage schools and resistance")
+
+func editor():
+	var arm=g.armory
+	press(KEY_T)
+	var before=g.battle.state()
+	press(KEY_K)
+	var time=g.t
+	g._process(2.0)
+	assert(g.pause=="cards" and g.t==time and arm.index==1)
+	click(arm.tab_rect(0))
+	click(arm.options.wounded)
+	click(arm.slot_rect(0,true))
+	click(arm.options.long)
+	assert(arm.selected()=="")
+	click(arm.options.chime)
+	press(KEY_RIGHT)
+	click(arm.options.swing)
+	assert(arm.kit()==Program.example("hammer",1))
+	press(KEY_H)
+	assert(keys(arm.preview)==["chime","swing"] and g.hp==5)
+	press(KEY_ESCAPE)
+	assert(g.pause=="" and g.battle.state()==before)
+	press(KEY_K)
+	press(KEY_3)
+	click(arm.options.round)
+	assert(arm.selected()=="ready")
+	press(KEY_P)
+	assert(keys(arm.preview)==["true","guide"])
+	click(arm.POINTS)
+	assert(keys(arm.preview)==["round","guide"] and g.battle.local_actor.points==2)
+	press(KEY_V)
+	click(arm.SAVE)
+	assert(g.pause=="" and g.battle.state().gun_frame=="switch" and g.battle.state().charm==1 and g.battle.state().points==2)
+	press(KEY_1)
+	press(KEY_2)
+	g.enter(0,0,-1)
+	press(KEY_K)
+	assert(arm.index==2 and arm.example_index()==1)
+	press(KEY_2)
+	press(KEY_DELETE)
+	assert(arm.preview.errors[0].code=="null")
+	press(KEY_DOWN)
+	press(KEY_SPACE)
+	assert(arm.selected()=="guide")
+	press(KEY_ESCAPE)
+	print("PASS paused mouse and keyboard editing, cancel, socket filters, commit, frame recall and room persistence")
+
+func drag_and_drop():
+	var arm=g.armory
+	press(KEY_K)
+	assert(arm.ATLAS.get_size()==Vector2(320,256))
+	assert(arm.ICON_ORDER.size()==Program.CARDS.size())
+	for key in Program.CARDS: assert(arm.ICON_ORDER.count(key)==1)
+	press(KEY_3)
+	drag_card(arm.options.ready,arm.slot_rect(0))
+	assert(arm.selected()=="ready")
+	var saved=arm.kit().duplicate(true)
+	drag_card(arm.options.info,arm.slot_rect(0))
+	assert(arm.kit()==saved)
+	drag_card(arm.slot_rect(0),arm.slot_rect(1))
+	assert(arm.kit()==saved)
+	drag_card(arm.options.wounded,arm.slot_rect(1))
+	drag_card(arm.options.round,arm.slot_rect(1,true))
+	drag_card(arm.options.splash,arm.slot_rect(1,true))
+	assert(arm.kit().sockets[1]=="round")
+	drag_card(arm.slot_rect(1),arm.slot_rect(3))
+	assert(arm.kit().slots[1]=="round" and arm.kit().slots[3]=="wounded")
+	assert(arm.kit().sockets=={3:"round"})
+	drag_card(arm.slot_rect(3,true),arm.slot_rect(5))
+	assert(arm.kit().sockets[3]=="guide" and arm.kit().slots[5]=="round")
+	drag_card(arm.slot_rect(5),arm.LIBRARY)
+	assert(arm.kit().slots[5]=="")
+	drag_card(arm.slot_rect(3),arm.slot_rect(0),false)
+	press(KEY_ESCAPE)
+	mouse_button(arm.slot_rect(0).get_center(),false)
+	assert(not arm.dragging() and g.pause=="cards" and arm.kit().sockets[3]=="guide")
+	mouse_button(arm.slot_rect(3).get_center(),true,MOUSE_BUTTON_RIGHT)
+	assert(arm.kit().sockets.is_empty() and arm.kit().slots[3]=="")
+	press(KEY_ESCAPE)
+	assert(g.battle.local_actor.kits.switch==Program.example("switch",1))
+	print("PASS all 20 icons, drag to equip, legal swaps, socket transfer, invalid drops, removal and cancel")
+
+func load_kit(index:int, slots:Array, charm:=0):
+	g.clear_mobs()
+	g.battle.advance(1.5)
+	g.battle.local_actor.points=2
+	g.player.position=Vector3(0,0,3.2)
+	g.yaw=0
+	g.update_camera(1)
+	press(KEY_K)
+	var arm=g.armory
+	arm.select_frame(index)
+	arm.actor.kits[arm.frame()]={"slots":slots,"sockets":{}}
+	arm.actor.charm=charm
+	arm.refresh()
+	press(KEY_ENTER)
+	assert(g.pause=="")
+	g.aim_cursor=g.art.camera.unproject_position(g.player.position+Vector3(7,g.Battlefield.SHOT_HEIGHT,0))
+
+func live_fire():
+	load_kit(1,["splash","info","","",""])
+	g.add_enemy(g.player.position+Vector3.RIGHT*5,2,0)
+	g.add_enemy(g.player.position+Vector3(5,0,-1.6),1,1)
+	g.add_enemy(g.player.position+Vector3(5,0,1.6),1,2)
+	var primary=g.enemies[0]
+	var side=g.enemies[1]
+	var covered=g.enemies[2]
+	# Walls use a center and half-extents including the actor clearance.
+	g.plan.walls.append(Rect2(5,4.0,1.4,0.56))
+	assert(g.battle.input("basic"))
+	g.battle.fly(0.3)
+	g.plan.walls.pop_back()
+	assert(primary.hp==0 and side.hp==1 and covered.hp==2 and g.battle.state().points==1)
+	assert(g.battle.waves.back().style=="splash")
+	load_kit(1,["twice","fan","round","",""])
+	g.battle.local_actor.module=4
+	g.add_enemy(g.player.position+Vector3.RIGHT*5,2,0)
+	var target=g.enemies[0]
+	assert(g.battle.input("basic") and g.battle.state().points==0)
+	assert(g.battle.bullets.size()==6)
+	var bullets=g.battle.bullets
+	assert(bullets[0].dir.dot(bullets[1].dir)<0.99 and bullets[3].delay>0)
+	g.battle.fly(0.3)
+	assert(target.hp==2 and g.battle.state().points==1)
+	g.battle.local_actor.module=0
+	load_kit(1,["thrice","round","guide","",""])
+	g.add_enemy(g.player.position+Vector3.RIGHT*5,2,0)
+	assert(g.battle.input("basic") and "技力不足" in g.battle.error_text)
+	assert(g.battle.bullets.size()==2 and g.battle.state().points==0)
+	g.battle.fly(0.4)
+	assert(g.enemies.is_empty())
+	load_kit(1,["while","ready","guide","",""])
+	assert(g.battle.input("basic") and "死循环" in g.battle.error_text and g.battle.bullets.size()==1)
+	load_kit(2,["ready","true","","guide","",""])
+	assert(g.battle.input("basic") and g.battle.bullets[0].effect.school=="true")
+	assert(g.battle.state().points==0)
+	g.enter(0,0,-1)
+	assert(g.battle.bullets.is_empty())
+	print("PASS live gun sweep, splash blocked by walls, spread directions, one recharge per burst, delayed hits and faults")
+
+func melee():
+	load_kit(0,["twice","long","smash"])
+	g.add_enemy(g.player.position+Vector3.RIGHT*3.5,2,0)
+	g.strikes=2
+	assert(g.battle.input("basic") and g.winding)
+	g.try_dash()
+	assert(not g.winding and g.battle.state().points==2 and g.strikes==2)
+	g.dash=0
+	g.battle.advance(0.6)
+	assert(g.battle.input("basic"))
+	for i in 3: g.fight(0.065,Vector3.ZERO)
+	assert(g.battle.state().points==0 and g.strikes==1 and g.enemies.is_empty())
+	assert(g.battle.swing_reach==4.5)
+	print("PASS cancel before contact, extended melee, two paid hits, single cell and one defeat")
+
+func screenshots(folder:String):
+	press(KEY_T)
+	press(KEY_K)
+	for page in ["fork","drag","socket","error","cycle"]:
+		match page:
+			"fork": press(KEY_3)
+			"drag": drag_card(g.armory.options.fan,g.armory.slot_rect(1),false)
+			"socket":
+				press(KEY_ESCAPE)
+				mouse_button(g.armory.slot_rect(1).get_center(),false)
+				press(KEY_1)
+				press(KEY_P)
+				press(KEY_RIGHT)
+				press(KEY_H)
+			"error":
+				for i in 4: press(KEY_H)
+				press(KEY_2)
+				for i in 3: press(KEY_P)
+			"cycle":
+				press(KEY_P)
+				press(KEY_ENTER)
+				g.battle.input("basic")
+		g.hud.queue_redraw()
+		await RenderingServer.frame_post_draw
+		var path=folder.path_join(page+".png")
+		var result=root.get_texture().get_image().save_png(path)
+		assert(result==OK)
+		print("Saved ",path)
+
+func run():
+	logic()
+	branches()
+	loops()
+	authority()
+	g=NIGHT.instantiate()
+	root.add_child(g)
+	g.set_process(false)
+	g.setup_run(41,true)
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--shots="):
+			await screenshots(arg.trim_prefix("--shots="))
+			g.free()
+			quit()
+			return
+	editor()
+	drag_and_drop()
+	live_fire()
+	melee()
+	g.free()
+	quit()

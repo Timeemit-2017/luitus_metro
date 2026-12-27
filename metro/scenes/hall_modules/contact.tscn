@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/fixture.gd" id="fixture"]
+[ext_resource type="PackedScene" path="res://actors/driver.tscn" id="person"]
+
+[node name="Contact" type="Node3D"]
+script = ExtResource("fixture")
+action_id = "contact"
+title = "守台人"
+blocking_size = Vector2(0.68, 0.68)
+
+[node name="Speaker" parent="." instance=ExtResource("person")]
+modulate = Color(0.63, 0.95, 1, 1)
+reveal_behind_walls = false

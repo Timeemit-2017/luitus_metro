@@ -1,0 +1,273 @@
+[gd_scene format=3]
+
+[ext_resource type="FontFile" path="res://fonts/fusion-pixel-12px-proportional-zh_hans.ttf" id="pixel_font"]
+[ext_resource type="Script" path="res://scenes/fixture.gd" id="fixture"]
+
+[sub_resource type="BoxMesh" id="Unit"]
+
+[sub_resource type="StandardMaterial3D" id="Frame"]
+albedo_color = Color(0.0902, 0.1686, 0.2157, 1)
+roughness = 0.47
+
+[sub_resource type="StandardMaterial3D" id="Edge"]
+albedo_color = Color(0.2549, 0.3804, 0.4196, 1)
+roughness = 0.47
+
+[sub_resource type="StandardMaterial3D" id="Glass"]
+albedo_color = Color(0.0431, 0.098, 0.1412, 1)
+roughness = 0.47
+
+[sub_resource type="StandardMaterial3D" id="Gold"]
+albedo_color = Color(1, 0.7294, 0.3294, 1)
+shading_mode = 0
+
+[sub_resource type="StandardMaterial3D" id="Ice"]
+albedo_color = Color(0.5961, 0.9451, 0.8667, 1)
+shading_mode = 0
+
+[sub_resource type="StandardMaterial3D" id="Bottle"]
+albedo_color = Color(0.9176, 0.3961, 0.3176, 1)
+roughness = 0.47
+
+[sub_resource type="StandardMaterial3D" id="Ivory"]
+albedo_color = Color(0.898, 0.8627, 0.7569, 1)
+roughness = 0.47
+
+[node name="Shop" type="Node3D"]
+script = ExtResource("fixture")
+action_id = "shop"
+title = "便利柜"
+tint = Color(1, 0.73, 0.33, 1)
+blocking_size = Vector2(2.24, 1.26)
+
+[node name="UsePoint" type="Marker3D" parent="."]
+position = Vector3(0, 0, 1.85)
+
+[node name="Body" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.34, 0)
+scale = Vector3(2.24, 2.68, 1.26)
+material_override = SubResource("Frame")
+mesh = SubResource("Unit")
+
+[node name="Cap" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.68, 0)
+scale = Vector3(2.29, 0.14, 1.31)
+material_override = SubResource("Edge")
+mesh = SubResource("Unit")
+
+[node name="Light" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.79, 0)
+scale = Vector3(2.23, 0.075, 1.18)
+material_override = SubResource("Gold")
+mesh = SubResource("Unit")
+
+[node name="Fascia" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.43, 0.644)
+scale = Vector3(2.04, 0.34, 0.08)
+material_override = SubResource("Gold")
+mesh = SubResource("Unit")
+
+[node name="Display" type="MeshInstance3D" parent="."]
+position = Vector3(-0.28, 1.48, 0.64)
+scale = Vector3(1.49, 1.4, 0.065)
+material_override = SubResource("Glass")
+mesh = SubResource("Unit")
+
+[node name="Shelf0" type="MeshInstance3D" parent="."]
+position = Vector3(-0.28, 0.845, 0.74)
+scale = Vector3(1.41, 0.07, 0.19)
+material_override = SubResource("Edge")
+mesh = SubResource("Unit")
+
+[node name="Goods00" type="MeshInstance3D" parent="."]
+position = Vector3(-0.79, 1.04, 0.725)
+scale = Vector3(0.194, 0.247, 0.135)
+material_override = SubResource("Bottle")
+mesh = SubResource("Unit")
+
+[node name="Goods01" type="MeshInstance3D" parent="."]
+position = Vector3(-0.45, 1.04, 0.725)
+scale = Vector3(0.194, 0.247, 0.135)
+material_override = SubResource("Ice")
+mesh = SubResource("Unit")
+
+[node name="Goods02" type="MeshInstance3D" parent="."]
+position = Vector3(-0.11, 1.04, 0.725)
+scale = Vector3(0.194, 0.247, 0.135)
+material_override = SubResource("Ivory")
+mesh = SubResource("Unit")
+
+[node name="Goods03" type="MeshInstance3D" parent="."]
+position = Vector3(0.23, 1.04, 0.725)
+scale = Vector3(0.194, 0.247, 0.135)
+material_override = SubResource("Gold")
+mesh = SubResource("Unit")
+
+[node name="Shelf1" type="MeshInstance3D" parent="."]
+position = Vector3(-0.28, 1.275, 0.74)
+scale = Vector3(1.41, 0.07, 0.19)
+material_override = SubResource("Edge")
+mesh = SubResource("Unit")
+
+[node name="Goods10" type="MeshInstance3D" parent="."]
+position = Vector3(-0.79, 1.47, 0.725)
+scale = Vector3(0.194, 0.247, 0.135)
+material_override = SubResource("Ice")
+mesh = SubResource("Unit")
+
+[node name="Goods11" type="MeshInstance3D" parent="."]
+position = Vector3(-0.45, 1.47, 0.725)
+scale = Vector3(0.194, 0.247, 0.135)
+material_override = SubResource("Ivory")
+mesh = SubResource("Unit")
+
+[node name="Goods12" type="MeshInstance3D" parent="."]
+position = Vector3(-0.11, 1.47, 0.725)
+scale = Vector3(0.194, 0.247, 0.135)
+material_override = SubResource("Gold")
+mesh = SubResource("Unit")
+
+[node name="Goods13" type="MeshInstance3D" parent="."]
+position = Vector3(0.23, 1.47, 0.725)
+scale = Vector3(0.194, 0.247, 0.135)
+material_override = SubResource("Bottle")
+mesh = SubResource("Unit")
+
+[node name="Shelf2" type="MeshInstance3D" parent="."]
+position = Vector3(-0.28, 1.705, 0.74)
+scale = Vector3(1.41, 0.07, 0.19)
+material_override = SubResource("Edge")
+mesh = SubResource("Unit")
+
+[node name="Goods20" type="MeshInstance3D" parent="."]
+position = Vector3(-0.79, 1.9, 0.725)
+scale = Vector3(0.194, 0.247, 0.135)
+material_override = SubResource("Ivory")
+mesh = SubResource("Unit")
+
+[node name="Goods21" type="MeshInstance3D" parent="."]
+position = Vector3(-0.45, 1.9, 0.725)
+scale = Vector3(0.194, 0.247, 0.135)
+material_override = SubResource("Gold")
+mesh = SubResource("Unit")
+
+[node name="Goods22" type="MeshInstance3D" parent="."]
+position = Vector3(-0.11, 1.9, 0.725)
+scale = Vector3(0.194, 0.247, 0.135)
+material_override = SubResource("Bottle")
+mesh = SubResource("Unit")
+
+[node name="Goods23" type="MeshInstance3D" parent="."]
+position = Vector3(0.23, 1.9, 0.725)
+scale = Vector3(0.194, 0.247, 0.135)
+material_override = SubResource("Ice")
+mesh = SubResource("Unit")
+
+[node name="Scanner" type="MeshInstance3D" parent="."]
+position = Vector3(0.78, 1.5, 0.665)
+scale = Vector3(0.48, 1.42, 0.12)
+material_override = SubResource("Edge")
+mesh = SubResource("Unit")
+
+[node name="Terminal" type="MeshInstance3D" parent="."]
+position = Vector3(0.78, 1.94, 0.74)
+scale = Vector3(0.34, 0.33, 0.04)
+material_override = SubResource("Ice")
+mesh = SubResource("Unit")
+
+[node name="CoinSlot" type="MeshInstance3D" parent="."]
+position = Vector3(0.78, 1.53, 0.75)
+scale = Vector3(0.25, 0.057, 0.04)
+material_override = SubResource("Gold")
+mesh = SubResource("Unit")
+
+[node name="Pickup" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.43, 0.648)
+scale = Vector3(1.82, 0.4, 0.09)
+material_override = SubResource("Glass")
+mesh = SubResource("Unit")
+
+[node name="Latch" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.49, 0.7)
+scale = Vector3(1.64, 0.045, 0.05)
+material_override = SubResource("Gold")
+mesh = SubResource("Unit")
+
+[node name="Label" type="Label3D" parent="."]
+position = Vector3(0, 2.43, 0.705)
+text = "便 利 柜  /  24H"
+font = ExtResource("pixel_font")
+font_size = 64
+pixel_size = 0.0038
+modulate = Color(0.05, 0.08, 0.13, 1)
+outline_size = 0
+
+[node name="Top" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.845, 0)
+scale = Vector3(2.13, 0.065, 1.07)
+material_override = SubResource("Frame")
+mesh = SubResource("Unit")
+
+[node name="CrossX" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.889, 0)
+scale = Vector3(0.7, 0.032, 0.19)
+material_override = SubResource("Gold")
+mesh = SubResource("Unit")
+
+[node name="CrossZ" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.89, 0)
+scale = Vector3(0.19, 0.038, 0.7)
+material_override = SubResource("Gold")
+mesh = SubResource("Unit")
+
+[node name="BackPanel" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.54, -0.646)
+scale = Vector3(1.92, 1.94, 0.036)
+material_override = SubResource("Edge")
+mesh = SubResource("Unit")
+
+[node name="BackFascia" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.23, -0.67)
+scale = Vector3(1.92, 0.39, 0.028)
+material_override = SubResource("Gold")
+mesh = SubResource("Unit")
+
+[node name="Vent0" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.06, -0.67)
+scale = Vector3(1.36, 0.068, 0.031)
+material_override = SubResource("Frame")
+mesh = SubResource("Unit")
+
+[node name="Vent1" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.181, -0.67)
+scale = Vector3(1.36, 0.068, 0.031)
+material_override = SubResource("Frame")
+mesh = SubResource("Unit")
+
+[node name="Vent2" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.302, -0.67)
+scale = Vector3(1.36, 0.068, 0.031)
+material_override = SubResource("Frame")
+mesh = SubResource("Unit")
+
+[node name="Vent3" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.423, -0.67)
+scale = Vector3(1.36, 0.068, 0.031)
+material_override = SubResource("Frame")
+mesh = SubResource("Unit")
+
+[node name="Vent4" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.544, -0.67)
+scale = Vector3(1.36, 0.068, 0.031)
+material_override = SubResource("Frame")
+mesh = SubResource("Unit")
+
+[node name="RearLabel" type="Label3D" parent="."]
+position = Vector3(0, 2.23, -0.7)
+rotation = Vector3(0, 3.141593, 0)
+text = "便 利 柜  /  24H"
+font = ExtResource("pixel_font")
+font_size = 64
+pixel_size = 0.0038
+modulate = Color(0.05, 0.08, 0.13, 1)
+outline_size = 0

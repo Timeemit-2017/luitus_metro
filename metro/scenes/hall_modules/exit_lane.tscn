@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="FontFile" path="res://fonts/fusion-pixel-12px-proportional-zh_hans.ttf" id="pixel_font"]
+[sub_resource type="BoxMesh" id="Unit"]
+
+[sub_resource type="StandardMaterial3D" id="Glowffbb57"]
+albedo_color = Color(1, 0.7333, 0.3412, 1)
+shading_mode = 0
+
+[node name="ExitLane" type="Node3D"]
+
+[node name="LeftEdge" type="MeshInstance3D" parent="."]
+position = Vector3(-2.14, 0.025, 0)
+scale = Vector3(0.07, 0.024, 4.1)
+material_override = SubResource("Glowffbb57")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Far" type="Label3D" parent="."]
+position = Vector3(0, 0.048, -1.65)
+rotation = Vector3(-1.5708, 0, 0)
+text = "▲     ▲     ▲"
+font = ExtResource("pixel_font")
+font_size = 80
+pixel_size = 0.007
+modulate = Color(1, 0.7333, 0.3412, 1)
+outline_size = 0
+double_sided = false
+
+[node name="RightEdge" type="MeshInstance3D" parent="."]
+position = Vector3(2.14, 0.025, 0)
+scale = Vector3(0.07, 0.024, 4.1)
+material_override = SubResource("Glowffbb57")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Near" type="Label3D" parent="."]
+position = Vector3(0, 0.048, 1.65)
+rotation = Vector3(-1.5708, 0, 0)
+text = "▲     ▲     ▲"
+font = ExtResource("pixel_font")
+font_size = 80
+pixel_size = 0.007
+modulate = Color(1, 0.7333, 0.3412, 1)
+outline_size = 0
+double_sided = false
+
+[node name="ExitOnly" type="Label3D" parent="."]
+position = Vector3(0, 0.048, 0)
+rotation = Vector3(-1.5708, 0, 0)
+text = "出 站   /   EXIT"
+font = ExtResource("pixel_font")
+font_size = 80
+pixel_size = 0.0068
+modulate = Color(1, 0.7333, 0.3412, 1)
+outline_size = 0
+double_sided = false

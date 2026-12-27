@@ -1,0 +1,147 @@
+[gd_scene format=3]
+
+[sub_resource type="BoxMesh" id="Unit"]
+
+[sub_resource type="StandardMaterial3D" id="Steel"]
+albedo_color = Color(0.5294, 0.6157, 0.6353, 1)
+
+[sub_resource type="StandardMaterial3D" id="Shadow"]
+albedo_color = Color(0.2353, 0.3373, 0.3725, 1)
+
+[sub_resource type="StandardMaterial3D" id="Alloy"]
+albedo_color = Color(0.6627, 0.7529, 0.7569, 1)
+
+[sub_resource type="StandardMaterial3D" id="Seal"]
+albedo_color = Color(0.0471, 0.1098, 0.1451, 1)
+
+[sub_resource type="StandardMaterial3D" id="Band"]
+shading_mode = 0
+albedo_color = Color(0.8471, 0.6, 0.2627, 1)
+
+[sub_resource type="StandardMaterial3D" id="Edge"]
+shading_mode = 0
+albedo_color = Color(1, 0.8824, 0.6353, 1)
+
+[sub_resource type="StandardMaterial3D" id="Grip"]
+albedo_color = Color(0.8353, 0.8275, 0.7412, 1)
+
+[node name="DoorLeaf" type="Node3D"]
+
+[node name="KickPlate" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.58, 0, 0, 0, 0.38, 0, 0, 0, 0.12, 0, 0.22, 0)
+material_override = SubResource("Shadow")
+mesh = SubResource("Unit")
+
+[node name="Panel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.58, 0, 0, 0, 1.07, 0, 0, 0, 0.12, 0, 0.94, 0)
+material_override = SubResource("Steel")
+mesh = SubResource("Unit")
+
+[node name="Inset" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.21, 0, 0, 0, 0.44, 0, 0, 0, 0.025, -0.02, 0.764, 0.071)
+material_override = SubResource("Shadow")
+mesh = SubResource("Unit")
+
+[node name="Recess" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.12, 0, 0, 0, 0.35, 0, 0, 0, 0.02, -0.02, 0.743, 0.09)
+material_override = SubResource("Steel")
+mesh = SubResource("Unit")
+
+[node name="Band" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.58, 0, 0, 0, 0.156, 0, 0, 0, 0.028, 0, 1.205, 0.07)
+material_override = SubResource("Band")
+mesh = SubResource("Unit")
+
+[node name="Pinstripe" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.58, 0, 0, 0, 0.025, 0, 0, 0, 0.03, 0, 1.32, 0.07)
+material_override = SubResource("Edge")
+mesh = SubResource("Unit")
+
+[node name="Foot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.57, 0, 0, 0, 0.048, 0, 0, 0, 0.021, 0, 0.14, 0.075)
+material_override = SubResource("Alloy")
+mesh = SubResource("Unit")
+
+[node name="MeetingEdge" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.076, 0, 0, 0, 1.47, 0, 0, 0, 0.14, 0.762, 0.756, 0.086)
+material_override = SubResource("Seal")
+mesh = SubResource("Unit")
+
+[node name="LeadingEdge" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.065, 0, 0, 0, 1.47, 0, 0, 0, 0.056, 0.69, 0.756, 0.068)
+material_override = SubResource("Alloy")
+mesh = SubResource("Unit")
+
+[node name="Upper" type="Node3D" parent="."]
+
+[node name="Lintel" type="MeshInstance3D" parent="Upper"]
+transform = Transform3D(1.58, 0, 0, 0, 0.55, 0, 0, 0, 0.12, 0, 4.028, 0)
+material_override = SubResource("Steel")
+mesh = SubResource("Unit")
+
+[node name="WindowBase" type="MeshInstance3D" parent="Upper"]
+transform = Transform3D(1.58, 0, 0, 0, 0.56, 0, 0, 0, 0.12, 0, 1.747, 0)
+material_override = SubResource("Steel")
+mesh = SubResource("Unit")
+
+[node name="OuterStile" type="MeshInstance3D" parent="Upper"]
+transform = Transform3D(0.22, 0, 0, 0, 1.75, 0, 0, 0, 0.12, -0.682, 2.89, 0)
+material_override = SubResource("Steel")
+mesh = SubResource("Unit")
+
+[node name="InnerStile" type="MeshInstance3D" parent="Upper"]
+transform = Transform3D(0.26, 0, 0, 0, 1.75, 0, 0, 0, 0.12, 0.665, 2.89, 0)
+material_override = SubResource("Steel")
+mesh = SubResource("Unit")
+
+[node name="LeftSeal" type="MeshInstance3D" parent="Upper"]
+transform = Transform3D(0.1, 0, 0, 0, 1.87, 0, 0, 0, 0.069, -0.57, 2.89, 0.062)
+material_override = SubResource("Seal")
+mesh = SubResource("Unit")
+
+[node name="RightSeal" type="MeshInstance3D" parent="Upper"]
+transform = Transform3D(0.1, 0, 0, 0, 1.87, 0, 0, 0, 0.069, 0.535, 2.89, 0.062)
+material_override = SubResource("Seal")
+mesh = SubResource("Unit")
+
+[node name="TopSeal" type="MeshInstance3D" parent="Upper"]
+transform = Transform3D(1.11, 0, 0, 0, 0.093, 0, 0, 0, 0.069, -0.017, 3.751, 0.062)
+material_override = SubResource("Seal")
+mesh = SubResource("Unit")
+
+[node name="BottomSeal" type="MeshInstance3D" parent="Upper"]
+transform = Transform3D(1.11, 0, 0, 0, 0.092, 0, 0, 0, 0.069, -0.017, 2.04, 0.062)
+material_override = SubResource("Seal")
+mesh = SubResource("Unit")
+
+[node name="MeetingEdge" type="MeshInstance3D" parent="Upper"]
+transform = Transform3D(0.075, 0, 0, 0, 2.83, 0, 0, 0, 0.14, 0.762, 2.89, 0.086)
+material_override = SubResource("Seal")
+mesh = SubResource("Unit")
+
+[node name="LeadingEdge" type="MeshInstance3D" parent="Upper"]
+transform = Transform3D(0.065, 0, 0, 0, 2.83, 0, 0, 0, 0.056, 0.69, 2.89, 0.068)
+material_override = SubResource("Alloy")
+mesh = SubResource("Unit")
+
+[node name="HandlePocket" type="MeshInstance3D" parent="Upper"]
+transform = Transform3D(0.23, 0, 0, 0, 0.37, 0, 0, 0, 0.043, 0.474, 1.71, 0.072)
+material_override = SubResource("Seal")
+mesh = SubResource("Unit")
+
+[node name="Latch" type="MeshInstance3D" parent="Upper"]
+transform = Transform3D(0.066, 0, 0, 0, 0.259, 0, 0, 0, 0.081, 0.475, 1.71, 0.121)
+material_override = SubResource("Grip")
+mesh = SubResource("Unit")
+
+[node name="IndicatorBack" type="MeshInstance3D" parent="Upper"]
+transform = Transform3D(0.7, 0, 0, 0, 0.158, 0, 0, 0, 0.038, -0.045, 3.975, 0.073)
+material_override = SubResource("Shadow")
+mesh = SubResource("Unit")
+
+[node name="Indicator" type="MeshInstance3D" parent="Upper"]
+transform = Transform3D(0.53, 0, 0, 0, 0.056, 0, 0, 0, 0.024, -0.045, 3.975, 0.098)
+material_override = SubResource("Band")
+mesh = SubResource("Unit")
+
+

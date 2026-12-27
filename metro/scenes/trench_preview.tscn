@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://night.tscn" id="base"]
+[ext_resource type="PackedScene" path="res://actors/trench.tscn" id="trench"]
+
+[node name="Night" instance=ExtResource("base")]
+player_outfit = ExtResource("trench")

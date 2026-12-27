@@ -1,0 +1,175 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/door_leaf.tscn" id="Leaf"]
+[ext_resource type="Script" path="res://scenes/carriage_door.gd" id="Control"]
+
+[sub_resource type="BoxMesh" id="Unit"]
+
+[sub_resource type="StandardMaterial3D" id="Socket"]
+albedo_color = Color(0.098, 0.1451, 0.1686, 1)
+
+[sub_resource type="StandardMaterial3D" id="Steel"]
+albedo_color = Color(0.4627, 0.5686, 0.5804, 1)
+
+[sub_resource type="StandardMaterial3D" id="Frame"]
+albedo_color = Color(0.1882, 0.2863, 0.3529, 1)
+
+[sub_resource type="StandardMaterial3D" id="Brass"]
+shading_mode = 0
+albedo_color = Color(1, 0.6745, 0.251, 1)
+
+[sub_resource type="StandardMaterial3D" id="Glass"]
+shading_mode = 0
+albedo_color = Color(1, 0.3961, 0.2706, 1)
+
+[sub_resource type="StandardMaterial3D" id="Light"]
+shading_mode = 0
+albedo_color = Color(0.8353, 0.9804, 0.9451, 1)
+
+[sub_resource type="StandardMaterial3D" id="Tile"]
+shading_mode = 0
+albedo_color = Color(0.3451, 0.4, 0.451, 1)
+
+[sub_resource type="StandardMaterial3D" id="StationWall"]
+shading_mode = 0
+albedo_color = Color(0.1059, 0.2, 0.2549, 1)
+
+[sub_resource type="StandardMaterial3D" id="Trim"]
+shading_mode = 0
+albedo_color = Color(0.749, 0.5059, 0.1804, 1)
+
+[node name="SlidingDoor" type="Node3D"]
+script = ExtResource("Control")
+
+[node name="Track" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.44, 0, 0, 0, 0.064, 0, 0, 0, 0.52, 0, 0.009, 0.44)
+material_override = SubResource("Socket")
+mesh = SubResource("Unit")
+
+[node name="Runner" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.42, 0, 0, 0, 0.024, 0, 0, 0, 0.12, 0, 0.052, 0.431)
+material_override = SubResource("Steel")
+mesh = SubResource("Unit")
+
+[node name="Threshold" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.27, 0, 0, 0, 0.076, 0, 0, 0, 0.52, 0, 0.008, 0.96)
+material_override = SubResource("Steel")
+mesh = SubResource("Unit")
+
+[node name="StepEdge" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.28, 0, 0, 0, 0.03, 0, 0, 0, 0.086, 0, 0.062, 1.19)
+material_override = SubResource("Brass")
+mesh = SubResource("Unit")
+
+[node name="Status" type="MeshInstance3D" parent="."]
+transform = Transform3D(2.54, 0, 0, 0, 0.024, 0, 0, 0, 0.067, 0, 0.066, 0.855)
+material_override = SubResource("Glass")
+mesh = SubResource("Unit")
+
+[node name="Casing" type="Node3D" parent="."]
+
+[node name="Drive" type="MeshInstance3D" parent="Casing"]
+transform = Transform3D(4.12, 0, 0, 0, 0.35, 0, 0, 0, 0.405, 0, 4.37, 0.266)
+material_override = SubResource("Frame")
+mesh = SubResource("Unit")
+
+[node name="Recess" type="MeshInstance3D" parent="Casing"]
+transform = Transform3D(3.19, 0, 0, 0, 0.19, 0, 0, 0, 0.05, 0, 4.36, 0.48)
+material_override = SubResource("Socket")
+mesh = SubResource("Unit")
+
+[node name="Signal" type="MeshInstance3D" parent="Casing"]
+transform = Transform3D(2.81, 0, 0, 0, 0.089, 0, 0, 0, 0.04, 0, 4.36, 0.514)
+material_override = SubResource("Glass")
+mesh = SubResource("Unit")
+
+[node name="Lamp" type="MeshInstance3D" parent="Casing"]
+transform = Transform3D(3.75, 0, 0, 0, 0.035, 0, 0, 0, 0.06, 0, 4.54, 0.471)
+material_override = SubResource("Light")
+mesh = SubResource("Unit")
+
+[node name="LeftJamb" type="MeshInstance3D" parent="Casing"]
+transform = Transform3D(0.311, 0, 0, 0, 4.28, 0, 0, 0, 0.22, -1.758, 2.128, 0.468)
+material_override = SubResource("Frame")
+mesh = SubResource("Unit")
+
+[node name="RightJamb" type="MeshInstance3D" parent="Casing"]
+transform = Transform3D(0.311, 0, 0, 0, 4.28, 0, 0, 0, 0.22, 1.758, 2.128, 0.468)
+material_override = SubResource("Frame")
+mesh = SubResource("Unit")
+
+[node name="LeftTrim" type="MeshInstance3D" parent="Casing"]
+transform = Transform3D(0.046, 0, 0, 0, 4.217, 0, 0, 0, 0.037, -1.618, 2.113, 0.588)
+material_override = SubResource("Brass")
+mesh = SubResource("Unit")
+
+[node name="RightTrim" type="MeshInstance3D" parent="Casing"]
+transform = Transform3D(0.046, 0, 0, 0, 4.217, 0, 0, 0, 0.037, 1.618, 2.113, 0.588)
+material_override = SubResource("Brass")
+mesh = SubResource("Unit")
+
+[node name="LeftPlate" type="MeshInstance3D" parent="Casing"]
+transform = Transform3D(0.162, 0, 0, 0, 1.36, 0, 0, 0, 0.055, -1.77, 2.57, 0.58)
+material_override = SubResource("Steel")
+mesh = SubResource("Unit")
+
+[node name="RightPlate" type="MeshInstance3D" parent="Casing"]
+transform = Transform3D(0.162, 0, 0, 0, 1.36, 0, 0, 0, 0.055, 1.77, 2.57, 0.58)
+material_override = SubResource("Steel")
+mesh = SubResource("Unit")
+
+[node name="Landing" type="Node3D" parent="."]
+visible = false
+
+[node name="Deck" type="MeshInstance3D" parent="Landing"]
+transform = Transform3D(3.65, 0, 0, 0, 0.109, 0, 0, 0, 3.64, 0, -0.016, -1.67)
+material_override = SubResource("Tile")
+mesh = SubResource("Unit")
+
+[node name="Nosing" type="MeshInstance3D" parent="Landing"]
+transform = Transform3D(3.6, 0, 0, 0, 0.024, 0, 0, 0, 0.17, 0, 0.049, -0.24)
+material_override = SubResource("Brass")
+mesh = SubResource("Unit")
+
+[node name="Guide" type="MeshInstance3D" parent="Landing"]
+transform = Transform3D(3.6, 0, 0, 0, 0.018, 0, 0, 0, 0.037, 0, 0.047, -0.43)
+material_override = SubResource("Trim")
+mesh = SubResource("Unit")
+
+[node name="Back" type="MeshInstance3D" parent="Landing"]
+transform = Transform3D(3.68, 0, 0, 0, 1.7, 0, 0, 0, 0.13, 0, 0.82, -2.1)
+material_override = SubResource("StationWall")
+mesh = SubResource("Unit")
+
+[node name="Stripe" type="MeshInstance3D" parent="Landing"]
+transform = Transform3D(3.61, 0, 0, 0, 0.13, 0, 0, 0, 0.064, 0, 1.19, -2.02)
+material_override = SubResource("Trim")
+mesh = SubResource("Unit")
+
+[node name="Left" type="MeshInstance3D" parent="Landing"]
+transform = Transform3D(0.16, 0, 0, 0, 1.64, 0, 0, 0, 3.5, -1.7, 0.727, -1.7)
+material_override = SubResource("Socket")
+mesh = SubResource("Unit")
+
+[node name="Right" type="MeshInstance3D" parent="Landing"]
+transform = Transform3D(0.16, 0, 0, 0, 1.64, 0, 0, 0, 3.5, 1.7, 0.727, -1.7)
+material_override = SubResource("Socket")
+mesh = SubResource("Unit")
+
+[node name="Joint" type="MeshInstance3D" parent="Landing"]
+transform = Transform3D(0.035, 0, 0, 0, 0.008, 0, 0, 0, 2.73, 0, 0.04, -1.81)
+material_override = SubResource("Socket")
+mesh = SubResource("Unit")
+
+[node name="Spill" type="OmniLight3D" parent="Landing"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0.92)
+light_color = Color(1, 0.7686, 0.5216, 1)
+light_energy = 2.65
+omni_range = 4.8
+
+[node name="Left" parent="." instance=ExtResource("Leaf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.79, 0, 0.312)
+
+[node name="Right" parent="." instance=ExtResource("Leaf")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, 1, 0.79, 0, 0.312)
+

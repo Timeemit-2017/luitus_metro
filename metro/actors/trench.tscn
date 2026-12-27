@@ -1,0 +1,52 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://actors/sprite_actor.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://actors/sheets/trench/trench_idle.png" id="idle"]
+[ext_resource type="Texture2D" path="res://actors/sheets/trench/trench_walk.png" id="walk"]
+[ext_resource type="Texture2D" path="res://actors/sheets/trench/trench_run.png" id="run"]
+[ext_resource type="Texture2D" path="res://actors/sheets/trench/trench_dash.png" id="dash"]
+[ext_resource type="Texture2D" path="res://actors/sheets/trench/trench_attack.png" id="attack"]
+[ext_resource type="Texture2D" path="res://actors/sheets/trench/trench_upper.png" id="upper"]
+[ext_resource type="Texture2D" path="res://actors/sheets/trench/trench_steps.png" id="steps"]
+[ext_resource type="Texture2D" path="res://actors/sheets/trench/trench_sit.png" id="sit"]
+[ext_resource type="Texture2D" path="res://actors/sheets/trench/trench_field.png" id="field"]
+[ext_resource type="Texture2D" path="res://actors/sheets/trench/trench_field_upper.png" id="field_upper"]
+[ext_resource type="Texture2D" path="res://actors/sheets/trench/trench_hem.png" id="hem"]
+[ext_resource type="Texture2D" path="res://actors/sheets/trench/trench_brake.png" id="brake"]
+
+[node name="Driver" type="Sprite3D"]
+layers = 4
+cast_shadow = 2
+offset = Vector2(0, 54)
+pixel_size = 0.025
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("idle")
+hframes = 12
+vframes = 8
+script = ExtResource("1_script")
+field_upper = ExtResource("field_upper")
+field_pose = ExtResource("field")
+muzzle_pixels = PackedVector2Array(
+72, 63, 72, 63, 72, 63, 72, 63,
+116, 61, 115, 61, 113, 61, 115, 61,
+142, 50, 141, 50, 139, 50, 141, 50,
+138, 37, 137, 37, 136, 37, 137, 37,
+104, 27, 104, 27, 104, 27, 104, 27,
+60, 29, 61, 29, 63, 29, 61, 29,
+34, 40, 35, 40, 37, 40, 35, 40,
+38, 53, 39, 53, 40, 53, 39, 53)
+strike_upper = ExtResource("upper")
+strike_steps = ExtResource("steps")
+clips = Dictionary[String, Texture2D]({
+"idle": ExtResource("idle"),
+"walk": ExtResource("walk"),
+"run": ExtResource("run"),
+"dash": ExtResource("dash"),
+"attack": ExtResource("attack"),
+"sit": ExtResource("sit")
+})
+reveal_behind_walls = true
+waxed_coat = true
+hem_layers = ExtResource("hem")
+brake_pose = ExtResource("brake")

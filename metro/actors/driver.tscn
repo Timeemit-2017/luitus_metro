@@ -1,0 +1,49 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://actors/sprite_actor.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://actors/sheets/driver_idle.png" id="idle"]
+[ext_resource type="Texture2D" path="res://actors/sheets/driver_walk.png" id="walk"]
+[ext_resource type="Texture2D" path="res://actors/sheets/driver_run.png" id="run"]
+[ext_resource type="Texture2D" path="res://actors/sheets/driver_dash.png" id="dash"]
+[ext_resource type="Texture2D" path="res://actors/sheets/driver_attack.png" id="attack"]
+[ext_resource type="Texture2D" path="res://actors/sheets/driver_upper.png" id="upper"]
+[ext_resource type="Texture2D" path="res://actors/sheets/driver_steps.png" id="steps"]
+[ext_resource type="Texture2D" path="res://actors/sheets/driver_sit.png" id="sit"]
+
+[ext_resource type="Texture2D" path="res://actors/sheets/driver_field.png" id="field"]
+
+[ext_resource type="Texture2D" path="res://actors/sheets/driver_field_upper.png" id="field_upper"]
+
+[node name="Driver" type="Sprite3D"]
+layers = 4
+cast_shadow = 2
+offset = Vector2(0, 54)
+pixel_size = 0.025
+alpha_cut = 1
+texture_filter = 0
+texture = ExtResource("idle")
+hframes = 12
+vframes = 8
+script = ExtResource("1_script")
+field_upper = ExtResource("field_upper")
+field_pose = ExtResource("field")
+muzzle_pixels = PackedVector2Array(
+72, 66, 72, 65, 72, 61, 72, 65,
+119, 64, 118, 63, 117, 60, 118, 63,
+146, 52, 145, 51, 143, 49, 145, 51,
+142, 38, 141, 36, 140, 34, 141, 36,
+104, 29, 104, 27, 104, 25, 104, 27,
+57, 30, 58, 28, 59, 26, 58, 28,
+30, 42, 31, 41, 33, 39, 31, 41,
+34, 55, 35, 54, 36, 52, 35, 54)
+strike_upper = ExtResource("upper")
+strike_steps = ExtResource("steps")
+clips = Dictionary[String, Texture2D]({
+"idle": ExtResource("idle"),
+"walk": ExtResource("walk"),
+"run": ExtResource("run"),
+"dash": ExtResource("dash"),
+"attack": ExtResource("attack"),
+"sit": ExtResource("sit")
+})
+reveal_behind_walls = true

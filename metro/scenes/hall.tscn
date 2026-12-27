@@ -1,0 +1,1421 @@
+[gd_scene format=3]
+
+[ext_resource type="FontFile" path="res://fonts/fusion-pixel-12px-proportional-zh_hans.ttf" id="pixel_font"]
+[ext_resource type="Script" path="res://scenes/hall.gd" id="room"]
+
+[ext_resource type="Script" path="res://scenes/fixture.gd" id="fixture"]
+
+[ext_resource type="Script" path="res://scenes/obstacle.gd" id="obstacle"]
+
+[ext_resource type="PackedScene" path="res://scenes/hall_modules/stairs.tscn" id="stairs"]
+
+[ext_resource type="PackedScene" path="res://scenes/hall_modules/exit.tscn" id="exit"]
+
+[ext_resource type="PackedScene" path="res://scenes/hall_modules/fence.tscn" id="fence"]
+
+[ext_resource type="PackedScene" path="res://scenes/hall_modules/ticket_gates.tscn" id="ticket_gates"]
+
+[ext_resource type="PackedScene" path="res://scenes/hall_modules/shop.tscn" id="shop"]
+
+[ext_resource type="PackedScene" path="res://scenes/hall_modules/exit_lane.tscn" id="exit_lane"]
+
+[ext_resource type="PackedScene" path="res://scenes/hall_modules/entry_scan.tscn" id="entry_scan"]
+
+[sub_resource type="BoxMesh" id="Unit"]
+
+[sub_resource type="StandardMaterial3D" id="Mat52565b"]
+albedo_color = Color(0.3216, 0.3373, 0.3569, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Mat293a43"]
+albedo_color = Color(0.1608, 0.2275, 0.2627, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Mat687683"]
+albedo_color = Color(0.4078, 0.4627, 0.5137, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Mat303c47"]
+albedo_color = Color(0.1882, 0.2353, 0.2784, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Mat39424a"]
+albedo_color = Color(0.2235, 0.2588, 0.2902, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Glow7ee4e5"]
+albedo_color = Color(0.4941, 0.8941, 0.898, 1)
+shading_mode = 0
+
+[sub_resource type="StandardMaterial3D" id="Glowffbb57"]
+albedo_color = Color(1, 0.7333, 0.3412, 1)
+shading_mode = 0
+
+[sub_resource type="StandardMaterial3D" id="Glow56e6df"]
+albedo_color = Color(0.3373, 0.902, 0.8745, 1)
+shading_mode = 0
+
+[sub_resource type="StandardMaterial3D" id="Mat31424d"]
+albedo_color = Color(0.1922, 0.2588, 0.302, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Mat254653"]
+albedo_color = Color(0.1451, 0.2745, 0.3255, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Mat61727a"]
+albedo_color = Color(0.3804, 0.4471, 0.4784, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Mat6a858d"]
+albedo_color = Color(0.4157, 0.5216, 0.5529, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Mat3c5564"]
+albedo_color = Color(0.2353, 0.3333, 0.3922, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Glow78edd0"]
+albedo_color = Color(0.4706, 0.9294, 0.8157, 1)
+shading_mode = 0
+
+[sub_resource type="StandardMaterial3D" id="Mat525760"]
+albedo_color = Color(0.3216, 0.3412, 0.3765, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Mat43646d"]
+albedo_color = Color(0.2627, 0.3922, 0.4275, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Mat397681"]
+albedo_color = Color(0.2235, 0.4627, 0.5059, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Mat546b77"]
+albedo_color = Color(0.3294, 0.4196, 0.4667, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Mat4d7380"]
+albedo_color = Color(0.302, 0.451, 0.502, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Mat445668"]
+albedo_color = Color(0.2667, 0.3373, 0.4078, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Mat3d6870"]
+albedo_color = Color(0.2392, 0.4078, 0.4392, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Mat334e59"]
+albedo_color = Color(0.2, 0.3059, 0.349, 1)
+roughness = 0.57
+
+[sub_resource type="StandardMaterial3D" id="Mat131d27"]
+albedo_color = Color(0.0745, 0.1137, 0.1529, 1)
+roughness = 0.57
+
+[node name="Concourse" type="Node3D"]
+script = ExtResource("room")
+area = 2
+station = 1
+bounds = Vector2(22, 17)
+shuffle_layout = true
+scatter = 2
+partitions = 0
+crates = 7
+allow_mirror = false
+metadata/key_color = Color(0.4941, 0.8941, 0.898, 1)
+metadata/fill_color = Color(1, 0.6824, 0.3843, 1)
+
+[node name="Floor" type="Node3D" parent="."]
+
+[node name="Shell" type="Node3D" parent="."]
+
+[node name="Markings" type="Node3D" parent="."]
+
+[node name="Obstacles" type="Node3D" parent="."]
+
+[node name="Fixtures" type="Node3D" parent="."]
+
+[node name="PowerLights" type="Node3D" parent="."]
+
+[node name="Tiles001" type="MeshInstance3D" parent="Floor"]
+position = Vector3(0, -0.15, 0)
+scale = Vector3(45, 0.3, 35)
+material_override = SubResource("Mat52565b")
+mesh = SubResource("Unit")
+
+[node name="Boundary002" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-22.62, 0.68, 0)
+scale = Vector3(0.34, 1.36, 35)
+material_override = SubResource("Mat293a43")
+mesh = SubResource("Unit")
+
+[node name="Trim003" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-22.62, 1.39, 0)
+scale = Vector3(0.4, 0.08, 35)
+material_override = SubResource("Mat687683")
+mesh = SubResource("Unit")
+
+[node name="Skirting004" type="MeshInstance3D" parent="Shell"]
+position = Vector3(0, 0.62, -17.72)
+scale = Vector3(45, 1.25, 0.3)
+material_override = SubResource("Mat303c47")
+mesh = SubResource("Unit")
+
+[node name="Post005" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-22.56, 1, -15)
+scale = Vector3(0.49, 2, 0.51)
+material_override = SubResource("Mat39424a")
+mesh = SubResource("Unit")
+
+[node name="RailLamp006" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-22.56, 2.04, -15)
+scale = Vector3(0.44, 0.07, 0.44)
+material_override = SubResource("Glow7ee4e5")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Post007" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-22.56, 1, -9)
+scale = Vector3(0.49, 2, 0.51)
+material_override = SubResource("Mat39424a")
+mesh = SubResource("Unit")
+
+[node name="RailLamp008" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-22.56, 2.04, -9)
+scale = Vector3(0.44, 0.07, 0.44)
+material_override = SubResource("Glow7ee4e5")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Post009" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-22.56, 1, -3)
+scale = Vector3(0.49, 2, 0.51)
+material_override = SubResource("Mat39424a")
+mesh = SubResource("Unit")
+
+[node name="RailLamp010" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-22.56, 2.04, -3)
+scale = Vector3(0.44, 0.07, 0.44)
+material_override = SubResource("Glow7ee4e5")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Post011" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-22.56, 1, 3)
+scale = Vector3(0.49, 2, 0.51)
+material_override = SubResource("Mat39424a")
+mesh = SubResource("Unit")
+
+[node name="RailLamp012" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-22.56, 2.04, 3)
+scale = Vector3(0.44, 0.07, 0.44)
+material_override = SubResource("Glow7ee4e5")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Post013" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-22.56, 1, 9)
+scale = Vector3(0.49, 2, 0.51)
+material_override = SubResource("Mat39424a")
+mesh = SubResource("Unit")
+
+[node name="RailLamp014" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-22.56, 2.04, 9)
+scale = Vector3(0.44, 0.07, 0.44)
+material_override = SubResource("Glow7ee4e5")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Post015" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-22.56, 1, 15)
+scale = Vector3(0.49, 2, 0.51)
+material_override = SubResource("Mat39424a")
+mesh = SubResource("Unit")
+
+[node name="RailLamp016" type="MeshInstance3D" parent="Shell"]
+position = Vector3(-22.56, 2.04, 15)
+scale = Vector3(0.44, 0.07, 0.44)
+material_override = SubResource("Glow7ee4e5")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Boundary017" type="MeshInstance3D" parent="Shell"]
+position = Vector3(22.62, 0.68, 0)
+scale = Vector3(0.34, 1.36, 35)
+material_override = SubResource("Mat293a43")
+mesh = SubResource("Unit")
+
+[node name="Trim018" type="MeshInstance3D" parent="Shell"]
+position = Vector3(22.62, 1.39, 0)
+scale = Vector3(0.4, 0.08, 35)
+material_override = SubResource("Mat687683")
+mesh = SubResource("Unit")
+
+[node name="Skirting019" type="MeshInstance3D" parent="Shell"]
+position = Vector3(0, 0.62, 17.72)
+scale = Vector3(45, 1.25, 0.3)
+material_override = SubResource("Mat303c47")
+mesh = SubResource("Unit")
+
+[node name="Post020" type="MeshInstance3D" parent="Shell"]
+position = Vector3(22.56, 1, -15)
+scale = Vector3(0.49, 2, 0.51)
+material_override = SubResource("Mat39424a")
+mesh = SubResource("Unit")
+
+[node name="RailLamp021" type="MeshInstance3D" parent="Shell"]
+position = Vector3(22.56, 2.04, -15)
+scale = Vector3(0.44, 0.07, 0.44)
+material_override = SubResource("Glow7ee4e5")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Post022" type="MeshInstance3D" parent="Shell"]
+position = Vector3(22.56, 1, -9)
+scale = Vector3(0.49, 2, 0.51)
+material_override = SubResource("Mat39424a")
+mesh = SubResource("Unit")
+
+[node name="RailLamp023" type="MeshInstance3D" parent="Shell"]
+position = Vector3(22.56, 2.04, -9)
+scale = Vector3(0.44, 0.07, 0.44)
+material_override = SubResource("Glow7ee4e5")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Post024" type="MeshInstance3D" parent="Shell"]
+position = Vector3(22.56, 1, -3)
+scale = Vector3(0.49, 2, 0.51)
+material_override = SubResource("Mat39424a")
+mesh = SubResource("Unit")
+
+[node name="RailLamp025" type="MeshInstance3D" parent="Shell"]
+position = Vector3(22.56, 2.04, -3)
+scale = Vector3(0.44, 0.07, 0.44)
+material_override = SubResource("Glow7ee4e5")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Post026" type="MeshInstance3D" parent="Shell"]
+position = Vector3(22.56, 1, 3)
+scale = Vector3(0.49, 2, 0.51)
+material_override = SubResource("Mat39424a")
+mesh = SubResource("Unit")
+
+[node name="RailLamp027" type="MeshInstance3D" parent="Shell"]
+position = Vector3(22.56, 2.04, 3)
+scale = Vector3(0.44, 0.07, 0.44)
+material_override = SubResource("Glow7ee4e5")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Post028" type="MeshInstance3D" parent="Shell"]
+position = Vector3(22.56, 1, 9)
+scale = Vector3(0.49, 2, 0.51)
+material_override = SubResource("Mat39424a")
+mesh = SubResource("Unit")
+
+[node name="RailLamp029" type="MeshInstance3D" parent="Shell"]
+position = Vector3(22.56, 2.04, 9)
+scale = Vector3(0.44, 0.07, 0.44)
+material_override = SubResource("Glow7ee4e5")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Post030" type="MeshInstance3D" parent="Shell"]
+position = Vector3(22.56, 1, 15)
+scale = Vector3(0.49, 2, 0.51)
+material_override = SubResource("Mat39424a")
+mesh = SubResource("Unit")
+
+[node name="RailLamp031" type="MeshInstance3D" parent="Shell"]
+position = Vector3(22.56, 2.04, 15)
+scale = Vector3(0.44, 0.07, 0.44)
+material_override = SubResource("Glow7ee4e5")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Line03" parent="Fixtures" instance=ExtResource("stairs")]
+position = Vector3(-8, 0, 14)
+action_id = "line0"
+title = "03 线月台"
+tint = Color(1, 0.4667, 0.4431, 1)
+arrival_offset = Vector2(0, -2.6)
+metadata/mount = "StairL"
+
+[node name="Line02" parent="Fixtures" instance=ExtResource("stairs")]
+position = Vector3(8, 0, 14)
+action_id = "line1"
+title = "02 线月台"
+tint = Color(1, 0.7098, 0.3255, 1)
+arrival_offset = Vector2(0, -2.6)
+metadata/mount = "StairR"
+
+[node name="ExitA" parent="Fixtures" instance=ExtResource("exit")]
+position = Vector3(-11, 0, -15)
+action_id = "wing"
+title = "海洋实验室"
+tint = Color(1, 0.7333, 0.3412, 1)
+arrival_offset = Vector2(0, 2.7)
+metadata/mount = "ExitA"
+
+[node name="ExitB" parent="Fixtures" instance=ExtResource("exit")]
+position = Vector3(11, 0, -15)
+action_id = "wing_b"
+title = "地下资料库"
+tint = Color(0.3373, 0.902, 0.8745, 1)
+arrival_offset = Vector2(0, 2.7)
+metadata/mount = "ExitB"
+
+[node name="Supplies" type="Node3D" parent="Fixtures"]
+position = Vector3(17, 0, -10)
+script = ExtResource("fixture")
+action_id = "gear"
+title = "物资箱"
+tint = Color(1, 0.7333, 0.3412, 1)
+arrival_offset = Vector2(0, 0)
+metadata/mount = "Supplies"
+
+[node name="Base104" type="MeshInstance3D" parent="Fixtures/Supplies"]
+position = Vector3(0, 0.57, 0)
+scale = Vector3(1.5, 1.14, 1.29)
+material_override = SubResource("Mat31424d")
+mesh = SubResource("Unit")
+
+[node name="Readout105" type="MeshInstance3D" parent="Fixtures/Supplies"]
+position = Vector3(0, 1.5, -0.39)
+scale = Vector3(1, 0.39, 0.1)
+material_override = SubResource("Glowffbb57")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Beacon106" type="MeshInstance3D" parent="Fixtures/Supplies"]
+position = Vector3(0, 0.26, 0.68)
+scale = Vector3(0.77, 0.06, 0.05)
+material_override = SubResource("Glowffbb57")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Clue" type="Node3D" parent="Fixtures"]
+position = Vector3(-17, 0, 11)
+script = ExtResource("fixture")
+action_id = "note"
+title = "遗留物"
+tint = Color(0.3373, 0.902, 0.8745, 1)
+arrival_offset = Vector2(0, 0)
+metadata/mount = "Clue"
+
+[node name="Base107" type="MeshInstance3D" parent="Fixtures/Clue"]
+position = Vector3(0, 0.57, 0)
+scale = Vector3(1.5, 1.14, 1.29)
+material_override = SubResource("Mat31424d")
+mesh = SubResource("Unit")
+
+[node name="Readout108" type="MeshInstance3D" parent="Fixtures/Clue"]
+position = Vector3(0, 1.5, -0.39)
+scale = Vector3(1, 0.39, 0.1)
+material_override = SubResource("Glow56e6df")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Beacon109" type="MeshInstance3D" parent="Fixtures/Clue"]
+position = Vector3(0, 0.26, 0.68)
+scale = Vector3(0.77, 0.06, 0.05)
+material_override = SubResource("Glow56e6df")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Modules" type="Node3D" parent="."]
+
+[node name="TicketGates" parent="Modules" instance=ExtResource("ticket_gates")]
+position = Vector3(0, 0, 2.6)
+metadata/mount = "Gate"
+
+[node name="ExitLane" parent="Modules" instance=ExtResource("exit_lane")]
+position = Vector3(-4.29, 0, -3.4)
+metadata/mount = "ExitLane"
+
+[node name="EntryScan" parent="Modules" instance=ExtResource("entry_scan")]
+position = Vector3(4.29, 0, -3.4)
+metadata/mount = "EntryScan"
+
+[node name="隔墙150" parent="Obstacles" instance=ExtResource("fence")]
+position = Vector3(-15.1, 0.825, 2.6)
+scale = Vector3(14.9, 1.65, 0.52)
+metadata/span = "gate_west"
+
+[node name="隔墙151" parent="Obstacles" instance=ExtResource("fence")]
+position = Vector3(-14.585, 0.825, -3.4)
+scale = Vector3(15.89, 1.65, 0.6)
+metadata/span = "scan_west"
+
+[node name="值班亭152" type="MeshInstance3D" parent="Obstacles"]
+position = Vector3(-10.8, 1.28, 1.14)
+scale = Vector3(4.9, 2.56, 2.32)
+material_override = SubResource("Mat254653")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = false
+kind = "值班亭"
+metadata/mount = "LeftBooth"
+
+[node name="座椅171" type="MeshInstance3D" parent="Obstacles"]
+position = Vector3(-17.98, 0.32, 14)
+scale = Vector3(4.8, 0.64, 0.96)
+material_override = SubResource("Mat525760")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = false
+kind = "座椅"
+metadata/mount = "BenchL"
+
+[node name="站柱172" type="MeshInstance3D" parent="Obstacles"]
+position = Vector3(-12.89, 1.83, -8.08)
+scale = Vector3(1.16, 3.66, 1.16)
+material_override = SubResource("Mat43646d")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = false
+kind = "站柱"
+metadata/mount = "ColumnA"
+
+[node name="站柱173" type="MeshInstance3D" parent="Obstacles"]
+position = Vector3(-12.89, 1.83, 6.62)
+scale = Vector3(1.16, 3.66, 1.16)
+material_override = SubResource("Mat43646d")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = false
+kind = "站柱"
+metadata/mount = "LeftColumn"
+
+[node name="售票机174" type="MeshInstance3D" parent="Obstacles"]
+position = Vector3(-17.28, 1.06, -5.43)
+scale = Vector3(4.16, 2.12, 1.1)
+material_override = SubResource("Mat397681")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = false
+kind = "售票机"
+metadata/mount = "KioskL"
+
+[node name="Legend175" type="Label3D" parent="Markings"]
+position = Vector3(-17.3, 0.046, -4.14)
+rotation = Vector3(-1.5708, 0, 0)
+text = "自助售票"
+font = ExtResource("pixel_font")
+font_size = 80
+pixel_size = 0.0057
+modulate = Color(0.9529, 0.902, 0.8118, 1)
+outline_size = 0
+double_sided = false
+metadata/mount = "KioskL"
+
+[node name="围栏178" parent="Obstacles" instance=ExtResource("fence")]
+position = Vector3(-15, 0.53, 7)
+scale = Vector3(0.48, 1.06, 6)
+material_override = SubResource("Mat4d7380")
+kind = "围栏"
+metadata/mount = "LeftRail"
+
+[node name="座椅179" type="MeshInstance3D" parent="Obstacles"]
+position = Vector3(-18, 0.31, 7)
+scale = Vector3(3.53, 0.62, 0.9)
+material_override = SubResource("Mat445668")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = true
+kind = "座椅"
+
+[node name="座椅180" type="MeshInstance3D" parent="Obstacles"]
+position = Vector3(-3, 0.31, 15)
+scale = Vector3(3.53, 0.62, 0.9)
+material_override = SubResource("Mat445668")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = true
+kind = "座椅"
+
+[node name="座椅181" type="MeshInstance3D" parent="Obstacles"]
+position = Vector3(-16, 0.31, -14)
+scale = Vector3(3.53, 0.62, 0.9)
+material_override = SubResource("Mat445668")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = true
+kind = "座椅"
+
+[node name="Lamp182" type="OmniLight3D" parent="PowerLights"]
+position = Vector3(-4.45, 2.9, -2.3)
+light_color = Color(1, 0.72, 0.32, 1)
+light_energy = 3.7
+omni_range = 7
+metadata/mount = "ExitLane"
+
+[node name="Lamp183" type="OmniLight3D" parent="PowerLights"]
+position = Vector3(-11, 2.9, -13.3)
+light_color = Color(1, 0.7333, 0.3412, 1)
+light_energy = 4.2
+omni_range = 7
+metadata/mount = "ExitA"
+
+[node name="Lamp184" type="OmniLight3D" parent="PowerLights"]
+position = Vector3(-8, 2.9, 11.4)
+light_color = Color(1, 0.8275, 0.5922, 1)
+light_energy = 4.9
+omni_range = 7
+metadata/mount = "StairL"
+
+[node name="隔墙186" parent="Obstacles" instance=ExtResource("fence")]
+position = Vector3(15.1, 0.825, 2.6)
+scale = Vector3(14.9, 1.65, 0.52)
+metadata/span = "gate_east"
+
+[node name="隔墙187" parent="Obstacles" instance=ExtResource("fence")]
+position = Vector3(15.55, 0.825, -3.4)
+scale = Vector3(14.05, 1.65, 0.6)
+metadata/span = "scan_east"
+
+[node name="值班亭188" type="MeshInstance3D" parent="Obstacles"]
+position = Vector3(10.8, 1.28, 1.14)
+scale = Vector3(4.9, 2.56, 2.32)
+material_override = SubResource("Mat254653")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = false
+kind = "值班亭"
+metadata/mount = "RightBooth"
+
+[node name="座椅207" type="MeshInstance3D" parent="Obstacles"]
+position = Vector3(17.98, 0.32, 14)
+scale = Vector3(4.8, 0.64, 0.96)
+material_override = SubResource("Mat525760")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = false
+kind = "座椅"
+metadata/mount = "BenchR"
+
+[node name="站柱208" type="MeshInstance3D" parent="Obstacles"]
+position = Vector3(12.89, 1.83, -8.08)
+scale = Vector3(1.16, 3.66, 1.16)
+material_override = SubResource("Mat43646d")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = false
+kind = "站柱"
+metadata/mount = "ColumnB"
+
+[node name="站柱209" type="MeshInstance3D" parent="Obstacles"]
+position = Vector3(12.89, 1.83, 6.62)
+scale = Vector3(1.16, 3.66, 1.16)
+material_override = SubResource("Mat43646d")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = false
+kind = "站柱"
+metadata/mount = "RightColumn"
+
+[node name="售票机210" type="MeshInstance3D" parent="Obstacles"]
+position = Vector3(17.28, 1.06, -5.43)
+scale = Vector3(4.16, 2.12, 1.1)
+material_override = SubResource("Mat397681")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = false
+kind = "售票机"
+metadata/mount = "KioskR"
+
+[node name="Legend211" type="Label3D" parent="Markings"]
+position = Vector3(17.3, 0.046, -4.14)
+rotation = Vector3(-1.5708, 0, 0)
+text = "自助售票"
+font = ExtResource("pixel_font")
+font_size = 80
+pixel_size = 0.0057
+modulate = Color(0.9529, 0.902, 0.8118, 1)
+outline_size = 0
+double_sided = false
+metadata/mount = "KioskR"
+
+[node name="围栏214" parent="Obstacles" instance=ExtResource("fence")]
+position = Vector3(15, 0.53, 7)
+scale = Vector3(0.48, 1.06, 6)
+material_override = SubResource("Mat4d7380")
+kind = "围栏"
+metadata/mount = "RightRail"
+
+[node name="座椅215" type="MeshInstance3D" parent="Obstacles"]
+position = Vector3(18, 0.31, 7)
+scale = Vector3(3.53, 0.62, 0.9)
+material_override = SubResource("Mat445668")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = true
+kind = "座椅"
+
+[node name="座椅216" type="MeshInstance3D" parent="Obstacles"]
+position = Vector3(3, 0.31, 15)
+scale = Vector3(3.53, 0.62, 0.9)
+material_override = SubResource("Mat445668")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = true
+kind = "座椅"
+
+[node name="座椅217" type="MeshInstance3D" parent="Obstacles"]
+position = Vector3(16, 0.31, -14)
+scale = Vector3(3.53, 0.62, 0.9)
+material_override = SubResource("Mat445668")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = true
+kind = "座椅"
+
+[node name="Lamp218" type="OmniLight3D" parent="PowerLights"]
+position = Vector3(4.45, 2.9, -2.3)
+light_color = Color(0.5216, 0.9059, 0.8745, 1)
+light_energy = 3.7
+omni_range = 7
+metadata/mount = "EntryScan"
+
+[node name="Lamp219" type="OmniLight3D" parent="PowerLights"]
+position = Vector3(11, 2.9, -13.3)
+light_color = Color(0.3373, 0.902, 0.8745, 1)
+light_energy = 4.2
+omni_range = 7
+metadata/mount = "ExitB"
+
+[node name="Lamp220" type="OmniLight3D" parent="PowerLights"]
+position = Vector3(8, 2.9, 11.4)
+light_color = Color(1, 0.8275, 0.5922, 1)
+light_energy = 4.9
+omni_range = 7
+metadata/mount = "StairR"
+
+[node name="隔墙222" parent="Obstacles" instance=ExtResource("fence")]
+position = Vector3(0.195, 0.825, -3.4)
+scale = Vector3(4.27, 1.65, 0.6)
+metadata/span = "scan_center"
+
+[node name="安检台223" type="MeshInstance3D" parent="Obstacles"]
+position = Vector3(0, 0.54, -3.86)
+scale = Vector3(3.8, 1.08, 2.2)
+material_override = SubResource("Mat3d6870")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = false
+kind = "安检台"
+metadata/mount = "Screen"
+
+[node name="服务台224" type="MeshInstance3D" parent="Obstacles"]
+position = Vector3(0, 0.61, -13.88)
+scale = Vector3(7.2, 1.22, 2.51)
+material_override = SubResource("Mat334e59")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = false
+kind = "服务台"
+metadata/mount = "Desk"
+
+[node name="Fascia225" type="MeshInstance3D" parent="Shell"]
+position = Vector3(0, 2.24, -15.94)
+scale = Vector3(7.5, 2, 0.49)
+material_override = SubResource("Mat131d27")
+mesh = SubResource("Unit")
+metadata/mount = "Desk"
+
+[node name="Lintel226" type="MeshInstance3D" parent="Shell"]
+position = Vector3(0, 3.26, -15.94)
+scale = Vector3(7.5, 0.09, 0.5)
+material_override = SubResource("Glowffbb57")
+mesh = SubResource("Unit")
+cast_shadow = 0
+metadata/mount = "Desk"
+
+[node name="Legend227" type="Label3D" parent="Shell"]
+position = Vector3(0, 2.58, -15.68)
+rotation = Vector3(0, 0, 0)
+text = "问  讯  处"
+font = ExtResource("pixel_font")
+font_size = 80
+pixel_size = 0.0111
+modulate = Color(1, 0.7333, 0.3412, 1)
+outline_size = 0
+double_sided = false
+metadata/mount = "Desk"
+
+[node name="Legend228" type="Label3D" parent="Shell"]
+position = Vector3(0, 1.7, -15.68)
+rotation = Vector3(0, 0, 0)
+text = "I N F O R M A T I O N"
+font = ExtResource("pixel_font")
+font_size = 80
+pixel_size = 0.0046
+modulate = Color(0.9529, 0.902, 0.8118, 1)
+outline_size = 0
+double_sided = false
+metadata/mount = "Desk"
+
+[node name="Legend229" type="Label3D" parent="Markings"]
+position = Vector3(0, 0.046, -8.06)
+rotation = Vector3(-1.5708, 0, 0)
+text = "非  付  费  区"
+font = ExtResource("pixel_font")
+font_size = 80
+pixel_size = 0.0105
+modulate = Color(0.9529, 0.902, 0.8118, 1)
+outline_size = 0
+double_sided = false
+metadata/mount = "Outside"
+
+[node name="Legend230" type="Label3D" parent="Markings"]
+position = Vector3(0, 0.046, 9.75)
+rotation = Vector3(-1.5708, 0, 0)
+text = "付  费  区"
+font = ExtResource("pixel_font")
+font_size = 80
+pixel_size = 0.0154
+modulate = Color(0.9529, 0.902, 0.8118, 1)
+outline_size = 0
+double_sided = false
+metadata/mount = "Paid"
+
+[node name="Legend231" type="Label3D" parent="Markings"]
+position = Vector3(0, 0.046, 11.02)
+rotation = Vector3(-1.5708, 0, 0)
+text = "P A I D    A R E A"
+font = ExtResource("pixel_font")
+font_size = 80
+pixel_size = 0.0056
+modulate = Color(1, 0.7333, 0.3412, 1)
+outline_size = 0
+double_sided = false
+metadata/mount = "Paid"
+
+[node name="Stripe250" type="MeshInstance3D" parent="Markings"]
+position = Vector3(16.15, 0.013, 4)
+scale = Vector3(11.18, 0.014, 0.065)
+material_override = SubResource("Glowffbb57")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="Stripe251" type="MeshInstance3D" parent="Markings"]
+position = Vector3(15.54, 0.013, -4.09)
+scale = Vector3(12.07, 0.014, 0.065)
+material_override = SubResource("Glow56e6df")
+mesh = SubResource("Unit")
+cast_shadow = 0
+
+[node name="BendRest" type="MeshInstance3D" parent="Obstacles"]
+visible = false
+position = Vector3(-16.8, 0.32, -14)
+scale = Vector3(6.6, 0.64, 1.1)
+material_override = SubResource("Mat525760")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = false
+kind = "座椅"
+metadata/only_plan = "Corner"
+
+[node name="BendDiverter" parent="Obstacles" instance=ExtResource("fence")]
+visible = false
+position = Vector3(-13.5, 0.53, -9.1)
+scale = Vector3(6, 1.06, 0.48)
+material_override = SubResource("Mat4d7380")
+kind = "围栏"
+metadata/only_plan = "Corner"
+
+[node name="BendPillar" type="MeshInstance3D" parent="Obstacles"]
+visible = false
+position = Vector3(-11.15, 1.83, -14.5)
+scale = Vector3(1.16, 3.66, 1.16)
+material_override = SubResource("Mat43646d")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = false
+kind = "站柱"
+metadata/only_plan = "Corner"
+
+[node name="BendPillarB" type="MeshInstance3D" parent="Obstacles"]
+visible = false
+position = Vector3(-19.4, 1.83, -5.1)
+scale = Vector3(1.16, 3.66, 1.16)
+material_override = SubResource("Mat43646d")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = false
+kind = "站柱"
+metadata/only_plan = "Corner"
+
+[node name="BendSeats" type="MeshInstance3D" parent="Obstacles"]
+visible = false
+position = Vector3(-19.4, 0.32, -9.36)
+scale = Vector3(1, 0.64, 4.51)
+material_override = SubResource("Mat525760")
+mesh = SubResource("Unit")
+script = ExtResource("obstacle")
+movable = false
+kind = "座椅"
+metadata/only_plan = "Corner"
+
+[node name="BendToExit" type="Label3D" parent="Markings"]
+visible = false
+position = Vector3(-6, 0.046, -13.04)
+rotation = Vector3(-1.5708, 0, 0)
+text = "出 口  →"
+font = ExtResource("pixel_font")
+font_size = 80
+pixel_size = 0.0105
+modulate = Color(0.9529, 0.902, 0.8118, 1)
+outline_size = 0
+double_sided = false
+metadata/only_plan = "Corner"
+
+[node name="Shop" parent="Fixtures" instance=ExtResource("shop")]
+position = Vector3(-6, 0, -15.6)
+metadata/mount = "Shop"
+
+[node name="DividerAtGates" parent="Obstacles" instance=ExtResource("fence")]
+position = Vector3(-1.5, 0.825, -0.86)
+scale = Vector3(0.46, 1.65, 4.44)
+metadata/divider = 0
+
+[node name="DividerBend" parent="Obstacles" instance=ExtResource("fence")]
+visible = false
+metadata/divider = 1
+
+[node name="DividerAtScanner" parent="Obstacles" instance=ExtResource("fence")]
+visible = false
+metadata/divider = 2
+
+[node name="island_back" parent="Obstacles" instance=ExtResource("fence")]
+visible = false
+metadata/only_plan = "Island"
+metadata/span = "island_back"
+
+[node name="island_left" parent="Obstacles" instance=ExtResource("fence")]
+visible = false
+metadata/only_plan = "Island"
+metadata/span = "island_left"
+
+[node name="island_right" parent="Obstacles" instance=ExtResource("fence")]
+visible = false
+metadata/only_plan = "Island"
+metadata/span = "island_right"
+
+[node name="check_left" parent="Obstacles" instance=ExtResource("fence")]
+visible = false
+metadata/only_plan = "Island"
+metadata/span = "check_left"
+
+[node name="check_right" parent="Obstacles" instance=ExtResource("fence")]
+visible = false
+metadata/only_plan = "Island"
+metadata/span = "check_right"
+
+[node name="Plans" type="Node3D" parent="."]
+
+[node name="Through" type="Node3D" parent="Plans"]
+
+[node name="Shop" type="Marker3D" parent="Plans/Through"]
+position = Vector3(-6, 0, -15.6)
+
+[node name="Gate" type="Marker3D" parent="Plans/Through"]
+position = Vector3(0, 0, 2.6)
+
+[node name="Screen" type="Marker3D" parent="Plans/Through"]
+position = Vector3(0, 0, -3.4)
+
+[node name="ExitLane" type="Marker3D" parent="Plans/Through"]
+position = Vector3(-4.29, 0, -3.4)
+
+[node name="EntryScan" type="Marker3D" parent="Plans/Through"]
+position = Vector3(4.29, 0, -3.4)
+
+[node name="LeftBooth" type="Marker3D" parent="Plans/Through"]
+position = Vector3(-10.8, 0, 1.14)
+
+[node name="RightBooth" type="Marker3D" parent="Plans/Through"]
+position = Vector3(10.8, 0, 1.14)
+
+[node name="KioskL" type="Marker3D" parent="Plans/Through"]
+position = Vector3(-17.28, 0, -5.43)
+
+[node name="KioskR" type="Marker3D" parent="Plans/Through"]
+position = Vector3(17.28, 0, -5.43)
+
+[node name="Desk" type="Marker3D" parent="Plans/Through"]
+position = Vector3(0, 0, -13.88)
+
+[node name="Paid" type="Marker3D" parent="Plans/Through"]
+position = Vector3(0, 0, 9.75)
+
+[node name="Outside" type="Marker3D" parent="Plans/Through"]
+position = Vector3(0, 0, -8.06)
+
+[node name="LeftColumn" type="Marker3D" parent="Plans/Through"]
+position = Vector3(-12.89, 0, 6.62)
+
+[node name="RightColumn" type="Marker3D" parent="Plans/Through"]
+position = Vector3(12.89, 0, 6.62)
+
+[node name="ColumnA" type="Marker3D" parent="Plans/Through"]
+position = Vector3(-12.89, 0, -8.08)
+
+[node name="ColumnB" type="Marker3D" parent="Plans/Through"]
+position = Vector3(12.89, 0, -8.08)
+
+[node name="LeftRail" type="Marker3D" parent="Plans/Through"]
+position = Vector3(-15, 0, 7)
+
+[node name="RightRail" type="Marker3D" parent="Plans/Through"]
+position = Vector3(15, 0, 7)
+
+[node name="BenchL" type="Marker3D" parent="Plans/Through"]
+position = Vector3(-17.98, 0, 14)
+
+[node name="BenchR" type="Marker3D" parent="Plans/Through"]
+position = Vector3(17.98, 0, 14)
+
+[node name="Clue" type="Marker3D" parent="Plans/Through"]
+position = Vector3(-17, 0, 11)
+
+[node name="Supplies" type="Marker3D" parent="Plans/Through"]
+position = Vector3(17, 0, -10)
+
+[node name="StairL" type="Marker3D" parent="Plans/Through"]
+position = Vector3(-8, 0, 14)
+
+[node name="StairR" type="Marker3D" parent="Plans/Through"]
+position = Vector3(8, 0, 14)
+
+[node name="AltStairL" type="Marker3D" parent="Plans/Through"]
+position = Vector3(-12.3, 0, 13)
+
+[node name="AltStairR" type="Marker3D" parent="Plans/Through"]
+position = Vector3(12.3, 0, 13)
+
+[node name="ExitA" type="Marker3D" parent="Plans/Through"]
+position = Vector3(-11, 0, -15)
+
+[node name="ExitB" type="Marker3D" parent="Plans/Through"]
+position = Vector3(11, 0, -15)
+
+[node name="AltExitA" type="Marker3D" parent="Plans/Through"]
+position = Vector3(-20, 0, -11)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="AltExitB" type="Marker3D" parent="Plans/Through"]
+position = Vector3(20, 0, -13.5)
+rotation = Vector3(0, -1.57079633, 0)
+
+[node name="Offset" type="Node3D" parent="Plans"]
+
+[node name="Shop" type="Marker3D" parent="Plans/Offset"]
+position = Vector3(-2, 0, -15.6)
+
+[node name="Gate" type="Marker3D" parent="Plans/Offset"]
+position = Vector3(-6, 0, 4)
+
+[node name="Screen" type="Marker3D" parent="Plans/Offset"]
+position = Vector3(7, 0, -4.6)
+
+[node name="ExitLane" type="Marker3D" parent="Plans/Offset"]
+position = Vector3(2.71, 0, -4.6)
+
+[node name="EntryScan" type="Marker3D" parent="Plans/Offset"]
+position = Vector3(11.29, 0, -4.6)
+
+[node name="LeftBooth" type="Marker3D" parent="Plans/Offset"]
+position = Vector3(-16.8, 0, 2.54)
+
+[node name="RightBooth" type="Marker3D" parent="Plans/Offset"]
+position = Vector3(4.8, 0, 2.54)
+
+[node name="KioskL" type="Marker3D" parent="Plans/Offset"]
+position = Vector3(-17, 0, -6.5)
+
+[node name="KioskR" type="Marker3D" parent="Plans/Offset"]
+position = Vector3(-11, 0, -6.5)
+
+[node name="Desk" type="Marker3D" parent="Plans/Offset"]
+position = Vector3(-8, 0, -14)
+
+[node name="Paid" type="Marker3D" parent="Plans/Offset"]
+position = Vector3(6, 0, 11)
+
+[node name="Outside" type="Marker3D" parent="Plans/Offset"]
+position = Vector3(6, 0, -10.8)
+
+[node name="LeftColumn" type="Marker3D" parent="Plans/Offset"]
+position = Vector3(-19.3, 0, 6.8)
+
+[node name="RightColumn" type="Marker3D" parent="Plans/Offset"]
+position = Vector3(6, 0, 7)
+
+[node name="ColumnA" type="Marker3D" parent="Plans/Offset"]
+position = Vector3(-4, 0, -8.5)
+
+[node name="ColumnB" type="Marker3D" parent="Plans/Offset"]
+position = Vector3(16.8, 0, -10.7)
+
+[node name="LeftRail" type="Marker3D" parent="Plans/Offset"]
+position = Vector3(-18, 0, 9.6)
+
+[node name="RightRail" type="Marker3D" parent="Plans/Offset"]
+position = Vector3(12, 0, 9)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="BenchL" type="Marker3D" parent="Plans/Offset"]
+position = Vector3(-6, 0, 15)
+
+[node name="BenchR" type="Marker3D" parent="Plans/Offset"]
+position = Vector3(16, 0, 15)
+
+[node name="Clue" type="Marker3D" parent="Plans/Offset"]
+position = Vector3(-19, 0, 14)
+
+[node name="Supplies" type="Marker3D" parent="Plans/Offset"]
+position = Vector3(-13, 0, -11)
+
+[node name="StairL" type="Marker3D" parent="Plans/Offset"]
+position = Vector3(-12.9, 0, 14)
+
+[node name="StairR" type="Marker3D" parent="Plans/Offset"]
+position = Vector3(19, 0, 10.5)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="AltStairL" type="Marker3D" parent="Plans/Offset"]
+position = Vector3(-1, 0, 14)
+
+[node name="AltStairR" type="Marker3D" parent="Plans/Offset"]
+position = Vector3(11, 0, 14)
+
+[node name="ExitA" type="Marker3D" parent="Plans/Offset"]
+position = Vector3(-20, 0, -12)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="ExitB" type="Marker3D" parent="Plans/Offset"]
+position = Vector3(8, 0, -15)
+
+[node name="AltExitA" type="Marker3D" parent="Plans/Offset"]
+position = Vector3(-16, 0, -15)
+
+[node name="AltExitB" type="Marker3D" parent="Plans/Offset"]
+position = Vector3(20, 0, -8)
+rotation = Vector3(0, -1.57079633, 0)
+
+[node name="Fork" type="Node3D" parent="Plans"]
+
+[node name="Shop" type="Marker3D" parent="Plans/Fork"]
+position = Vector3(5.5, 0, -15.5)
+
+[node name="Gate" type="Marker3D" parent="Plans/Fork"]
+position = Vector3(1, 0, 2)
+
+[node name="Screen" type="Marker3D" parent="Plans/Fork"]
+position = Vector3(0, 0, -4.4)
+
+[node name="ExitLane" type="Marker3D" parent="Plans/Fork"]
+position = Vector3(-11.5, 0, -4.4)
+
+[node name="EntryScan" type="Marker3D" parent="Plans/Fork"]
+position = Vector3(11.5, 0, -4.4)
+
+[node name="LeftBooth" type="Marker3D" parent="Plans/Fork"]
+position = Vector3(-9.8, 0, 0.54)
+
+[node name="RightBooth" type="Marker3D" parent="Plans/Fork"]
+position = Vector3(11.8, 0, 0.54)
+
+[node name="KioskL" type="Marker3D" parent="Plans/Fork"]
+position = Vector3(-5.8, 0, -7.2)
+
+[node name="KioskR" type="Marker3D" parent="Plans/Fork"]
+position = Vector3(5.8, 0, -7.2)
+
+[node name="Desk" type="Marker3D" parent="Plans/Fork"]
+position = Vector3(0, 0, -14)
+
+[node name="Paid" type="Marker3D" parent="Plans/Fork"]
+position = Vector3(-8, 0, 9.7)
+
+[node name="Outside" type="Marker3D" parent="Plans/Fork"]
+position = Vector3(0, 0, -10)
+
+[node name="LeftColumn" type="Marker3D" parent="Plans/Fork"]
+position = Vector3(-15, 0, 6)
+
+[node name="RightColumn" type="Marker3D" parent="Plans/Fork"]
+position = Vector3(13.5, 0, 8)
+
+[node name="ColumnA" type="Marker3D" parent="Plans/Fork"]
+position = Vector3(-17, 0, -8)
+
+[node name="ColumnB" type="Marker3D" parent="Plans/Fork"]
+position = Vector3(17, 0, -8)
+
+[node name="LeftRail" type="Marker3D" parent="Plans/Fork"]
+position = Vector3(-15, 0, 4.65)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="RightRail" type="Marker3D" parent="Plans/Fork"]
+position = Vector3(15, 0, 5)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="BenchL" type="Marker3D" parent="Plans/Fork"]
+position = Vector3(-9, 0, 14.8)
+
+[node name="BenchR" type="Marker3D" parent="Plans/Fork"]
+position = Vector3(9, 0, 14.8)
+
+[node name="Clue" type="Marker3D" parent="Plans/Fork"]
+position = Vector3(8, 0, 10.8)
+
+[node name="Supplies" type="Marker3D" parent="Plans/Fork"]
+position = Vector3(-15, 0, -12.6)
+
+[node name="StairL" type="Marker3D" parent="Plans/Fork"]
+position = Vector3(-19.4, 0, 10)
+rotation = Vector3(0, -1.57079633, 0)
+
+[node name="StairR" type="Marker3D" parent="Plans/Fork"]
+position = Vector3(19.4, 0, 11)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="AltStairL" type="Marker3D" parent="Plans/Fork"]
+position = Vector3(-2.7, 0, 14)
+
+[node name="AltStairR" type="Marker3D" parent="Plans/Fork"]
+position = Vector3(14, 0, 13.7)
+
+[node name="ExitA" type="Marker3D" parent="Plans/Fork"]
+position = Vector3(-9, 0, -15)
+
+[node name="ExitB" type="Marker3D" parent="Plans/Fork"]
+position = Vector3(10, 0, -15)
+
+[node name="AltExitA" type="Marker3D" parent="Plans/Fork"]
+position = Vector3(-20, 0, -12.6)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="AltExitB" type="Marker3D" parent="Plans/Fork"]
+position = Vector3(20, 0, -12.6)
+rotation = Vector3(0, -1.57079633, 0)
+
+[node name="Corner" type="Node3D" parent="Plans"]
+
+[node name="Shop" type="Marker3D" parent="Plans/Corner"]
+position = Vector3(14, 0, -6)
+
+[node name="Gate" type="Marker3D" parent="Plans/Corner"]
+position = Vector3(-8, 0, 4.5)
+
+[node name="Screen" type="Marker3D" parent="Plans/Corner"]
+position = Vector3(1, 0, -8.75)
+rotation = Vector3(0, -1.57079633, 0)
+
+[node name="ExitLane" type="Marker3D" parent="Plans/Corner"]
+position = Vector3(1, 0, -13.04)
+rotation = Vector3(0, -1.57079633, 0)
+
+[node name="EntryScan" type="Marker3D" parent="Plans/Corner"]
+position = Vector3(1, 0, -4.46)
+rotation = Vector3(0, -1.57079633, 0)
+
+[node name="LeftBooth" type="Marker3D" parent="Plans/Corner"]
+position = Vector3(-18.8, 0, 3.04)
+
+[node name="RightBooth" type="Marker3D" parent="Plans/Corner"]
+position = Vector3(12, 0, 3.04)
+
+[node name="KioskL" type="Marker3D" parent="Plans/Corner"]
+position = Vector3(9.52, 0, 0.89)
+rotation = Vector3(0, 3.14159265, 0)
+
+[node name="KioskR" type="Marker3D" parent="Plans/Corner"]
+position = Vector3(15.9, 0, 1)
+rotation = Vector3(0, 3.14159265, 0)
+
+[node name="Desk" type="Marker3D" parent="Plans/Corner"]
+position = Vector3(14.6, 0, -14.4)
+
+[node name="Paid" type="Marker3D" parent="Plans/Corner"]
+position = Vector3(8, 0, 10.5)
+
+[node name="Outside" type="Marker3D" parent="Plans/Corner"]
+position = Vector3(10.6, 0, -7.1)
+
+[node name="LeftColumn" type="Marker3D" parent="Plans/Corner"]
+position = Vector3(-13.4, 0, -5)
+
+[node name="RightColumn" type="Marker3D" parent="Plans/Corner"]
+position = Vector3(12.7, 0, 11.4)
+
+[node name="ColumnA" type="Marker3D" parent="Plans/Corner"]
+position = Vector3(9.6, 0, -11)
+
+[node name="ColumnB" type="Marker3D" parent="Plans/Corner"]
+position = Vector3(16.7, 0, -3.3)
+
+[node name="LeftRail" type="Marker3D" parent="Plans/Corner"]
+position = Vector3(-16, 0, -3)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="RightRail" type="Marker3D" parent="Plans/Corner"]
+position = Vector3(7, 0, 7)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="BenchL" type="Marker3D" parent="Plans/Corner"]
+position = Vector3(-18.7, 0, 14.8)
+
+[node name="BenchR" type="Marker3D" parent="Plans/Corner"]
+position = Vector3(9, 0, 15.2)
+
+[node name="Clue" type="Marker3D" parent="Plans/Corner"]
+position = Vector3(15, 0, 14.6)
+
+[node name="Supplies" type="Marker3D" parent="Plans/Corner"]
+position = Vector3(13, 0, -10.5)
+
+[node name="StairL" type="Marker3D" parent="Plans/Corner"]
+position = Vector3(-12, 0, 14)
+
+[node name="StairR" type="Marker3D" parent="Plans/Corner"]
+position = Vector3(3.8, 0, 14)
+
+[node name="AltStairL" type="Marker3D" parent="Plans/Corner"]
+position = Vector3(-4, 0, 14)
+
+[node name="AltStairR" type="Marker3D" parent="Plans/Corner"]
+position = Vector3(19, 0, 10.5)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="ExitA" type="Marker3D" parent="Plans/Corner"]
+position = Vector3(7.7, 0, -15)
+
+[node name="ExitB" type="Marker3D" parent="Plans/Corner"]
+position = Vector3(20, 0, -6)
+rotation = Vector3(0, -1.57079633, 0)
+
+[node name="AltExitA" type="Marker3D" parent="Plans/Corner"]
+position = Vector3(7.7, 0, -15)
+
+[node name="AltExitB" type="Marker3D" parent="Plans/Corner"]
+position = Vector3(20, 0, -11)
+rotation = Vector3(0, -1.57079633, 0)
+
+[node name="Island" type="Node3D" parent="Plans"]
+
+[node name="Shop" type="Marker3D" parent="Plans/Island"]
+position = Vector3(13, 0, -12)
+
+[node name="Gate" type="Marker3D" parent="Plans/Island"]
+position = Vector3(0, 0, -3)
+
+[node name="Screen" type="Marker3D" parent="Plans/Island"]
+position = Vector3(0, 0, -9)
+
+[node name="ExitLane" type="Marker3D" parent="Plans/Island"]
+position = Vector3(-4.29, 0, -9)
+
+[node name="EntryScan" type="Marker3D" parent="Plans/Island"]
+position = Vector3(4.29, 0, -9)
+
+[node name="LeftBooth" type="Marker3D" parent="Plans/Island"]
+position = Vector3(-11.8, 0, -4.5)
+
+[node name="RightBooth" type="Marker3D" parent="Plans/Island"]
+position = Vector3(11.8, 0, -4.5)
+
+[node name="KioskL" type="Marker3D" parent="Plans/Island"]
+position = Vector3(-18, 0, -6)
+
+[node name="KioskR" type="Marker3D" parent="Plans/Island"]
+position = Vector3(18, 0, -6)
+
+[node name="Desk" type="Marker3D" parent="Plans/Island"]
+position = Vector3(0, 0, 14.5)
+rotation = Vector3(0, 3.14159266, 0)
+
+[node name="Paid" type="Marker3D" parent="Plans/Island"]
+position = Vector3(0, 0, 4.6)
+
+[node name="Outside" type="Marker3D" parent="Plans/Island"]
+position = Vector3(-12, 0, -12)
+
+[node name="LeftColumn" type="Marker3D" parent="Plans/Island"]
+position = Vector3(-11, 0, 0)
+
+[node name="RightColumn" type="Marker3D" parent="Plans/Island"]
+position = Vector3(11, 0, 0)
+
+[node name="ColumnA" type="Marker3D" parent="Plans/Island"]
+position = Vector3(-18.4, 0, 5)
+
+[node name="ColumnB" type="Marker3D" parent="Plans/Island"]
+position = Vector3(18.4, 0, 5)
+
+[node name="LeftRail" type="Marker3D" parent="Plans/Island"]
+position = Vector3(-11, 0, 10.5)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="RightRail" type="Marker3D" parent="Plans/Island"]
+position = Vector3(11, 0, 10.5)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="BenchL" type="Marker3D" parent="Plans/Island"]
+position = Vector3(-18.6, 0, -0.5)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="BenchR" type="Marker3D" parent="Plans/Island"]
+position = Vector3(18.6, 0, -0.5)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="Clue" type="Marker3D" parent="Plans/Island"]
+position = Vector3(-11.8, 0, 6.7)
+
+[node name="Supplies" type="Marker3D" parent="Plans/Island"]
+position = Vector3(-18, 0, -12)
+
+[node name="StairL" type="Marker3D" parent="Plans/Island"]
+position = Vector3(-6.8, 0, 5.5)
+
+[node name="StairR" type="Marker3D" parent="Plans/Island"]
+position = Vector3(6.8, 0, 5.5)
+
+[node name="AltStairL" type="Marker3D" parent="Plans/Island"]
+position = Vector3(-8.7, 0, 5.6)
+rotation = Vector3(0, -1.57079633, 0)
+
+[node name="AltStairR" type="Marker3D" parent="Plans/Island"]
+position = Vector3(8.7, 0, 5.6)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="ExitA" type="Marker3D" parent="Plans/Island"]
+position = Vector3(-11, 0, 15)
+rotation = Vector3(0, 3.14159266, 0)
+
+[node name="ExitB" type="Marker3D" parent="Plans/Island"]
+position = Vector3(17, 0, -15)
+
+[node name="AltExitA" type="Marker3D" parent="Plans/Island"]
+position = Vector3(-20, 0, 11)
+rotation = Vector3(0, 1.57079633, 0)
+
+[node name="AltExitB" type="Marker3D" parent="Plans/Island"]
+position = Vector3(20, 0, -12)
+rotation = Vector3(0, -1.57079633, 0)
+
+[node name="BackLeft" type="Marker3D" parent="Plans/Island"]
+position = Vector3(-14, 0, 9)
+
+[node name="BackRight" type="Marker3D" parent="Plans/Island"]
+position = Vector3(14, 0, 9)
+
+[node name="CheckRight" type="Marker3D" parent="Plans/Island"]
+position = Vector3(9, 0, -9)

@@ -1,0 +1,277 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/carriage_door.tscn" id="Door"]
+
+[sub_resource type="BoxMesh" id="Unit"]
+
+[sub_resource type="StandardMaterial3D" id="Shell"]
+albedo_color = Color(0.192, 0.322, 0.408, 1)
+
+[sub_resource type="StandardMaterial3D" id="Gasket"]
+albedo_color = Color(0.063, 0.129, 0.176, 1)
+
+[sub_resource type="StandardMaterial3D" id="Alloy"]
+albedo_color = Color(0.569, 0.675, 0.714, 1)
+
+[sub_resource type="StandardMaterial3D" id="Light"]
+shading_mode = 0
+albedo_color = Color(0.678, 0.914, 0.91, 1)
+
+[sub_resource type="StandardMaterial3D" id="Stripe"]
+albedo_color = Color(0.937, 0.686, 0.314, 1)
+
+[sub_resource type="StandardMaterial3D" id="Preview"]
+shading_mode = 0
+albedo_color = Color(0.055, 0.149, 0.224, 1)
+
+[sub_resource type="QuadMesh" id="Glass"]
+size = Vector2(48, 3.2)
+
+[node name="WindowWall" type="Node3D"]
+
+
+[node name="Panels" type="Node3D" parent="."]
+
+[node name="LowerA" type="MeshInstance3D" parent="Panels"]
+transform = Transform3D(10.4, 0, 0, 0, 1.48, 0, 0, 0, 0.36, -18.8, 0.71, 0)
+material_override = SubResource("Shell")
+mesh = SubResource("Unit")
+
+[node name="StripeA" type="MeshInstance3D" parent="Panels"]
+transform = Transform3D(10.4, 0, 0, 0, 0.16, 0, 0, 0, 0.07, -18.8, 1.11, 0.2)
+material_override = SubResource("Stripe")
+mesh = SubResource("Unit")
+
+[node name="SillA" type="MeshInstance3D" parent="Panels"]
+transform = Transform3D(10.4, 0, 0, 0, 0.12, 0, 0, 0, 0.51, -18.8, 1.5, 0)
+material_override = SubResource("Alloy")
+mesh = SubResource("Unit")
+
+[node name="LowerB" type="MeshInstance3D" parent="Panels"]
+transform = Transform3D(8.8, 0, 0, 0, 1.48, 0, 0, 0, 0.36, -6, 0.71, 0)
+material_override = SubResource("Shell")
+mesh = SubResource("Unit")
+
+[node name="StripeB" type="MeshInstance3D" parent="Panels"]
+transform = Transform3D(8.8, 0, 0, 0, 0.16, 0, 0, 0, 0.07, -6, 1.11, 0.2)
+material_override = SubResource("Stripe")
+mesh = SubResource("Unit")
+
+[node name="SillB" type="MeshInstance3D" parent="Panels"]
+transform = Transform3D(8.8, 0, 0, 0, 0.12, 0, 0, 0, 0.51, -6, 1.5, 0)
+material_override = SubResource("Alloy")
+mesh = SubResource("Unit")
+
+[node name="LowerC" type="MeshInstance3D" parent="Panels"]
+transform = Transform3D(8.8, 0, 0, 0, 1.48, 0, 0, 0, 0.36, 6, 0.71, 0)
+material_override = SubResource("Shell")
+mesh = SubResource("Unit")
+
+[node name="StripeC" type="MeshInstance3D" parent="Panels"]
+transform = Transform3D(8.8, 0, 0, 0, 0.16, 0, 0, 0, 0.07, 6, 1.11, 0.2)
+material_override = SubResource("Stripe")
+mesh = SubResource("Unit")
+
+[node name="SillC" type="MeshInstance3D" parent="Panels"]
+transform = Transform3D(8.8, 0, 0, 0, 0.12, 0, 0, 0, 0.51, 6, 1.5, 0)
+material_override = SubResource("Alloy")
+mesh = SubResource("Unit")
+
+[node name="LowerD" type="MeshInstance3D" parent="Panels"]
+transform = Transform3D(10.4, 0, 0, 0, 1.48, 0, 0, 0, 0.36, 18.8, 0.71, 0)
+material_override = SubResource("Shell")
+mesh = SubResource("Unit")
+
+[node name="StripeD" type="MeshInstance3D" parent="Panels"]
+transform = Transform3D(10.4, 0, 0, 0, 0.16, 0, 0, 0, 0.07, 18.8, 1.11, 0.2)
+material_override = SubResource("Stripe")
+mesh = SubResource("Unit")
+
+[node name="SillD" type="MeshInstance3D" parent="Panels"]
+transform = Transform3D(10.4, 0, 0, 0, 0.12, 0, 0, 0, 0.51, 18.8, 1.5, 0)
+material_override = SubResource("Alloy")
+mesh = SubResource("Unit")
+
+[node name="Doors" type="Node3D" parent="."]
+
+[node name="A" parent="Doors" instance=ExtResource("Door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 0)
+
+[node name="B" parent="Doors" instance=ExtResource("Door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="C" parent="Doors" instance=ExtResource("Door")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 0)
+
+[node name="Windows" type="Node3D" parent="."]
+
+[node name="Panorama" type="MeshInstance3D" parent="Windows"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.07, 0)
+cast_shadow = 0
+material_override = SubResource("Preview")
+mesh = SubResource("Glass")
+
+[node name="BottomSeal0" type="MeshInstance3D" parent="Windows"]
+transform = Transform3D(10.4, 0, 0, 0, 0.16, 0, 0, 0, 0.19, -18.8, 1.63, 0.1)
+material_override = SubResource("Gasket")
+mesh = SubResource("Unit")
+
+[node name="BottomSeal1" type="MeshInstance3D" parent="Windows"]
+transform = Transform3D(8.8, 0, 0, 0, 0.16, 0, 0, 0, 0.19, -6, 1.63, 0.1)
+material_override = SubResource("Gasket")
+mesh = SubResource("Unit")
+
+[node name="BottomSeal2" type="MeshInstance3D" parent="Windows"]
+transform = Transform3D(8.8, 0, 0, 0, 0.16, 0, 0, 0, 0.19, 6, 1.63, 0.1)
+material_override = SubResource("Gasket")
+mesh = SubResource("Unit")
+
+[node name="BottomSeal3" type="MeshInstance3D" parent="Windows"]
+transform = Transform3D(10.4, 0, 0, 0, 0.16, 0, 0, 0, 0.19, 18.8, 1.63, 0.1)
+material_override = SubResource("Gasket")
+mesh = SubResource("Unit")
+
+[node name="TopSeal" type="MeshInstance3D" parent="Windows"]
+transform = Transform3D(48, 0, 0, 0, 0.16, 0, 0, 0, 0.22, 0, 4.51, 0.1)
+material_override = SubResource("Gasket")
+mesh = SubResource("Unit")
+
+[node name="Header" type="MeshInstance3D" parent="Windows"]
+transform = Transform3D(48, 0, 0, 0, 0.48, 0, 0, 0, 0.44, 0, 4.8, 0)
+material_override = SubResource("Shell")
+mesh = SubResource("Unit")
+
+[node name="StripLight" type="MeshInstance3D" parent="Windows"]
+transform = Transform3D(47.92, 0, 0, 0, 0.07, 0, 0, 0, 0.05, 0, 4.8, 0.235)
+material_override = SubResource("Light")
+mesh = SubResource("Unit")
+
+[node name="Mullion0" type="MeshInstance3D" parent="Windows"]
+transform = Transform3D(0.23, 0, 0, 0, 2.95, 0, 0, 0, 0.32, -18, 3.04, 0.07)
+material_override = SubResource("Gasket")
+mesh = SubResource("Unit")
+
+[node name="Trim0" type="MeshInstance3D" parent="Windows"]
+transform = Transform3D(0.12, 0, 0, 0, 2.94, 0, 0, 0, 0.05, -18, 3.05, 0.245)
+material_override = SubResource("Shell")
+mesh = SubResource("Unit")
+
+[node name="DoorPost1" type="MeshInstance3D" parent="Windows"]
+transform = Transform3D(0.54, 0, 0, 0, 2.95, 0, 0, 0, 0.36, -22.12, 3.06, 0.05)
+material_override = SubResource("Shell")
+mesh = SubResource("Unit")
+
+[node name="Seal1" type="MeshInstance3D" parent="Windows"]
+transform = Transform3D(0.13, 0, 0, 0, 2.95, 0, 0, 0, 0.27, -21.81, 3.06, 0.04)
+material_override = SubResource("Gasket")
+mesh = SubResource("Unit")
+
+[node name="DoorJoin0" type="MeshInstance3D" parent="Windows"]
+transform = Transform3D(0.145, 0, 0, 0, 2.95, 0, 0, 0, 0.32, -24, 3.04, 0.07)
+material_override = SubResource("Gasket")
+mesh = SubResource("Unit")
+
+[node name="Mullion1" type="MeshInstance3D" parent="Windows"]
+transform = Transform3D(0.23, 0, 0, 0, 2.95, 0, 0, 0, 0.32, -6, 3.04, 0.07)
+material_override = SubResource("Gasket")
+mesh = SubResource("Unit")
+
+[node name="Trim1" type="MeshInstance3D" parent="Windows"]
+transform = Transform3D(0.12, 0, 0, 0, 2.94, 0, 0, 0, 0.05, -6, 3.05, 0.245)
+material_override = SubResource("Shell")
+mesh = SubResource("Unit")
+
+[node name="DoorPost2" type="MeshInstance3D" parent="Windows"]
+transform = Transform3D(0.54, 0, 0, 0, 2.95, 0, 0, 0, 0.36, -13.879999999999999, 3.06, 0.05)
+material_override = SubResource("Shell")
+mesh = SubResource("Unit")
+
+[node name="Seal2" type="MeshInstance3D" parent="Windows"]
+transform = Transform3D(0.13, 0, 0, 0, 2.95, 0, 0, 0, 0.27, -14.19, 3.06, 0.04)
+material_override = SubResource("Gasket")
+mesh = SubResource("Unit")
+
+[node name="DoorPost3" type="MeshInstance3D" parent="Windows"]
+transform = Transform3D(0.54, 0, 0, 0, 2.95, 0, 0, 0, 0.36, -10.120000000000001, 3.06, 0.05)
+material_override = SubResource("Shell")
+mesh = SubResource("Unit")
+
+[node name="Seal3" type="MeshInstance3D" parent="Windows"]
+transform = Transform3D(0.13, 0, 0, 0, 2.95, 0, 0, 0, 0.27, -9.81, 3.06, 0.04)
+material_override = SubResource("Gasket")
+mesh = SubResource("Unit")
+
+[node name="Mullion2" type="MeshInstance3D" parent="Windows"]
+transform = Transform3D(0.23, 0, 0, 0, 2.95, 0, 0, 0, 0.32, 6, 3.04, 0.07)
+material_override = SubResource("Gasket")
+mesh = SubResource("Unit")
+
+[node name="Trim2" type="MeshInstance3D" parent="Windows"]
+transform = Transform3D(0.12, 0, 0, 0, 2.94, 0, 0, 0, 0.05, 6, 3.05, 0.245)
+material_override = SubResource("Shell")
+mesh = SubResource("Unit")
+
+[node name="DoorPost4" type="MeshInstance3D" parent="Windows"]
+transform = Transform3D(0.54, 0, 0, 0, 2.95, 0, 0, 0, 0.36, -1.88, 3.06, 0.05)
+material_override = SubResource("Shell")
+mesh = SubResource("Unit")
+
+[node name="Seal4" type="MeshInstance3D" parent="Windows"]
+transform = Transform3D(0.13, 0, 0, 0, 2.95, 0, 0, 0, 0.27, -2.19, 3.06, 0.04)
+material_override = SubResource("Gasket")
+mesh = SubResource("Unit")
+
+[node name="DoorPost5" type="MeshInstance3D" parent="Windows"]
+transform = Transform3D(0.54, 0, 0, 0, 2.95, 0, 0, 0, 0.36, 1.88, 3.06, 0.05)
+material_override = SubResource("Shell")
+mesh = SubResource("Unit")
+
+[node name="Seal5" type="MeshInstance3D" parent="Windows"]
+transform = Transform3D(0.13, 0, 0, 0, 2.95, 0, 0, 0, 0.27, 2.19, 3.06, 0.04)
+material_override = SubResource("Gasket")
+mesh = SubResource("Unit")
+
+[node name="Mullion3" type="MeshInstance3D" parent="Windows"]
+transform = Transform3D(0.23, 0, 0, 0, 2.95, 0, 0, 0, 0.32, 18, 3.04, 0.07)
+material_override = SubResource("Gasket")
+mesh = SubResource("Unit")
+
+[node name="Trim3" type="MeshInstance3D" parent="Windows"]
+transform = Transform3D(0.12, 0, 0, 0, 2.94, 0, 0, 0, 0.05, 18, 3.05, 0.245)
+material_override = SubResource("Shell")
+mesh = SubResource("Unit")
+
+[node name="DoorPost6" type="MeshInstance3D" parent="Windows"]
+transform = Transform3D(0.54, 0, 0, 0, 2.95, 0, 0, 0, 0.36, 10.120000000000001, 3.06, 0.05)
+material_override = SubResource("Shell")
+mesh = SubResource("Unit")
+
+[node name="Seal6" type="MeshInstance3D" parent="Windows"]
+transform = Transform3D(0.13, 0, 0, 0, 2.95, 0, 0, 0, 0.27, 9.81, 3.06, 0.04)
+material_override = SubResource("Gasket")
+mesh = SubResource("Unit")
+
+[node name="DoorPost7" type="MeshInstance3D" parent="Windows"]
+transform = Transform3D(0.54, 0, 0, 0, 2.95, 0, 0, 0, 0.36, 13.879999999999999, 3.06, 0.05)
+material_override = SubResource("Shell")
+mesh = SubResource("Unit")
+
+[node name="Seal7" type="MeshInstance3D" parent="Windows"]
+transform = Transform3D(0.13, 0, 0, 0, 2.95, 0, 0, 0, 0.27, 14.19, 3.06, 0.04)
+material_override = SubResource("Gasket")
+mesh = SubResource("Unit")
+
+[node name="DoorPost8" type="MeshInstance3D" parent="Windows"]
+transform = Transform3D(0.54, 0, 0, 0, 2.95, 0, 0, 0, 0.36, 22.12, 3.06, 0.05)
+material_override = SubResource("Shell")
+mesh = SubResource("Unit")
+
+[node name="Seal8" type="MeshInstance3D" parent="Windows"]
+transform = Transform3D(0.13, 0, 0, 0, 2.95, 0, 0, 0, 0.27, 21.81, 3.06, 0.04)
+material_override = SubResource("Gasket")
+mesh = SubResource("Unit")
+
+[node name="DoorJoin4" type="MeshInstance3D" parent="Windows"]
+transform = Transform3D(0.145, 0, 0, 0, 2.95, 0, 0, 0, 0.32, 24, 3.04, 0.07)
+material_override = SubResource("Gasket")
+mesh = SubResource("Unit")

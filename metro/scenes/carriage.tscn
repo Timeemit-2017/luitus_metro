@@ -1,0 +1,878 @@
+[gd_scene format=3]
+
+[ext_resource type="FontFile" path="res://fonts/fusion-pixel-12px-proportional-zh_hans.ttf" id="pixel_font"]
+[ext_resource type="Script" path="res://scenes/room.gd" id="1_qgsah"]
+[ext_resource type="Script" path="res://scenes/fixture.gd" id="2_0hufx"]
+
+[ext_resource type="PackedScene" path="res://scenes/carriage_wall.tscn" id="wall"]
+[ext_resource type="Script" path="res://scenes/carriage_windows.gd" id="windows"]
+
+[ext_resource type="PackedScene" path="res://look/CarInside.tscn" id="CarInside"]
+
+[sub_resource type="Environment" id="TunnelLight"]
+background_mode = 1
+background_color = Color(0.02, 0.05, 0.09, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.68, 0.82, 0.95, 1)
+ambient_light_energy = 0.84
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3psxm"]
+shading_mode = 0
+albedo_color = Color(1, 0.75686276, 0.38431373, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_u7qrw"]
+
+[sub_resource type="TorusMesh" id="TorusMesh_ofbnf"]
+inner_radius = 1.48
+outer_radius = 1.55
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_o7dyv"]
+albedo_color = Color(0.21568628, 0.38431373, 0.47058824, 1)
+roughness = 0.59
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kn061"]
+albedo_color = Color(0.2509804, 0.47058824, 0.58431375, 1)
+roughness = 0.59
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_h4h4d"]
+albedo_color = Color(0.0627451, 0.10980392, 0.16470589, 1)
+roughness = 0.59
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vm0p1"]
+shading_mode = 0
+albedo_color = Color(0.28627452, 0.90588236, 0.7882353, 1)
+
+[sub_resource type="TorusMesh" id="TorusMesh_t1w3f"]
+inner_radius = 1.48
+outer_radius = 1.55
+
+[sub_resource type="TorusMesh" id="TorusMesh_dl5rs"]
+inner_radius = 1.48
+outer_radius = 1.55
+
+[sub_resource type="TorusMesh" id="TorusMesh_n3ymd"]
+inner_radius = 1.48
+outer_radius = 1.55
+
+[sub_resource type="TorusMesh" id="TorusMesh_2pj1f"]
+inner_radius = 1.48
+outer_radius = 1.55
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y7nvi"]
+albedo_color = Color(0.9647059, 0.77254903, 0.44705883, 1)
+roughness = 0.59
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_y3c8a"]
+top_radius = 0.075
+bottom_radius = 0.075
+height = 3.82
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_o4s3o"]
+top_radius = 0.075
+bottom_radius = 0.075
+height = 3.82
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_ws4du"]
+top_radius = 0.075
+bottom_radius = 0.075
+height = 3.82
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_mv5c6"]
+top_radius = 0.075
+bottom_radius = 0.075
+height = 3.82
+radial_segments = 12
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_25qnm"]
+albedo_color = Color(0.16862746, 0.28235295, 0.3529412, 1)
+roughness = 0.59
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mgiie"]
+shading_mode = 0
+albedo_color = Color(0.7019608, 1, 0.9372549, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ekqwn"]
+albedo_color = Color(1, 0.7137255, 0.27058825, 1)
+roughness = 0.59
+
+[node name="Carriage" type="Node3D" unique_id=773144664]
+script = ExtResource("1_qgsah")
+area = 4
+bounds = Vector2(15.4, 3.22)
+
+[node name="Fixtures" type="Node3D" parent="." unique_id=888226837]
+
+[node name="WaitSeat" type="Node3D" parent="Fixtures" unique_id=490233178]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -3.18)
+script = ExtResource("2_0hufx")
+action_id = "wait"
+title = "车厢座椅"
+tint = Color(1, 0.75686276, 0.38431373, 1)
+metadata/_edit_group_ = true
+
+[node name="Part_01" type="MeshInstance3D" parent="Fixtures/WaitSeat" unique_id=89425743]
+transform = Transform3D(1.92, 0, 0, 0, 0.1, 0, 0, 0, 1.15, 0, 0.5, -0.78)
+material_override = SubResource("StandardMaterial3D_3psxm")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_02" type="MeshInstance3D" parent="Fixtures/WaitSeat" unique_id=1753208397]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.095, 0)
+material_override = SubResource("StandardMaterial3D_3psxm")
+mesh = SubResource("TorusMesh_ofbnf")
+
+[node name="Part_03" type="MeshInstance3D" parent="Fixtures/WaitSeat" unique_id=2085848755]
+transform = Transform3D(1.94, 0, 0, 0, 0.45, 0, 0, 0, 1.21, 0, 0.17, -0.91999984)
+material_override = SubResource("StandardMaterial3D_o7dyv")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_04" type="MeshInstance3D" parent="Fixtures/WaitSeat" unique_id=484536431]
+transform = Transform3D(1.94, 0, 0, 0, 1.16, 0, 0, 0, 0.32, 0, 0.97, -1.4399998)
+material_override = SubResource("StandardMaterial3D_kn061")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Equipment" type="Node3D" parent="Fixtures" unique_id=1678720798]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, 1.8)
+script = ExtResource("2_0hufx")
+action_id = "pack"
+title = "整理台"
+metadata/_edit_group_ = true
+
+[node name="Part_01" type="MeshInstance3D" parent="Fixtures/Equipment" unique_id=1422927509]
+transform = Transform3D(1.75, 0, 0, 0, 1.18, 0, 0, 0, 1.32, 0, 0.59, 0)
+material_override = SubResource("StandardMaterial3D_h4h4d")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_02" type="MeshInstance3D" parent="Fixtures/Equipment" unique_id=282020601]
+transform = Transform3D(1.86, 0, 0, 0, 0.1, 0, 0, 0, 1.4, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_03" type="MeshInstance3D" parent="Fixtures/Equipment" unique_id=1298910185]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.095, 0)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("TorusMesh_t1w3f")
+
+[node name="UpperDoor0" type="Node3D" parent="Fixtures" unique_id=889173553]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 2.75)
+script = ExtResource("2_0hufx")
+action_id = "exit-12"
+title = "车门"
+arrival_offset = Vector2(0, -0.85)
+track = 0
+metadata/_edit_group_ = true
+
+[node name="Part_01" type="MeshInstance3D" parent="Fixtures/UpperDoor0" unique_id=312523796]
+transform = Transform3D(4.4, 0, 0, 0, 0.05, 0, 0, 0, 2.6, 0, 0.03, 0)
+visible = false
+material_override = SubResource("StandardMaterial3D_h4h4d")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_02" type="MeshInstance3D" parent="Fixtures/UpperDoor0" unique_id=521199434]
+transform = Transform3D(0.54, 0, -0.031, 0, 0.028, 0, 0.29, 0, 0.075, -0.245, 0.097, -0.28)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_03" type="MeshInstance3D" parent="Fixtures/UpperDoor0" unique_id=1546122778]
+transform = Transform3D(0.54, 0, 0.031, 0, 0.028, 0, -0.29, 0, 0.075, 0.245, 0.097, -0.28)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_04" type="MeshInstance3D" parent="Fixtures/UpperDoor0" unique_id=1767014259]
+transform = Transform3D(0.54, 0, -0.031, 0, 0.028, 0, 0.29, 0, 0.075, -0.245, 0.097, 0.18)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_05" type="MeshInstance3D" parent="Fixtures/UpperDoor0" unique_id=110725149]
+transform = Transform3D(0.54, 0, 0.031, 0, 0.028, 0, -0.29, 0, 0.075, 0.245, 0.097, 0.18)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_06" type="MeshInstance3D" parent="Fixtures/UpperDoor0" unique_id=1049892676]
+transform = Transform3D(0.54, 0, -0.031, 0, 0.028, 0, 0.29, 0, 0.075, -0.245, 0.097, 0.64)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_07" type="MeshInstance3D" parent="Fixtures/UpperDoor0" unique_id=976877415]
+transform = Transform3D(0.54, 0, 0.031, 0, 0.028, 0, -0.29, 0, 0.075, 0.245, 0.097, 0.64)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_08" type="MeshInstance3D" parent="Fixtures/UpperDoor0" unique_id=1022918044]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.095, 0)
+visible = false
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("TorusMesh_dl5rs")
+
+[node name="UpperDoor12" type="Node3D" parent="Fixtures" unique_id=771735423]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.75)
+script = ExtResource("2_0hufx")
+action_id = "exit0"
+title = "车门"
+arrival_offset = Vector2(0, -0.85)
+track = 0
+metadata/_edit_group_ = true
+
+[node name="Part_01" type="MeshInstance3D" parent="Fixtures/UpperDoor12" unique_id=403828657]
+transform = Transform3D(4.4, 0, 0, 0, 0.05, 0, 0, 0, 2.6, 0, 0.03, 0)
+visible = false
+material_override = SubResource("StandardMaterial3D_h4h4d")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_02" type="MeshInstance3D" parent="Fixtures/UpperDoor12" unique_id=1158662137]
+transform = Transform3D(0.54, 0, -0.031, 0, 0.028, 0, 0.29, 0, 0.075, -0.245, 0.097, -0.28)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_03" type="MeshInstance3D" parent="Fixtures/UpperDoor12" unique_id=1670870738]
+transform = Transform3D(0.54, 0, 0.031, 0, 0.028, 0, -0.29, 0, 0.075, 0.245, 0.097, -0.28)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_04" type="MeshInstance3D" parent="Fixtures/UpperDoor12" unique_id=1701958670]
+transform = Transform3D(0.54, 0, -0.031, 0, 0.028, 0, 0.29, 0, 0.075, -0.245, 0.097, 0.18)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_05" type="MeshInstance3D" parent="Fixtures/UpperDoor12" unique_id=1464140895]
+transform = Transform3D(0.54, 0, 0.031, 0, 0.028, 0, -0.29, 0, 0.075, 0.245, 0.097, 0.18)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_06" type="MeshInstance3D" parent="Fixtures/UpperDoor12" unique_id=817249060]
+transform = Transform3D(0.54, 0, -0.031, 0, 0.028, 0, 0.29, 0, 0.075, -0.245, 0.097, 0.64)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_07" type="MeshInstance3D" parent="Fixtures/UpperDoor12" unique_id=2097019432]
+transform = Transform3D(0.54, 0, 0.031, 0, 0.028, 0, -0.29, 0, 0.075, 0.245, 0.097, 0.64)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_08" type="MeshInstance3D" parent="Fixtures/UpperDoor12" unique_id=589770783]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.095, 0)
+visible = false
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("TorusMesh_n3ymd")
+
+[node name="UpperDoor24" type="Node3D" parent="Fixtures" unique_id=826717562]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 2.75)
+script = ExtResource("2_0hufx")
+action_id = "exit12"
+title = "车门"
+arrival_offset = Vector2(0, -0.85)
+track = 0
+metadata/_edit_group_ = true
+
+[node name="Part_01" type="MeshInstance3D" parent="Fixtures/UpperDoor24" unique_id=595293618]
+transform = Transform3D(4.4, 0, 0, 0, 0.05, 0, 0, 0, 2.6, 0, 0.03, 0)
+visible = false
+material_override = SubResource("StandardMaterial3D_h4h4d")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_02" type="MeshInstance3D" parent="Fixtures/UpperDoor24" unique_id=869100997]
+transform = Transform3D(0.54, 0, -0.031, 0, 0.028, 0, 0.29, 0, 0.075, -0.245, 0.097, -0.28)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_03" type="MeshInstance3D" parent="Fixtures/UpperDoor24" unique_id=1486178847]
+transform = Transform3D(0.54, 0, 0.031, 0, 0.028, 0, -0.29, 0, 0.075, 0.245, 0.097, -0.28)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_04" type="MeshInstance3D" parent="Fixtures/UpperDoor24" unique_id=1153038260]
+transform = Transform3D(0.54, 0, -0.031, 0, 0.028, 0, 0.29, 0, 0.075, -0.245, 0.097, 0.18)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_05" type="MeshInstance3D" parent="Fixtures/UpperDoor24" unique_id=1278618214]
+transform = Transform3D(0.54, 0, 0.031, 0, 0.028, 0, -0.29, 0, 0.075, 0.245, 0.097, 0.18)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_06" type="MeshInstance3D" parent="Fixtures/UpperDoor24" unique_id=874987105]
+transform = Transform3D(0.54, 0, -0.031, 0, 0.028, 0, 0.29, 0, 0.075, -0.245, 0.097, 0.64)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_07" type="MeshInstance3D" parent="Fixtures/UpperDoor24" unique_id=1537581546]
+transform = Transform3D(0.54, 0, 0.031, 0, 0.028, 0, -0.29, 0, 0.075, 0.245, 0.097, 0.64)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_08" type="MeshInstance3D" parent="Fixtures/UpperDoor24" unique_id=1009439814]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.095, 0)
+visible = false
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("TorusMesh_2pj1f")
+
+[node name="LowerDoor0" type="Node3D" parent="Fixtures" unique_id=1137001252]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, -2.75)
+script = ExtResource("2_0hufx")
+action_id = "exit-12"
+title = "车门"
+arrival_offset = Vector2(0, 0.85)
+track = 1
+metadata/_edit_group_ = true
+
+[node name="_MeshInstance3D_1438" type="MeshInstance3D" parent="Fixtures/LowerDoor0" unique_id=278436951]
+transform = Transform3D(4.4, 0, 0, 0, 0.05, 0, 0, 0, 2.6, 0, 0.03, 0)
+visible = false
+material_override = SubResource("StandardMaterial3D_h4h4d")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="_MeshInstance3D_1439" type="MeshInstance3D" parent="Fixtures/LowerDoor0" unique_id=1649573108]
+transform = Transform3D(0.54, 0, 0.031, 0, 0.028, 0, -0.29, 0, 0.075, -0.245, 0.097, 0.28)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="_MeshInstance3D_1440" type="MeshInstance3D" parent="Fixtures/LowerDoor0" unique_id=1716136687]
+transform = Transform3D(0.54, 0, -0.031, 0, 0.028, 0, 0.29, 0, 0.075, 0.245, 0.097, 0.28)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="_MeshInstance3D_1441" type="MeshInstance3D" parent="Fixtures/LowerDoor0" unique_id=1378720872]
+transform = Transform3D(0.54, 0, 0.031, 0, 0.028, 0, -0.29, 0, 0.075, -0.245, 0.097, -0.18)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="_MeshInstance3D_1442" type="MeshInstance3D" parent="Fixtures/LowerDoor0" unique_id=2072066957]
+transform = Transform3D(0.54, 0, -0.031, 0, 0.028, 0, 0.29, 0, 0.075, 0.245, 0.097, -0.18)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="_MeshInstance3D_1443" type="MeshInstance3D" parent="Fixtures/LowerDoor0" unique_id=317946946]
+transform = Transform3D(0.54, 0, 0.031, 0, 0.028, 0, -0.29, 0, 0.075, -0.245, 0.097, -0.64)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="_MeshInstance3D_1444" type="MeshInstance3D" parent="Fixtures/LowerDoor0" unique_id=1269297078]
+transform = Transform3D(0.54, 0, -0.031, 0, 0.028, 0, 0.29, 0, 0.075, 0.245, 0.097, -0.64)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="_MeshInstance3D_1445" type="MeshInstance3D" parent="Fixtures/LowerDoor0" unique_id=77813933]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.095, 0)
+visible = false
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("TorusMesh_dl5rs")
+
+[node name="LowerDoor12" type="Node3D" parent="Fixtures" unique_id=446628731]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.75)
+script = ExtResource("2_0hufx")
+action_id = "exit0"
+title = "车门"
+arrival_offset = Vector2(0, 0.85)
+track = 1
+metadata/_edit_group_ = true
+
+[node name="_MeshInstance3D_1447" type="MeshInstance3D" parent="Fixtures/LowerDoor12" unique_id=410045896]
+transform = Transform3D(4.4, 0, 0, 0, 0.05, 0, 0, 0, 2.6, 0, 0.03, 0)
+visible = false
+material_override = SubResource("StandardMaterial3D_h4h4d")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="_MeshInstance3D_1448" type="MeshInstance3D" parent="Fixtures/LowerDoor12" unique_id=627014552]
+transform = Transform3D(0.54, 0, 0.031, 0, 0.028, 0, -0.29, 0, 0.075, -0.245, 0.097, 0.28)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="_MeshInstance3D_1449" type="MeshInstance3D" parent="Fixtures/LowerDoor12" unique_id=2013322469]
+transform = Transform3D(0.54, 0, -0.031, 0, 0.028, 0, 0.29, 0, 0.075, 0.245, 0.097, 0.28)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="_MeshInstance3D_1450" type="MeshInstance3D" parent="Fixtures/LowerDoor12" unique_id=564201844]
+transform = Transform3D(0.54, 0, 0.031, 0, 0.028, 0, -0.29, 0, 0.075, -0.245, 0.097, -0.18)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="_MeshInstance3D_1451" type="MeshInstance3D" parent="Fixtures/LowerDoor12" unique_id=1683016661]
+transform = Transform3D(0.54, 0, -0.031, 0, 0.028, 0, 0.29, 0, 0.075, 0.245, 0.097, -0.18)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="_MeshInstance3D_1452" type="MeshInstance3D" parent="Fixtures/LowerDoor12" unique_id=1845202613]
+transform = Transform3D(0.54, 0, 0.031, 0, 0.028, 0, -0.29, 0, 0.075, -0.245, 0.097, -0.64)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="_MeshInstance3D_1453" type="MeshInstance3D" parent="Fixtures/LowerDoor12" unique_id=42329903]
+transform = Transform3D(0.54, 0, -0.031, 0, 0.028, 0, 0.29, 0, 0.075, 0.245, 0.097, -0.64)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="_MeshInstance3D_1454" type="MeshInstance3D" parent="Fixtures/LowerDoor12" unique_id=65228163]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.095, 0)
+visible = false
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("TorusMesh_n3ymd")
+
+[node name="LowerDoor24" type="Node3D" parent="Fixtures" unique_id=1683289977]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -2.75)
+script = ExtResource("2_0hufx")
+action_id = "exit12"
+title = "车门"
+arrival_offset = Vector2(0, 0.85)
+track = 1
+metadata/_edit_group_ = true
+
+[node name="_MeshInstance3D_1456" type="MeshInstance3D" parent="Fixtures/LowerDoor24" unique_id=1715936635]
+transform = Transform3D(4.4, 0, 0, 0, 0.05, 0, 0, 0, 2.6, 0, 0.03, 0)
+visible = false
+material_override = SubResource("StandardMaterial3D_h4h4d")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="_MeshInstance3D_1457" type="MeshInstance3D" parent="Fixtures/LowerDoor24" unique_id=1529214937]
+transform = Transform3D(0.54, 0, 0.031, 0, 0.028, 0, -0.29, 0, 0.075, -0.245, 0.097, 0.28)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="_MeshInstance3D_1458" type="MeshInstance3D" parent="Fixtures/LowerDoor24" unique_id=73616036]
+transform = Transform3D(0.54, 0, -0.031, 0, 0.028, 0, 0.29, 0, 0.075, 0.245, 0.097, 0.28)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="_MeshInstance3D_1459" type="MeshInstance3D" parent="Fixtures/LowerDoor24" unique_id=395145156]
+transform = Transform3D(0.54, 0, 0.031, 0, 0.028, 0, -0.29, 0, 0.075, -0.245, 0.097, -0.18)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="_MeshInstance3D_1460" type="MeshInstance3D" parent="Fixtures/LowerDoor24" unique_id=2036995109]
+transform = Transform3D(0.54, 0, -0.031, 0, 0.028, 0, 0.29, 0, 0.075, 0.245, 0.097, -0.18)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="_MeshInstance3D_1461" type="MeshInstance3D" parent="Fixtures/LowerDoor24" unique_id=1540707788]
+transform = Transform3D(0.54, 0, 0.031, 0, 0.028, 0, -0.29, 0, 0.075, -0.245, 0.097, -0.64)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="_MeshInstance3D_1462" type="MeshInstance3D" parent="Fixtures/LowerDoor24" unique_id=1748346921]
+transform = Transform3D(0.54, 0, -0.031, 0, 0.028, 0, 0.29, 0, 0.075, 0.245, 0.097, -0.64)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="_MeshInstance3D_1463" type="MeshInstance3D" parent="Fixtures/LowerDoor24" unique_id=1676714681]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.095, 0)
+visible = false
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("TorusMesh_2pj1f")
+
+[node name="PowerLights" type="Node3D" parent="." unique_id=993777890]
+
+[node name="Light_01" type="OmniLight3D" parent="PowerLights" unique_id=1699605665]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 4, 0)
+light_color = Color(0.6509804, 1, 0.9647059, 1)
+light_energy = 4.0
+omni_range = 10.0
+omni_attenuation = 1.4
+
+[node name="Light_02" type="OmniLight3D" parent="PowerLights" unique_id=739254174]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 0)
+light_color = Color(0.6509804, 1, 0.9647059, 1)
+light_energy = 4.0
+omni_range = 10.0
+omni_attenuation = 1.4
+
+[node name="Light_03" type="OmniLight3D" parent="PowerLights" unique_id=639169805]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 4, 0)
+light_color = Color(0.6509804, 1, 0.9647059, 1)
+light_energy = 4.0
+omni_range = 10.0
+omni_attenuation = 1.4
+
+[node name="Floor" type="Node3D" parent="." unique_id=347465468]
+
+[node name="Part_01" type="MeshInstance3D" parent="Floor" unique_id=1530343899]
+transform = Transform3D(48, 0, 0, 0, 0.32, 0, 0, 0, 11, 0, -0.28, 0)
+material_override = SubResource("StandardMaterial3D_h4h4d")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Label_02" type="Label3D" parent="Floor" unique_id=2065526042]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0, -2)
+pixel_size = 0.008
+double_sided = false
+modulate = Color(0.6509804, 1, 0.9647059, 1)
+text = "平 安 地 铁     /     P I N G ' A N    M E T R O"
+font = ExtResource("pixel_font")
+font_size = 80
+outline_size = 0
+
+[node name="Seats" type="Node3D" parent="." unique_id=1462364351]
+
+[node name="Part_01" type="MeshInstance3D" parent="Seats" unique_id=1395951095]
+transform = Transform3D(1.94, 0, 0, 0, 0.45, 0, 0, 0, 1.21, -16, 0.17, -4.1)
+material_override = SubResource("StandardMaterial3D_o7dyv")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_02" type="MeshInstance3D" parent="Seats" unique_id=929164810]
+transform = Transform3D(1.94, 0, 0, 0, 1.16, 0, 0, 0, 0.32, -16, 0.97, -4.62)
+material_override = SubResource("StandardMaterial3D_kn061")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_03" type="MeshInstance3D" parent="Seats" unique_id=1832108600]
+transform = Transform3D(1.94, 0, 0, 0, 0.45, 0, 0, 0, 1.21, -14, 0.17, -4.1)
+material_override = SubResource("StandardMaterial3D_o7dyv")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_04" type="MeshInstance3D" parent="Seats" unique_id=519913294]
+transform = Transform3D(1.94, 0, 0, 0, 1.16, 0, 0, 0, 0.32, -14, 0.97, -4.62)
+material_override = SubResource("StandardMaterial3D_kn061")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_07" type="MeshInstance3D" parent="Seats" unique_id=2100672867]
+transform = Transform3D(1.94, 0, 0, 0, 0.45, 0, 0, 0, 1.21, -10, 0.17, -4.1)
+material_override = SubResource("StandardMaterial3D_o7dyv")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_08" type="MeshInstance3D" parent="Seats" unique_id=85769872]
+transform = Transform3D(1.94, 0, 0, 0, 1.16, 0, 0, 0, 0.32, -10, 0.97, -4.62)
+material_override = SubResource("StandardMaterial3D_kn061")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_09" type="MeshInstance3D" parent="Seats" unique_id=2050131885]
+transform = Transform3D(1.94, 0, 0, 0, 0.45, 0, 0, 0, 1.21, -8, 0.17, -4.1)
+material_override = SubResource("StandardMaterial3D_o7dyv")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_10" type="MeshInstance3D" parent="Seats" unique_id=255413884]
+transform = Transform3D(1.94, 0, 0, 0, 1.16, 0, 0, 0, 0.32, -8, 0.97, -4.62)
+material_override = SubResource("StandardMaterial3D_kn061")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_11" type="MeshInstance3D" parent="Seats" unique_id=123704568]
+transform = Transform3D(1.94, 0, 0, 0, 0.45, 0, 0, 0, 1.21, -4, 0.17, -4.1)
+material_override = SubResource("StandardMaterial3D_o7dyv")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_12" type="MeshInstance3D" parent="Seats" unique_id=1653102637]
+transform = Transform3D(1.94, 0, 0, 0, 1.16, 0, 0, 0, 0.32, -4, 0.97, -4.62)
+material_override = SubResource("StandardMaterial3D_kn061")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_13" type="MeshInstance3D" parent="Seats" unique_id=637981810]
+transform = Transform3D(1.94, 0, 0, 0, 0.45, 0, 0, 0, 1.21, -2, 0.17, -4.1)
+material_override = SubResource("StandardMaterial3D_o7dyv")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_14" type="MeshInstance3D" parent="Seats" unique_id=897346413]
+transform = Transform3D(1.94, 0, 0, 0, 1.16, 0, 0, 0, 0.32, -2, 0.97, -4.62)
+material_override = SubResource("StandardMaterial3D_kn061")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_17" type="MeshInstance3D" parent="Seats" unique_id=1132931974]
+transform = Transform3D(1.94, 0, 0, 0, 0.45, 0, 0, 0, 1.21, 2, 0.17, -4.1)
+material_override = SubResource("StandardMaterial3D_o7dyv")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_18" type="MeshInstance3D" parent="Seats" unique_id=1177916309]
+transform = Transform3D(1.94, 0, 0, 0, 1.16, 0, 0, 0, 0.32, 2, 0.97, -4.62)
+material_override = SubResource("StandardMaterial3D_kn061")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_19" type="MeshInstance3D" parent="Seats" unique_id=1314245805]
+transform = Transform3D(1.94, 0, 0, 0, 0.45, 0, 0, 0, 1.21, 4, 0.17, -4.1)
+material_override = SubResource("StandardMaterial3D_o7dyv")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_20" type="MeshInstance3D" parent="Seats" unique_id=198720455]
+transform = Transform3D(1.94, 0, 0, 0, 1.16, 0, 0, 0, 0.32, 4, 0.97, -4.62)
+material_override = SubResource("StandardMaterial3D_kn061")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_21" type="MeshInstance3D" parent="Seats" unique_id=583028792]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.85, 1.91, -3.35)
+material_override = SubResource("StandardMaterial3D_y7nvi")
+mesh = SubResource("CylinderMesh_y3c8a")
+
+[node name="Part_22" type="MeshInstance3D" parent="Seats" unique_id=1129875877]
+transform = Transform3D(1.94, 0, 0, 0, 0.45, 0, 0, 0, 1.21, 6, 0.17, -4.1)
+material_override = SubResource("StandardMaterial3D_o7dyv")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_23" type="MeshInstance3D" parent="Seats" unique_id=145419955]
+transform = Transform3D(1.94, 0, 0, 0, 1.16, 0, 0, 0, 0.32, 6, 0.97, -4.62)
+material_override = SubResource("StandardMaterial3D_kn061")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_24" type="MeshInstance3D" parent="Seats" unique_id=2035015688]
+transform = Transform3D(1.94, 0, 0, 0, 0.45, 0, 0, 0, 1.21, 8, 0.17, -4.1)
+material_override = SubResource("StandardMaterial3D_o7dyv")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_25" type="MeshInstance3D" parent="Seats" unique_id=1279687119]
+transform = Transform3D(1.94, 0, 0, 0, 1.16, 0, 0, 0, 0.32, 8, 0.97, -4.62)
+material_override = SubResource("StandardMaterial3D_kn061")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_26" type="MeshInstance3D" parent="Seats" unique_id=252335396]
+transform = Transform3D(1.94, 0, 0, 0, 0.45, 0, 0, 0, 1.21, 10, 0.17, -4.1)
+material_override = SubResource("StandardMaterial3D_o7dyv")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_27" type="MeshInstance3D" parent="Seats" unique_id=2080810689]
+transform = Transform3D(1.94, 0, 0, 0, 1.16, 0, 0, 0, 0.32, 10, 0.97, -4.62)
+material_override = SubResource("StandardMaterial3D_kn061")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_30" type="MeshInstance3D" parent="Seats" unique_id=579031651]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.7, 1.91, -3.35)
+material_override = SubResource("StandardMaterial3D_y7nvi")
+mesh = SubResource("CylinderMesh_o4s3o")
+
+[node name="Part_31" type="MeshInstance3D" parent="Seats" unique_id=697604603]
+transform = Transform3D(1.94, 0, 0, 0, 0.45, 0, 0, 0, 1.21, 14, 0.17, -4.1)
+material_override = SubResource("StandardMaterial3D_o7dyv")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_32" type="MeshInstance3D" parent="Seats" unique_id=491944764]
+transform = Transform3D(1.94, 0, 0, 0, 1.16, 0, 0, 0, 0.32, 14, 0.97, -4.62)
+material_override = SubResource("StandardMaterial3D_kn061")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_33" type="MeshInstance3D" parent="Seats" unique_id=1388316349]
+transform = Transform3D(1.94, 0, 0, 0, 0.45, 0, 0, 0, 1.21, 16, 0.17, -4.1)
+material_override = SubResource("StandardMaterial3D_o7dyv")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_34" type="MeshInstance3D" parent="Seats" unique_id=377533974]
+transform = Transform3D(1.94, 0, 0, 0, 1.16, 0, 0, 0, 0.32, 16, 0.97, -4.62)
+material_override = SubResource("StandardMaterial3D_kn061")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_35" type="MeshInstance3D" parent="Seats" unique_id=340803306]
+transform = Transform3D(1.94, 0, 0, 0, 0.45, 0, 0, 0, 1.21, -16, 0.17, 4.1)
+material_override = SubResource("StandardMaterial3D_o7dyv")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_36" type="MeshInstance3D" parent="Seats" unique_id=661205989]
+transform = Transform3D(1.94, 0, 0, 0, 1.16, 0, 0, 0, 0.32, -16, 0.97, 4.62)
+material_override = SubResource("StandardMaterial3D_kn061")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_37" type="MeshInstance3D" parent="Seats" unique_id=1874731240]
+transform = Transform3D(1.94, 0, 0, 0, 0.45, 0, 0, 0, 1.21, -14, 0.17, 4.1)
+material_override = SubResource("StandardMaterial3D_o7dyv")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_38" type="MeshInstance3D" parent="Seats" unique_id=188506731]
+transform = Transform3D(1.94, 0, 0, 0, 1.16, 0, 0, 0, 0.32, -14, 0.97, 4.62)
+material_override = SubResource("StandardMaterial3D_kn061")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_41" type="MeshInstance3D" parent="Seats" unique_id=1316941891]
+transform = Transform3D(1.94, 0, 0, 0, 0.45, 0, 0, 0, 1.21, -10, 0.17, 4.1)
+material_override = SubResource("StandardMaterial3D_o7dyv")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_42" type="MeshInstance3D" parent="Seats" unique_id=452910037]
+transform = Transform3D(1.94, 0, 0, 0, 1.16, 0, 0, 0, 0.32, -10, 0.97, 4.62)
+material_override = SubResource("StandardMaterial3D_kn061")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_43" type="MeshInstance3D" parent="Seats" unique_id=1841784960]
+transform = Transform3D(1.94, 0, 0, 0, 0.45, 0, 0, 0, 1.21, -8, 0.17, 4.1)
+material_override = SubResource("StandardMaterial3D_o7dyv")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_44" type="MeshInstance3D" parent="Seats" unique_id=1730383930]
+transform = Transform3D(1.94, 0, 0, 0, 1.16, 0, 0, 0, 0.32, -8, 0.97, 4.62)
+material_override = SubResource("StandardMaterial3D_kn061")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_45" type="MeshInstance3D" parent="Seats" unique_id=261892378]
+transform = Transform3D(1.94, 0, 0, 0, 0.45, 0, 0, 0, 1.21, -6, 0.17, 4.1)
+material_override = SubResource("StandardMaterial3D_o7dyv")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_46" type="MeshInstance3D" parent="Seats" unique_id=1989633393]
+transform = Transform3D(1.94, 0, 0, 0, 1.16, 0, 0, 0, 0.32, -6, 0.97, 4.62)
+material_override = SubResource("StandardMaterial3D_kn061")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_47" type="MeshInstance3D" parent="Seats" unique_id=301698619]
+transform = Transform3D(1.94, 0, 0, 0, 0.45, 0, 0, 0, 1.21, -4, 0.17, 4.1)
+material_override = SubResource("StandardMaterial3D_o7dyv")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_48" type="MeshInstance3D" parent="Seats" unique_id=1459494188]
+transform = Transform3D(1.94, 0, 0, 0, 1.16, 0, 0, 0, 0.32, -4, 0.97, 4.62)
+material_override = SubResource("StandardMaterial3D_kn061")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_49" type="MeshInstance3D" parent="Seats" unique_id=443217870]
+transform = Transform3D(1.94, 0, 0, 0, 0.45, 0, 0, 0, 1.21, -2, 0.17, 4.1)
+material_override = SubResource("StandardMaterial3D_o7dyv")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_50" type="MeshInstance3D" parent="Seats" unique_id=604428974]
+transform = Transform3D(1.94, 0, 0, 0, 1.16, 0, 0, 0, 0.32, -2, 0.97, 4.62)
+material_override = SubResource("StandardMaterial3D_kn061")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_53" type="MeshInstance3D" parent="Seats" unique_id=1274593775]
+transform = Transform3D(1.94, 0, 0, 0, 0.45, 0, 0, 0, 1.21, 2, 0.17, 4.1)
+material_override = SubResource("StandardMaterial3D_o7dyv")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_54" type="MeshInstance3D" parent="Seats" unique_id=589184087]
+transform = Transform3D(1.94, 0, 0, 0, 1.16, 0, 0, 0, 0.32, 2, 0.97, 4.62)
+material_override = SubResource("StandardMaterial3D_kn061")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_55" type="MeshInstance3D" parent="Seats" unique_id=1314841289]
+transform = Transform3D(1.94, 0, 0, 0, 0.45, 0, 0, 0, 1.21, 4, 0.17, 4.1)
+material_override = SubResource("StandardMaterial3D_o7dyv")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_56" type="MeshInstance3D" parent="Seats" unique_id=300460718]
+transform = Transform3D(1.94, 0, 0, 0, 1.16, 0, 0, 0, 0.32, 4, 0.97, 4.62)
+material_override = SubResource("StandardMaterial3D_kn061")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_57" type="MeshInstance3D" parent="Seats" unique_id=929030154]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.85, 1.91, 3.35)
+material_override = SubResource("StandardMaterial3D_y7nvi")
+mesh = SubResource("CylinderMesh_ws4du")
+
+[node name="Part_58" type="MeshInstance3D" parent="Seats" unique_id=1516137752]
+transform = Transform3D(1.94, 0, 0, 0, 0.45, 0, 0, 0, 1.21, 6, 0.17, 4.1)
+material_override = SubResource("StandardMaterial3D_o7dyv")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_59" type="MeshInstance3D" parent="Seats" unique_id=472389567]
+transform = Transform3D(1.94, 0, 0, 0, 1.16, 0, 0, 0, 0.32, 6, 0.97, 4.62)
+material_override = SubResource("StandardMaterial3D_kn061")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_60" type="MeshInstance3D" parent="Seats" unique_id=1666404123]
+transform = Transform3D(1.94, 0, 0, 0, 0.45, 0, 0, 0, 1.21, 8, 0.17, 4.1)
+material_override = SubResource("StandardMaterial3D_o7dyv")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_61" type="MeshInstance3D" parent="Seats" unique_id=14768626]
+transform = Transform3D(1.94, 0, 0, 0, 1.16, 0, 0, 0, 0.32, 8, 0.97, 4.62)
+material_override = SubResource("StandardMaterial3D_kn061")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_62" type="MeshInstance3D" parent="Seats" unique_id=1745229719]
+transform = Transform3D(1.94, 0, 0, 0, 0.45, 0, 0, 0, 1.21, 10, 0.17, 4.1)
+material_override = SubResource("StandardMaterial3D_o7dyv")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_63" type="MeshInstance3D" parent="Seats" unique_id=1712173682]
+transform = Transform3D(1.94, 0, 0, 0, 1.16, 0, 0, 0, 0.32, 10, 0.97, 4.62)
+material_override = SubResource("StandardMaterial3D_kn061")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_66" type="MeshInstance3D" parent="Seats" unique_id=811446145]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.7, 1.91, 3.35)
+material_override = SubResource("StandardMaterial3D_y7nvi")
+mesh = SubResource("CylinderMesh_mv5c6")
+
+[node name="Part_67" type="MeshInstance3D" parent="Seats" unique_id=2092524588]
+transform = Transform3D(1.94, 0, 0, 0, 0.45, 0, 0, 0, 1.21, 14, 0.17, 4.1)
+material_override = SubResource("StandardMaterial3D_o7dyv")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_68" type="MeshInstance3D" parent="Seats" unique_id=1601702511]
+transform = Transform3D(1.94, 0, 0, 0, 1.16, 0, 0, 0, 0.32, 14, 0.97, 4.62)
+material_override = SubResource("StandardMaterial3D_kn061")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_69" type="MeshInstance3D" parent="Seats" unique_id=799540748]
+transform = Transform3D(1.94, 0, 0, 0, 0.45, 0, 0, 0, 1.21, 16, 0.17, 4.1)
+material_override = SubResource("StandardMaterial3D_o7dyv")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_70" type="MeshInstance3D" parent="Seats" unique_id=969271723]
+transform = Transform3D(1.94, 0, 0, 0, 1.16, 0, 0, 0, 0.32, 16, 0.97, 4.62)
+material_override = SubResource("StandardMaterial3D_kn061")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Walls" type="Node3D" parent="." unique_id=522596507]
+script = ExtResource("windows")
+
+[node name="Upper" parent="Walls" instance=ExtResource("wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -5.38)
+
+[node name="Lower" parent="Walls" instance=ExtResource("wall")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 5.38)
+
+[node name="Outside" type="SubViewport" parent="Walls"]
+own_world_3d = true
+size = Vector2i(2160, 144)
+render_target_update_mode = 0
+
+[node name="Camera" type="Camera3D" parent="Walls/Outside"]
+projection = 1
+keep_aspect = 0
+size = 48.0
+current = true
+environment = SubResource("TunnelLight")
+
+[node name="Station" type="Node3D" parent="Walls/Outside"]
+
+[node name="Panel" type="MeshInstance3D" parent="Walls/Outside/Station"]
+transform = Transform3D(48, 0, 0, 0, 4.6, 0, 0, 0, 0.17, 0, 1.68, 0)
+material_override = SubResource("StandardMaterial3D_25qnm")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Band" type="MeshInstance3D" parent="Walls/Outside/Station"]
+transform = Transform3D(48, 0, 0, 0, 0.1, 0, 0, 0, 0.17, 0, 2.68, 0.12)
+material_override = SubResource("StandardMaterial3D_mgiie")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Platform" type="MeshInstance3D" parent="Walls/Outside/Station"]
+transform = Transform3D(48, 0, 0, 0, 0.18, 0, 0, 0, 0.17, 0, 0.52, 0.12)
+material_override = SubResource("StandardMaterial3D_ekqwn")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="StationName0" type="Label3D" parent="Walls/Outside/Station"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20, 1.66, 0.18)
+pixel_size = 0.009
+double_sided = false
+text = "望海台"
+font = ExtResource("pixel_font")
+font_size = 82
+outline_size = 0
+
+[node name="StationName1" type="Label3D" parent="Walls/Outside/Station"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 1.66, 0.18)
+pixel_size = 0.009
+double_sided = false
+text = "望海台"
+font = ExtResource("pixel_font")
+font_size = 82
+outline_size = 0
+
+[node name="StationName2" type="Label3D" parent="Walls/Outside/Station"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 1.66, 0.18)
+pixel_size = 0.009
+double_sided = false
+text = "望海台"
+font = ExtResource("pixel_font")
+font_size = 82
+outline_size = 0
+
+[node name="StationName3" type="Label3D" parent="Walls/Outside/Station"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 1.66, 0.18)
+pixel_size = 0.009
+double_sided = false
+text = "望海台"
+font = ExtResource("pixel_font")
+font_size = 82
+outline_size = 0
+
+[node name="Enemy" type="Marker3D" parent="." unique_id=967657303]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0, 0)
+
+[node name="Armrests" parent="." instance=ExtResource("CarInside")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)

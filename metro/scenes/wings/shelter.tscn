@@ -1,0 +1,559 @@
+[gd_scene format=3]
+
+[ext_resource type="FontFile" path="res://fonts/fusion-pixel-12px-proportional-zh_hans.ttf" id="pixel_font"]
+[ext_resource type="Script" path="res://scenes/room.gd" id="1_0liea"]
+[ext_resource type="Script" path="res://scenes/fixture.gd" id="2_40yqk"]
+[ext_resource type="Script" path="res://scenes/obstacle.gd" id="3_e7ru1"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_q1d8p"]
+albedo_color = Color(0.25490198, 0.36078432, 0.42352942, 1)
+roughness = 0.59
+
+[sub_resource type="BoxMesh" id="BoxMesh_u7qrw"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kib32"]
+albedo_color = Color(0.10980392, 0.20392157, 0.27058825, 1)
+roughness = 0.59
+
+[sub_resource type="BoxMesh" id="BoxMesh_1qh3g"]
+
+[sub_resource type="MultiMesh" id="MultiMesh_ujysj"]
+transform_format = 1
+instance_count = 42
+mesh = SubResource("BoxMesh_1qh3g")
+buffer = PackedFloat32Array(0.035, 0, 0, -24, 0, 0.02, 0, 0, 0, 0, 32, 0, 0.035, 0, 0, -22, 0, 0.02, 0, 0, 0, 0, 32, 0, 0.035, 0, 0, -20, 0, 0.02, 0, 0, 0, 0, 32, 0, 0.035, 0, 0, -18, 0, 0.02, 0, 0, 0, 0, 32, 0, 0.035, 0, 0, -16, 0, 0.02, 0, 0, 0, 0, 32, 0, 0.035, 0, 0, -14, 0, 0.02, 0, 0, 0, 0, 32, 0, 0.035, 0, 0, -12, 0, 0.02, 0, 0, 0, 0, 32, 0, 0.035, 0, 0, -10, 0, 0.02, 0, 0, 0, 0, 32, 0, 0.035, 0, 0, -8, 0, 0.02, 0, 0, 0, 0, 32, 0, 0.035, 0, 0, -6, 0, 0.02, 0, 0, 0, 0, 32, 0, 0.035, 0, 0, -4, 0, 0.02, 0, 0, 0, 0, 32, 0, 0.035, 0, 0, -2, 0, 0.02, 0, 0, 0, 0, 32, 0, 0.035, 0, 0, 0, 0, 0.02, 0, 0, 0, 0, 32, 0, 0.035, 0, 0, 2, 0, 0.02, 0, 0, 0, 0, 32, 0, 0.035, 0, 0, 4, 0, 0.02, 0, 0, 0, 0, 32, 0, 0.035, 0, 0, 6, 0, 0.02, 0, 0, 0, 0, 32, 0, 0.035, 0, 0, 8, 0, 0.02, 0, 0, 0, 0, 32, 0, 0.035, 0, 0, 10, 0, 0.02, 0, 0, 0, 0, 32, 0, 0.035, 0, 0, 12, 0, 0.02, 0, 0, 0, 0, 32, 0, 0.035, 0, 0, 14, 0, 0.02, 0, 0, 0, 0, 32, 0, 0.035, 0, 0, 16, 0, 0.02, 0, 0, 0, 0, 32, 0, 0.035, 0, 0, 18, 0, 0.02, 0, 0, 0, 0, 32, 0, 0.035, 0, 0, 20, 0, 0.02, 0, 0, 0, 0, 32, 0, 0.035, 0, 0, 22, 0, 0.02, 0, 0, 0, 0, 32, 0, 0.035, 0, 0, 24, 0, 0.02, 0, 0, 0, 0, 32, 0, 48, 0, 0, 0, 0, 0.02, 0, 0, 0, 0, 0.035, -16, 48, 0, 0, 0, 0, 0.02, 0, 0, 0, 0, 0.035, -14, 48, 0, 0, 0, 0, 0.02, 0, 0, 0, 0, 0.035, -12, 48, 0, 0, 0, 0, 0.02, 0, 0, 0, 0, 0.035, -10, 48, 0, 0, 0, 0, 0.02, 0, 0, 0, 0, 0.035, -8, 48, 0, 0, 0, 0, 0.02, 0, 0, 0, 0, 0.035, -6, 48, 0, 0, 0, 0, 0.02, 0, 0, 0, 0, 0.035, -4, 48, 0, 0, 0, 0, 0.02, 0, 0, 0, 0, 0.035, -2, 48, 0, 0, 0, 0, 0.02, 0, 0, 0, 0, 0.035, 0, 48, 0, 0, 0, 0, 0.02, 0, 0, 0, 0, 0.035, 2, 48, 0, 0, 0, 0, 0.02, 0, 0, 0, 0, 0.035, 4, 48, 0, 0, 0, 0, 0.02, 0, 0, 0, 0, 0.035, 6, 48, 0, 0, 0, 0, 0.02, 0, 0, 0, 0, 0.035, 8, 48, 0, 0, 0, 0, 0.02, 0, 0, 0, 0, 0.035, 10, 48, 0, 0, 0, 0, 0.02, 0, 0, 0, 0, 0.035, 12, 48, 0, 0, 0, 0, 0.02, 0, 0, 0, 0, 0.035, 14, 48, 0, 0, 0, 0, 0.02, 0, 0, 0, 0, 0.035, 16)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_h4h4d"]
+albedo_color = Color(0.0627451, 0.10980392, 0.16470589, 1)
+roughness = 0.59
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vm0p1"]
+shading_mode = 0
+albedo_color = Color(0.28627452, 0.90588236, 0.7882353, 1)
+
+[sub_resource type="TorusMesh" id="TorusMesh_1isdh"]
+inner_radius = 2.08
+outer_radius = 2.15
+
+[sub_resource type="TorusMesh" id="TorusMesh_1dvts"]
+inner_radius = 2.08
+outer_radius = 2.15
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_deaqu"]
+albedo_color = Color(0.50980395, 0.59607846, 0.6666667, 1)
+roughness = 0.59
+
+[sub_resource type="BoxMesh" id="BoxMesh_0bky6"]
+size = Vector3(5, 0.75, 2.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wyflw"]
+albedo_color = Color(0.47058824, 0.58431375, 0.64705884, 1)
+roughness = 0.59
+
+[sub_resource type="BoxMesh" id="BoxMesh_16qd3"]
+size = Vector3(5, 0.75, 2.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lx8qf"]
+size = Vector3(5, 0.75, 2.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_o77s3"]
+size = Vector3(5, 0.75, 2.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_iik0u"]
+size = Vector3(5, 0.75, 2.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fsnkb"]
+size = Vector3(5, 0.75, 2.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4jnbg"]
+size = Vector3(5, 0.75, 2.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_n3sm8"]
+size = Vector3(5, 0.75, 2.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5dg6y"]
+size = Vector3(5, 0.75, 2.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dk80o"]
+size = Vector3(5, 0.75, 2.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mxanf"]
+size = Vector3(5, 0.75, 2.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8cif4"]
+size = Vector3(5, 0.75, 2.4)
+
+[node name="Shelter" type="Node3D" unique_id=1122205500]
+script = ExtResource("1_0liea")
+area = 8
+bounds = Vector2(24, 16)
+shuffle_layout = true
+
+[node name="Floor" type="Node3D" parent="." unique_id=768338593]
+
+[node name="Part_01" type="MeshInstance3D" parent="Floor" unique_id=1783210899]
+transform = Transform3D(50, 0, 0, 0, 0.48, 0, 0, 0, 34, 0, -0.25, 0)
+material_override = SubResource("StandardMaterial3D_q1d8p")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Tiles_02" type="MultiMeshInstance3D" parent="Floor" unique_id=1407654688]
+material_override = SubResource("StandardMaterial3D_kib32")
+multimesh = SubResource("MultiMesh_ujysj")
+
+[node name="Walls" type="Node3D" parent="." unique_id=1285111692]
+
+[node name="Part_01" type="MeshInstance3D" parent="Walls" unique_id=823738948]
+transform = Transform3D(0.65, 0, 0, 0, 1.56, 0, 0, 0, 34, -24.8, 0.78, 0)
+material_override = SubResource("StandardMaterial3D_h4h4d")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_02" type="MeshInstance3D" parent="Walls" unique_id=509058847]
+transform = Transform3D(50, 0, 0, 0, 1.56, 0, 0, 0, 0.65, 0, 0.78, -16.8)
+material_override = SubResource("StandardMaterial3D_h4h4d")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_03" type="MeshInstance3D" parent="Walls" unique_id=605037724]
+transform = Transform3D(0.65, 0, 0, 0, 1.56, 0, 0, 0, 34, 24.8, 0.78, 0)
+material_override = SubResource("StandardMaterial3D_h4h4d")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_04" type="MeshInstance3D" parent="Walls" unique_id=572145653]
+transform = Transform3D(50, 0, 0, 0, 1.56, 0, 0, 0, 0.65, 0, 0.78, 16.8)
+material_override = SubResource("StandardMaterial3D_h4h4d")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Fixtures" type="Node3D" parent="." unique_id=452049129]
+
+[node name="ToHall" type="Node3D" parent="Fixtures" unique_id=1232016172]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 13.5)
+script = ExtResource("2_40yqk")
+action_id = "hall"
+title = "返回隧道"
+arrival_offset = Vector2(0, -1.9)
+metadata/_edit_group_ = true
+
+[node name="Part_01" type="MeshInstance3D" parent="Fixtures/ToHall" unique_id=1643915567]
+transform = Transform3D(4.4, 0, 0, 0, 0.05, 0, 0, 0, 2.6, 0, 0.03, 0)
+material_override = SubResource("StandardMaterial3D_h4h4d")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_02" type="MeshInstance3D" parent="Fixtures/ToHall" unique_id=14644393]
+transform = Transform3D(3.6, 0, 0, 0, 0.04, 0, 0, 0, 0.095, 0, 0.065, -1.02)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_03" type="MeshInstance3D" parent="Fixtures/ToHall" unique_id=49305883]
+transform = Transform3D(3.6, 0, 0, 0, 0.04, 0, 0, 0, 0.095, 0, 0.065, -0.62)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_04" type="MeshInstance3D" parent="Fixtures/ToHall" unique_id=144697921]
+transform = Transform3D(3.6, 0, 0, 0, 0.04, 0, 0, 0, 0.095, 0, 0.065, -0.22)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_05" type="MeshInstance3D" parent="Fixtures/ToHall" unique_id=1227610048]
+transform = Transform3D(3.6, 0, 0, 0, 0.04, 0, 0, 0, 0.095, 0, 0.065, 0.18)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_06" type="MeshInstance3D" parent="Fixtures/ToHall" unique_id=375494318]
+transform = Transform3D(3.6, 0, 0, 0, 0.04, 0, 0, 0, 0.095, 0, 0.065, 0.58)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_07" type="MeshInstance3D" parent="Fixtures/ToHall" unique_id=743611414]
+transform = Transform3D(3.6, 0, 0, 0, 0.04, 0, 0, 0, 0.095, 0, 0.065, 0.98)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_08" type="MeshInstance3D" parent="Fixtures/ToHall" unique_id=1926669020]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.095, 0)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("TorusMesh_1isdh")
+
+[node name="Objective" type="Node3D" parent="Fixtures" unique_id=2147276989]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -11)
+script = ExtResource("2_40yqk")
+action_id = "job"
+title = "交药点"
+metadata/_edit_group_ = true
+
+[node name="Part_01" type="MeshInstance3D" parent="Fixtures/Objective" unique_id=1508052913]
+transform = Transform3D(1.75, 0, 0, 0, 1.18, 0, 0, 0, 1.32, 0, 0.59, 0)
+material_override = SubResource("StandardMaterial3D_h4h4d")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_02" type="MeshInstance3D" parent="Fixtures/Objective" unique_id=976211764]
+transform = Transform3D(1.86, 0, 0, 0, 0.1, 0, 0, 0, 1.4, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Part_03" type="MeshInstance3D" parent="Fixtures/Objective" unique_id=639610228]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.095, 0)
+material_override = SubResource("StandardMaterial3D_vm0p1")
+mesh = SubResource("TorusMesh_1dvts")
+
+[node name="PowerLights" type="Node3D" parent="." unique_id=972798474]
+
+[node name="Light_01" type="OmniLight3D" parent="PowerLights" unique_id=1564352513]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 5, -9)
+light_color = Color(0.6509804, 1, 0.9647059, 1)
+light_energy = 2.6
+omni_range = 10.0
+omni_attenuation = 1.4
+
+[node name="Light_02" type="OmniLight3D" parent="PowerLights" unique_id=1382169956]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 5, 0)
+light_color = Color(0.6509804, 1, 0.9647059, 1)
+light_energy = 2.6
+omni_range = 10.0
+omni_attenuation = 1.4
+
+[node name="Light_03" type="OmniLight3D" parent="PowerLights" unique_id=864317924]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 5, 9)
+light_color = Color(0.6509804, 1, 0.9647059, 1)
+light_energy = 2.6
+omni_range = 10.0
+omni_attenuation = 1.4
+
+[node name="Light_04" type="OmniLight3D" parent="PowerLights" unique_id=1830605071]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 5, -9)
+light_color = Color(0.6509804, 1, 0.9647059, 1)
+light_energy = 2.6
+omni_range = 10.0
+omni_attenuation = 1.4
+
+[node name="Light_05" type="OmniLight3D" parent="PowerLights" unique_id=297751771]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 5, 0)
+light_color = Color(0.6509804, 1, 0.9647059, 1)
+light_energy = 2.6
+omni_range = 10.0
+omni_attenuation = 1.4
+
+[node name="Light_06" type="OmniLight3D" parent="PowerLights" unique_id=646952718]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 5, 9)
+light_color = Color(0.6509804, 1, 0.9647059, 1)
+light_energy = 2.6
+omni_range = 10.0
+omni_attenuation = 1.4
+
+[node name="Light_07" type="OmniLight3D" parent="PowerLights" unique_id=1301581538]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 5, -9)
+light_color = Color(0.6509804, 1, 0.9647059, 1)
+light_energy = 2.6
+omni_range = 10.0
+omni_attenuation = 1.4
+
+[node name="Light_08" type="OmniLight3D" parent="PowerLights" unique_id=598565723]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 5, 0)
+light_color = Color(0.6509804, 1, 0.9647059, 1)
+light_energy = 2.6
+omni_range = 10.0
+omni_attenuation = 1.4
+
+[node name="Light_09" type="OmniLight3D" parent="PowerLights" unique_id=1379824314]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 5, 9)
+light_color = Color(0.6509804, 1, 0.9647059, 1)
+light_energy = 2.6
+omni_range = 10.0
+omni_attenuation = 1.4
+
+[node name="Light_10" type="OmniLight3D" parent="PowerLights" unique_id=2021893764]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 5, -9)
+light_color = Color(0.6509804, 1, 0.9647059, 1)
+light_energy = 2.6
+omni_range = 10.0
+omni_attenuation = 1.4
+
+[node name="Light_11" type="OmniLight3D" parent="PowerLights" unique_id=1808308231]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 5, 0)
+light_color = Color(0.6509804, 1, 0.9647059, 1)
+light_energy = 2.6
+omni_range = 10.0
+omni_attenuation = 1.4
+
+[node name="Light_12" type="OmniLight3D" parent="PowerLights" unique_id=1846688062]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 5, 9)
+light_color = Color(0.6509804, 1, 0.9647059, 1)
+light_energy = 2.6
+omni_range = 10.0
+omni_attenuation = 1.4
+
+[node name="Obstacles" type="Node3D" parent="." unique_id=1040718507]
+
+[node name="床_01" type="MeshInstance3D" parent="Obstacles" unique_id=371865115]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0.375, -6)
+material_override = SubResource("StandardMaterial3D_deaqu")
+mesh = SubResource("BoxMesh_0bky6")
+script = ExtResource("3_e7ru1")
+kind = "床"
+metadata/_edit_group_ = true
+
+[node name="Part_01" type="MeshInstance3D" parent="Obstacles/床_01" unique_id=988407692]
+transform = Transform3D(5, 0, 0, 0, 0.06, 0, 0, 0, 2.4, 0, 0.375, 0)
+material_override = SubResource("StandardMaterial3D_wyflw")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Label_02" type="Label3D" parent="Obstacles/床_01" unique_id=2108216833]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.425, 0)
+pixel_size = 0.005875
+double_sided = false
+modulate = Color(0.8862745, 0.94509804, 0.9882353, 1)
+text = "床"
+font = ExtResource("pixel_font")
+font_size = 80
+outline_size = 0
+
+[node name="床_02" type="MeshInstance3D" parent="Obstacles" unique_id=1726838016]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0.375, 1)
+material_override = SubResource("StandardMaterial3D_deaqu")
+mesh = SubResource("BoxMesh_16qd3")
+script = ExtResource("3_e7ru1")
+kind = "床"
+metadata/_edit_group_ = true
+
+[node name="Part_01" type="MeshInstance3D" parent="Obstacles/床_02" unique_id=1386687844]
+transform = Transform3D(5, 0, 0, 0, 0.06, 0, 0, 0, 2.4, 0, 0.375, 0)
+material_override = SubResource("StandardMaterial3D_wyflw")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Label_02" type="Label3D" parent="Obstacles/床_02" unique_id=143844981]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.425, 0)
+pixel_size = 0.005875
+double_sided = false
+modulate = Color(0.8862745, 0.94509804, 0.9882353, 1)
+text = "床"
+font = ExtResource("pixel_font")
+font_size = 80
+outline_size = 0
+
+[node name="床_03" type="MeshInstance3D" parent="Obstacles" unique_id=1115423841]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0.375, 8)
+material_override = SubResource("StandardMaterial3D_deaqu")
+mesh = SubResource("BoxMesh_lx8qf")
+script = ExtResource("3_e7ru1")
+kind = "床"
+metadata/_edit_group_ = true
+
+[node name="Part_01" type="MeshInstance3D" parent="Obstacles/床_03" unique_id=884546153]
+transform = Transform3D(5, 0, 0, 0, 0.06, 0, 0, 0, 2.4, 0, 0.375, 0)
+material_override = SubResource("StandardMaterial3D_wyflw")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Label_02" type="Label3D" parent="Obstacles/床_03" unique_id=2134739917]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.425, 0)
+pixel_size = 0.005875
+double_sided = false
+modulate = Color(0.8862745, 0.94509804, 0.9882353, 1)
+text = "床"
+font = ExtResource("pixel_font")
+font_size = 80
+outline_size = 0
+
+[node name="床_04" type="MeshInstance3D" parent="Obstacles" unique_id=1415168313]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.375, -6)
+material_override = SubResource("StandardMaterial3D_deaqu")
+mesh = SubResource("BoxMesh_o77s3")
+script = ExtResource("3_e7ru1")
+kind = "床"
+metadata/_edit_group_ = true
+
+[node name="Part_01" type="MeshInstance3D" parent="Obstacles/床_04" unique_id=1402170985]
+transform = Transform3D(5, 0, 0, 0, 0.06, 0, 0, 0, 2.4, 0, 0.375, 0)
+material_override = SubResource("StandardMaterial3D_wyflw")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Label_02" type="Label3D" parent="Obstacles/床_04" unique_id=1462848760]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.425, 0)
+pixel_size = 0.005875
+double_sided = false
+modulate = Color(0.8862745, 0.94509804, 0.9882353, 1)
+text = "床"
+font = ExtResource("pixel_font")
+font_size = 80
+outline_size = 0
+
+[node name="床_05" type="MeshInstance3D" parent="Obstacles" unique_id=271941231]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.375, 1)
+material_override = SubResource("StandardMaterial3D_deaqu")
+mesh = SubResource("BoxMesh_iik0u")
+script = ExtResource("3_e7ru1")
+kind = "床"
+metadata/_edit_group_ = true
+
+[node name="Part_01" type="MeshInstance3D" parent="Obstacles/床_05" unique_id=943576515]
+transform = Transform3D(5, 0, 0, 0, 0.06, 0, 0, 0, 2.4, 0, 0.375, 0)
+material_override = SubResource("StandardMaterial3D_wyflw")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Label_02" type="Label3D" parent="Obstacles/床_05" unique_id=1894583150]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.425, 0)
+pixel_size = 0.005875
+double_sided = false
+modulate = Color(0.8862745, 0.94509804, 0.9882353, 1)
+text = "床"
+font = ExtResource("pixel_font")
+font_size = 80
+outline_size = 0
+
+[node name="床_06" type="MeshInstance3D" parent="Obstacles" unique_id=1609568235]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.375, 8)
+material_override = SubResource("StandardMaterial3D_deaqu")
+mesh = SubResource("BoxMesh_fsnkb")
+script = ExtResource("3_e7ru1")
+kind = "床"
+metadata/_edit_group_ = true
+
+[node name="Part_01" type="MeshInstance3D" parent="Obstacles/床_06" unique_id=103014723]
+transform = Transform3D(5, 0, 0, 0, 0.06, 0, 0, 0, 2.4, 0, 0.375, 0)
+material_override = SubResource("StandardMaterial3D_wyflw")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Label_02" type="Label3D" parent="Obstacles/床_06" unique_id=1093376446]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.425, 0)
+pixel_size = 0.005875
+double_sided = false
+modulate = Color(0.8862745, 0.94509804, 0.9882353, 1)
+text = "床"
+font = ExtResource("pixel_font")
+font_size = 80
+outline_size = 0
+
+[node name="床_07" type="MeshInstance3D" parent="Obstacles" unique_id=1813601274]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.375, -6)
+material_override = SubResource("StandardMaterial3D_deaqu")
+mesh = SubResource("BoxMesh_4jnbg")
+script = ExtResource("3_e7ru1")
+kind = "床"
+metadata/_edit_group_ = true
+
+[node name="Part_01" type="MeshInstance3D" parent="Obstacles/床_07" unique_id=1920076726]
+transform = Transform3D(5, 0, 0, 0, 0.06, 0, 0, 0, 2.4, 0, 0.375, 0)
+material_override = SubResource("StandardMaterial3D_wyflw")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Label_02" type="Label3D" parent="Obstacles/床_07" unique_id=1342198234]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.425, 0)
+pixel_size = 0.005875
+double_sided = false
+modulate = Color(0.8862745, 0.94509804, 0.9882353, 1)
+text = "床"
+font = ExtResource("pixel_font")
+font_size = 80
+outline_size = 0
+
+[node name="床_08" type="MeshInstance3D" parent="Obstacles" unique_id=568027433]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.375, 1)
+material_override = SubResource("StandardMaterial3D_deaqu")
+mesh = SubResource("BoxMesh_n3sm8")
+script = ExtResource("3_e7ru1")
+kind = "床"
+metadata/_edit_group_ = true
+
+[node name="Part_01" type="MeshInstance3D" parent="Obstacles/床_08" unique_id=65826363]
+transform = Transform3D(5, 0, 0, 0, 0.06, 0, 0, 0, 2.4, 0, 0.375, 0)
+material_override = SubResource("StandardMaterial3D_wyflw")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Label_02" type="Label3D" parent="Obstacles/床_08" unique_id=2056070980]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.425, 0)
+pixel_size = 0.005875
+double_sided = false
+modulate = Color(0.8862745, 0.94509804, 0.9882353, 1)
+text = "床"
+font = ExtResource("pixel_font")
+font_size = 80
+outline_size = 0
+
+[node name="床_09" type="MeshInstance3D" parent="Obstacles" unique_id=1504817014]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.375, 8)
+material_override = SubResource("StandardMaterial3D_deaqu")
+mesh = SubResource("BoxMesh_5dg6y")
+script = ExtResource("3_e7ru1")
+kind = "床"
+metadata/_edit_group_ = true
+
+[node name="Part_01" type="MeshInstance3D" parent="Obstacles/床_09" unique_id=1095060339]
+transform = Transform3D(5, 0, 0, 0, 0.06, 0, 0, 0, 2.4, 0, 0.375, 0)
+material_override = SubResource("StandardMaterial3D_wyflw")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Label_02" type="Label3D" parent="Obstacles/床_09" unique_id=648849714]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.425, 0)
+pixel_size = 0.005875
+double_sided = false
+modulate = Color(0.8862745, 0.94509804, 0.9882353, 1)
+text = "床"
+font = ExtResource("pixel_font")
+font_size = 80
+outline_size = 0
+
+[node name="床_10" type="MeshInstance3D" parent="Obstacles" unique_id=1714356658]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.375, -6)
+material_override = SubResource("StandardMaterial3D_deaqu")
+mesh = SubResource("BoxMesh_dk80o")
+script = ExtResource("3_e7ru1")
+kind = "床"
+metadata/_edit_group_ = true
+
+[node name="Part_01" type="MeshInstance3D" parent="Obstacles/床_10" unique_id=1863173803]
+transform = Transform3D(5, 0, 0, 0, 0.06, 0, 0, 0, 2.4, 0, 0.375, 0)
+material_override = SubResource("StandardMaterial3D_wyflw")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Label_02" type="Label3D" parent="Obstacles/床_10" unique_id=754566641]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.425, 0)
+pixel_size = 0.005875
+double_sided = false
+modulate = Color(0.8862745, 0.94509804, 0.9882353, 1)
+text = "床"
+font = ExtResource("pixel_font")
+font_size = 80
+outline_size = 0
+
+[node name="床_11" type="MeshInstance3D" parent="Obstacles" unique_id=1428325237]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.375, 1)
+material_override = SubResource("StandardMaterial3D_deaqu")
+mesh = SubResource("BoxMesh_mxanf")
+script = ExtResource("3_e7ru1")
+kind = "床"
+metadata/_edit_group_ = true
+
+[node name="Part_01" type="MeshInstance3D" parent="Obstacles/床_11" unique_id=111933780]
+transform = Transform3D(5, 0, 0, 0, 0.06, 0, 0, 0, 2.4, 0, 0.375, 0)
+material_override = SubResource("StandardMaterial3D_wyflw")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Label_02" type="Label3D" parent="Obstacles/床_11" unique_id=682594848]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.425, 0)
+pixel_size = 0.005875
+double_sided = false
+modulate = Color(0.8862745, 0.94509804, 0.9882353, 1)
+text = "床"
+font = ExtResource("pixel_font")
+font_size = 80
+outline_size = 0
+
+[node name="床_12" type="MeshInstance3D" parent="Obstacles" unique_id=1691721139]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.375, 8)
+material_override = SubResource("StandardMaterial3D_deaqu")
+mesh = SubResource("BoxMesh_8cif4")
+script = ExtResource("3_e7ru1")
+kind = "床"
+metadata/_edit_group_ = true
+
+[node name="Part_01" type="MeshInstance3D" parent="Obstacles/床_12" unique_id=1307876922]
+transform = Transform3D(5, 0, 0, 0, 0.06, 0, 0, 0, 2.4, 0, 0.375, 0)
+material_override = SubResource("StandardMaterial3D_wyflw")
+mesh = SubResource("BoxMesh_u7qrw")
+
+[node name="Label_02" type="Label3D" parent="Obstacles/床_12" unique_id=1841728103]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 0.425, 0)
+pixel_size = 0.005875
+double_sided = false
+modulate = Color(0.8862745, 0.94509804, 0.9882353, 1)
+text = "床"
+font = ExtResource("pixel_font")
+font_size = 80
+outline_size = 0
