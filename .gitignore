@@ -1,6 +1,8 @@
 /metro/.godot/
 /metro/.vscode/
-/build/*.pending.exe
+# Windows playtests and their generated launchers stay local.
+/build/*.exe
+/build/LuitesMetro-*-Seed0.cmd
 __pycache__/
 *.pyc
 .env

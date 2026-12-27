@@ -102,16 +102,19 @@ $releases = @(Get-MetroReleases)
 if (-not $SyncOnly) {
     $godot = $env:GODOT
     if (-not $godot) { $godot = 'D:\Godot\Godot_v4.6.3-stable_win64_console.exe' }
-    $number = if ($releases.Count) { 1 + [int]$releases[0].BaseName.Split('-')[1] } else { 1 }
+    $settings = Join-Path $project 'project.godot'
+    $original = [IO.File]::ReadAllText($settings)
+    $versionLine = '(?m)^config/version="([0-9]+)"(?=\r?$)'
+    if ($original -cnotmatch $versionLine) { throw 'Missing numeric config/version in project.godot' }
+    # A fresh checkout has no EXEs. Rebuild its recorded version first,
+    # then count up from the newest local release without rolling back.
+    $number = [int]$Matches[1]
+    if ($releases.Count) {
+        $number = [Math]::Max($number, 1 + [int]$releases[0].BaseName.Split('-')[1])
+    }
     $version = '{0:D2}' -f $number
     $name = "LuitesMetro-$version"
     $pending = Join-Path $output "$name.$PID.pending.exe"
-    # Stamp the same number into the embedded project so renaming the EXE
-    # cannot change the version shown in the window title.
-    $settings = Join-Path $project 'project.godot'
-    $original = [IO.File]::ReadAllText($settings)
-    $versionLine = '(?m)^config/version="[0-9]+"(?=\r?$)'
-    if ($original -cnotmatch $versionLine) { throw 'Missing numeric config/version in project.godot' }
     $stamped = $original -creplace $versionLine, ('config/version="{0}"' -f $version)
     try {
         [IO.File]::WriteAllText($settings, $stamped)

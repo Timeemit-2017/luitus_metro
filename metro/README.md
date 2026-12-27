@@ -2,7 +2,7 @@
 
 [项目文稿目录](../docs/README.md) · 玩法设计、小说原稿与世界观设定
 
-双击 [Windows 最新版](../build/LuitesMetro-33.exe)，选择「开始夜班」进入星湖里。窗口标题末尾的版本号与打包时的文件编号一致，固定夜班也显示该版本号。从源码运行时会额外标明「开发版」。
+首次从 Git 获取项目后，先将 Godot 4.6.3 的 Windows 发行模板放在 `metro/.godot/templates/windows_release_x86_64.exe`，再运行根目录的 [Build.cmd](../Build.cmd) 生成本地试玩包。双击 [Windows 最新版](../build/LuitesMetro-33.exe)，选择「开始夜班」进入星湖里。窗口标题末尾的版本号与打包时的文件编号一致，固定夜班也显示该版本号。从源码运行时会额外标明「开发版」。
 
 编辑时可双击上级目录 OpenGodot.cmd（本机 D 盘的 Godot 4.6.3），或在项目管理器中选择「导入」，打开本目录 project.godot，点「导入并编辑」。按 F5 运行完整流程，按 F6 单独试玩打开的场景。音频默认关闭。
 
@@ -225,7 +225,7 @@
 - 运行 `godot --headless --script res://tests/weapon_metrics.gd` 检查伤害、技力、回充、报错及 30 秒边界。运行 `godot --headless --quit-after 120 --script res://tests/guide_workbench.gd` 验证装配、对照、目标、报告及实战隔离。
 - 运行 `godot --headless --quit-after 300 --script res://tests/guide_terms.gd` 检查说明长度、卡牌图标、术语链接、返回位置与暂停。运行 `godot --headless --script res://tests/projectiles.gd` 检查连射时的枪口、准星、射程、散射和掩体，使用图形渲染加上 `-- --shots=已有目录` 可验证立柱遮挡和透视。
 
-双击项目根目录的 [Build.cmd](../Build.cmd) 打包 Windows 试玩版。脚本按版本号递增，导出成功后生成固定夜班启动脚本，更新设计稿和本页的试玩链接，只保留最近两个版本。更早的试玩包和配套启动脚本移入回收站。Godot 安装在其他位置时，可用环境变量 `GODOT` 指定可执行文件。
+双击项目根目录的 [Build.cmd](../Build.cmd) 打包 Windows 试玩版。首次构建使用 `project.godot` 记录的版本号，后续构建递增。试玩包和固定夜班启动脚本只在本地生成，不提交到 Git。导出成功后，脚本更新设计稿和本页的试玩链接，只保留最近两个版本。更早的试玩包和配套启动脚本移入回收站。Godot 安装在其他位置时，可用环境变量 `GODOT` 指定可执行文件。
 
 **保留预览图**　打包前，在设计稿或任一 README 中用相对路径链接要保留的图片、动图或演示录像。每次构建成功后，脚本会清理 `build` 和 `metro/.godot/render_checks` 中未引用的预览，将它们移到回收站。旧版本的图片只要仍有引用就会保留。导出失败时跳过清理。
 
