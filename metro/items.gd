@@ -91,6 +91,7 @@ class Supplies:
 	var desc: String
 	var kits: int
 	var charges: int
+	var enhanced:=false
 
 	func _init(medicine, power):
 		kits=medicine
@@ -103,8 +104,12 @@ class Supplies:
 			desc="按 H 回复 3 点生命，可留到以后"
 		else:
 			title="应急套装"
-			if kits>=3: title="急救加强套装"
-			elif charges>4: title="加量应急套装"
+			if kits>=3:
+				title="急救加强套装"
+				enhanced=true
+			elif charges>4:
+				title="加量应急套装"
+				enhanced=true
 			desc="急救包 × %d  +  强击电芯 × %d"%[kits,charges]
 
 	func grant(owner):

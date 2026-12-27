@@ -3,6 +3,7 @@ extends RefCounted
 const Items=preload("res://items.gd")
 const Market=preload("res://market.gd")
 const Armory=preload("res://ui/armory.gd")
+const IconFrames=preload("res://ui/icon_frames.gd")
 const Program=preload("res://combat/weapon_program.gd")
 const ATLAS=preload("res://ui/shop/atlas.png")
 const EQUIPMENT={"boots":3,"hammer":4,"coat":5,"knees":6,"grip":7,"battery":8}
@@ -24,17 +25,17 @@ func box_rect(i:int) -> Rect2:
 	return Rect2(151+i*384,234,370,359)
 
 func item_icon(ui,item,center:Vector2,side:int):
-	var index:int
 	if item is Items.Supplies:
-		index=0 if item.charges==0 else (1 if item.kits==0 else 2)
-	else:
-		index=EQUIPMENT[item.id]
+		var supply=0 if item.charges==0 else (1 if item.kits==0 else 2)
+		IconFrames.draw(ui,IconFrames.SUPPLY,ATLAS,center,side,Rect2(supply*64,0,64,64),item.enhanced)
+		return
+	var index:int=EQUIPMENT[item.id]
 	var region=Rect2((index%3)*64,floori(index/3.0)*64,64,64)
 	ui.draw_texture_rect_region(ATLAS,Rect2(center-Vector2.ONE*side/2,Vector2.ONE*side),region)
 
 func icon(ui,offer:Dictionary,center:Vector2,side:int):
 	match offer.kind:
-		"藏品": ui.draw_texture_rect(Market.RELICS[offer.relic].icon,Rect2(center-Vector2.ONE*side/2,Vector2.ONE*side),false)
+		"藏品": IconFrames.draw(ui,IconFrames.MEDAL,Market.RELICS[offer.relic].icon,center,side)
 		"卡牌": Armory.draw_icon(ui,offer.card,center,side)
 		_: item_icon(ui,offer.item,center,side)
 

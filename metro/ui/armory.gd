@@ -4,6 +4,7 @@ const Program = preload("res://combat/weapon_program.gd")
 const Rules = preload("res://combat/session.gd")
 const Pool = preload("res://combat/card_pool.gd")
 const Market = preload("res://market.gd")
+const IconFrames = preload("res://ui/icon_frames.gd")
 const ATLAS = preload("res://ui/cards/atlas.png")
 const SIZE = Vector2(1440,810)
 const DARK = Color("09131c")
@@ -357,7 +358,7 @@ func draw(view):
 		var relic=Market.RELICS[actor.relics.keys()[i]]
 		var tile=Rect2(272+i*41,34,38,38)
 		ui.draw_rect(tile,PANEL)
-		ui.draw_texture_rect(relic.icon,tile,false)
+		IconFrames.draw(ui,IconFrames.MEDAL,relic.icon,tile.get_center(),tile.size.x)
 		if tile.has_point(pointer) and not dragging():
 			ui.draw_rect(tile,ui.GOLD,false,2)
 			ui.rect(264,82,976,60,DARK)
@@ -368,14 +369,18 @@ func draw(view):
 		card_face(Rect2(pos,Vector2(76,94)),drag.key,ui.INK)
 	ui=null
 
-func icon(key:String,center:Vector2,side:float):
-	draw_icon(ui,key,center,side)
-
-static func draw_icon(view,key:String,center:Vector2,side:float):
+static func card_region(key:String) -> Rect2:
 	var cell=ICON_ORDER.find(key)
-	var src=Rect2((cell%5)*64,floori(cell/5.0)*64,64,64)
+	return Rect2((cell%5)*64,floori(cell/5.0)*64,64,64)
+
+# Standalone cards in the shop, loot choices and pickup notice.
+static func draw_icon(view,key:String,center:Vector2,side:float):
+	IconFrames.draw(view,IconFrames.CARD,ATLAS,center,side,card_region(key))
+
+# Existing card faces and the damage preview use just the artwork.
+func icon(key:String,center:Vector2,side:float):
 	var size=Vector2.ONE*side
-	view.draw_texture_rect_region(ATLAS,Rect2((center-size/2).round(),size),src)
+	ui.draw_texture_rect_region(ATLAS,Rect2((center-size/2).round(),size),card_region(key))
 
 func chamfer(r:Rect2,cut:int,color:Color):
 	var a=r.position

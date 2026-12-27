@@ -47,7 +47,39 @@ func count_cards() -> int:
 	for n in g.battle.local_actor.inventory.values(): total+=n
 	return total
 
+# Exercise the same icon path as the storefront without a graphics device.
+class IconProbe:
+	var layers=[]
+	var arrow=false
+	func draw_texture_rect_region(texture,_dest,region):
+		layers.append([texture,region])
+	func draw_texture_rect(texture,_dest,_tile):
+		layers.append([texture,Rect2()])
+	func draw_rect(_dest,_color):
+		arrow=true
+
+func check_icons():
+	var store=preload("res://ui/market_view.gd").new()
+	var frames=preload("res://ui/icon_frames.gd")
+	assert(frames.ATLAS.get_size()==Vector2(192,64))
+	var cells={"卡牌":frames.CARD,"藏品":frames.MEDAL,"补给":frames.SUPPLY}
+	for counter in ["shop","shop_alt","dealer"]:
+		for dealer in Rail.DEALERS.size():
+			var offers=Market.stock(0,0,counter,dealer)
+			for i in offers.size():
+				var probe=IconProbe.new()
+				var offer=offers[i]
+				store.icon(probe,offer,Vector2(48,48),96)
+				assert(probe.arrow==(counter=="dealer" and i==1))
+				if offer.kind=="装备":
+					assert(probe.layers.size()==1 and probe.layers[0][0]==store.ATLAS)
+				else:
+					assert(probe.layers.size()==2)
+					assert(probe.layers[0]==[frames.ATLAS,Rect2(cells[offer.kind]*64,0,64,64)])
+					assert(probe.layers[1][0]!=frames.ATLAS)
+
 func stock_tables():
+	check_icons()
 	var rail=Rail.new()
 	var dealers={}
 	var card_ids={}
@@ -72,7 +104,7 @@ func stock_tables():
 				assert(Market.RELICS[offers[5].relic].icon!=null)
 		assert(drawn.size()==16 and relics_seen.size()==8)
 	assert(dealers.size()==Rail.DEALERS.size() and card_ids.size()==Program.CARDS.size())
-	print("PASS 64 nights, 512 counters, three dealers, distinct stock and all 20 cards")
+	print("PASS category icons, enhanced bundles, 64 nights, 512 counters, three dealers and all 20 cards")
 
 func conditions():
 	for key in Program.CARDS:
