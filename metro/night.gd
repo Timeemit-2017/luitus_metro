@@ -157,7 +157,7 @@ func _ready():
 	var title=window_title(OS.has_feature("editor"))
 	get_window().title=title
 	# Godot appends " (DEBUG)" to the native caption after setting Window.title.
-	if OS.is_debug_build():DisplayServer.window_set_title(title)
+	if OS.is_debug_build():DisplayServer.window_set_title.call_deferred(title)
 	randomize()
 	test = "--test" in OS.get_cmdline_user_args()
 	capture = "--capture" in OS.get_cmdline_user_args()
