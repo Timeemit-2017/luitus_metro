@@ -9,6 +9,7 @@ const CardPool = preload("res://combat/card_pool.gd")
 const Bestiary = preload("res://combat/bestiary.gd")
 const Items = preload("res://items.gd")
 const BASE_HP = 50
+const START_CELLS = 3
 const SKILLS = ["pulse", "slow", "heal"]
 const NAMES = ["震荡", "缓滞场", "应急修复"]
 const COST = {"pulse":1, "slow":1, "heal":2}
@@ -36,7 +37,7 @@ func register_actor(id:int, life:int=BASE_HP) -> bool:
 		"id":id, "seq":0, "weapon":"hammer", "module":0, "member":-1,
 		"gun_frame":"gun", "kits":Program.defaults(), "charm":0, "faulted":{},
 		"training":false, "inventory":CardPool.START.duplicate(), "claimed":{}, "relics":{},
-		"points":2, "capacity":2, "elapsed":0.0, "interval":5.0, "cycles":0,
+		"cells":START_CELLS, "points":2, "capacity":2, "elapsed":0.0, "interval":5.0, "cycles":0,
 		"level":{"pulse":1,"slow":1,"heal":1},
 		"cd":{"pulse":0.0,"slow":0.0,"heal":0.0,"basic":0.0},
 		"hp":life, "max_hp":life, "kills":0, "coins":0
@@ -133,7 +134,10 @@ func submit(id:int, seq:int, op:String, choice:int=-1, checks:Dictionary={}) -> 
 		result.kits = p.kits.duplicate(true)
 	elif op in ["hammer","gun"]:
 		p.weapon = op
-	elif op == "basic":
+	elif op in ["basic","amplify"]:
+		if op=="amplify":
+			if p.weapon!="hammer": return _reject("需要装备维修锤")
+			if p.cells<=0: return _reject("电芯不足")
 		if p.cd.basic>0: return _reject("普攻冷却中")
 		var frame:String = "hammer" if p.weapon=="hammer" else p.gun_frame
 		p.cd.basic = Program.FRAMES[frame].delay
@@ -208,8 +212,8 @@ func hurt_actor(id:int, attacker:String, amount:int, drain:=0) -> Dictionary:
 static func skill_power(op:String, level:int) -> int:
 	return SKILL_POWER[op][level-1]
 
-static func hammer_power(base:int, loadout_damage:int, charged:bool) -> int:
-	return base + (loadout_damage-Items.HAMMER_BASE) + (Items.CELL_BONUS if charged else 0)
+static func hammer_power(base:int, loadout_damage:int, bonus:int) -> int:
+	return base + (loadout_damage-Items.HAMMER_BASE) + bonus
 
 static func projectile_power(base:int, card:String, kind:int, fan:bool) -> int:
 	if card=="guide" and kind==Bestiary.ENERGY: base+=20

@@ -3,6 +3,7 @@ extends SceneTree
 const Night=preload("res://night.tscn")
 const Program=preload("res://combat/weapon_program.gd")
 const Pool=preload("res://combat/card_pool.gd")
+const Items=preload("res://items.gd")
 const Rules=preload("res://combat/session.gd")
 const Market=preload("res://market.gd")
 const Rail=preload("res://rail.gd")
@@ -99,12 +100,17 @@ func stock_tables():
 					assert(key not in drawn and key in Program.CARDS)
 					drawn.append(key)
 					card_ids[key]=true
-				assert(offers[5].relic not in relics_seen)
-				relics_seen.append(offers[5].relic)
-				assert(Market.RELICS[offers[5].relic].icon!=null)
-		assert(drawn.size()==16 and relics_seen.size()==8)
+				if id=="dealer":
+					assert(offers[0].item.charges==0 and offers[1].item.charges==0)
+					assert(offers[5].card in Pool.ADVANCED and offers[5].card not in drawn)
+					drawn.append(offers[5].card)
+				else:
+					assert(offers[1].item.charges>0 and offers[5].relic not in relics_seen)
+					relics_seen.append(offers[5].relic)
+					assert(Market.RELICS[offers[5].relic].icon!=null)
+		assert(drawn.size()==17 and relics_seen.size()==7)
 	assert(dealers.size()==Rail.DEALERS.size() and card_ids.size()==Program.CARDS.size())
-	print("PASS category icons, enhanced bundles, 64 nights, 512 counters, three dealers and all 20 cards")
+	print("PASS category icons, cabinet cells and dealer supplies, 64 nights, 512 counters, three dealers and all 20 cards")
 
 func conditions():
 	for key in Program.CARDS:
@@ -125,6 +131,21 @@ func conditions():
 		assert(Program.valid("switch",fork))
 		assert(Program.new().run("switch",fork,a,0).effects.size()==2)
 	print("PASS six additive conditions, always-on original path, trigger-only spends and switch join")
+
+func tunnel_stock():
+	var cells=0
+	for i in 128:
+		var choices=Items.cache_choices([],i)
+		var other=Items.cache_choices(["hammer"],i)
+		assert(choices[0].charges==0 and choices[1].charges==0)
+		assert(choices[2].title==other[2].title)
+		if choices[2].charges>0:
+			cells+=1
+			assert(choices[2].charges==8 and choices[2].coins==0)
+		else:assert(choices[2].coins==3)
+	for i in 3:assert(Items.hall_fallback(i).charges==0)
+	assert(cells>0 and cells<128)
+	print("PASS stable tunnel choice, ",cells," cell caches in 128 rooms, no cells in hall fallback")
 
 func inventory():
 	var r=Rules.new()
@@ -228,8 +249,14 @@ func rewards():
 	g.enter(station,Rooms.SIDE,Rooms.TUNNEL)
 	g.at_site("supply")
 	var supply=g.box_cards[2]
+	var cells=g.cards[2].charges
+	var cash=g.cards[2].coins
+	var before=[g.strikes,g.coins]
+	press(KEY_ESCAPE)
+	g.at_site("supply")
+	assert(g.cards[2].charges==cells and g.cards[2].coins==cash)
 	press(KEY_3)
-	assert(count_cards()==11 and g.found_card==supply and g.strikes==8)
+	assert(count_cards()==11 and g.found_card==supply and g.strikes==before[0]+cells and g.coins==before[1]+cash)
 	g.at_site("supply")
 	assert(g.pause=="" and count_cards()==11)
 	g.riding=g.rail.service(station,g.rail.primary(station),0,g.t)
@@ -257,10 +284,15 @@ func purchases():
 			assert(g.pause=="shop" and g.shop_stock.size()==6)
 			var key=g.shop_stock[3].card
 			var premium=g.shop_stock[4].card
-			var relic=g.shop_stock[5].relic
-			assert(key not in seen and premium not in seen and relic not in owned)
+			var last=g.shop_stock[5]
+			assert(key not in seen and premium not in seen)
 			seen.append_array([key,premium])
-			owned.append(relic)
+			if counter=="dealer":
+				assert(last.card not in seen)
+				seen.append(last.card)
+			else:
+				assert(last.relic not in owned)
+				owned.append(last.relic)
 			mouse(g.hud.store.tile(3).get_center())
 			assert(g.shop_choice==3)
 			press(KEY_ENTER)
@@ -272,14 +304,18 @@ func purchases():
 			press(KEY_5)
 			assert(g.coins==4)
 			press(KEY_6)
-			assert(g.coins==0 and g.battle.local_actor.relics.has(relic))
+			assert(g.coins==4-last.price)
+			if counter=="dealer":
+				assert(g.battle.local_actor.claimed.has(last.receipt))
+				g.coins=0
+			else:assert(g.battle.local_actor.relics.has(last.relic))
 			press(KEY_ESCAPE)
 			hall(station)
 			g.at_site(counter)
-			assert(g.shop_stock[3].card==key and g.shop_stock[5].relic==relic)
+			assert(g.shop_stock[3].card==key and g.shop_stock[5].title==last.title)
 			for i in [3,4,5]: assert(g.shop_unavailable(g.shop_stock[i])=="已售罄")
 			press(KEY_ESCAPE)
-	assert(count_cards()==initial+16 and owned.size()==8)
+	assert(count_cards()==initial+17 and owned.size()==7)
 	print("PASS all eight vendors, hover and click, insufficient funds, independent stock, receipts and return visits")
 
 func relics():
@@ -317,7 +353,7 @@ func relics():
 	g.aim_cursor=g.art.camera.unproject_position(g.enemies[0].body.position+Vector3.UP*g.Battlefield.SHOT_HEIGHT)
 	assert(g.battle.input("gun") and g.battle.input("basic"))
 	g.battle.fly(0.32)
-	assert(g.enemies.is_empty() and g.strikes==1)
+	assert(g.enemies.size()==1 and g.enemies[0].hp==10 and g.strikes==2)
 	g.clear_mobs()
 	g.add_enemy(g.player.position+Vector3.RIGHT*2,0,2)
 	g.enemies[0].windup=0.3
@@ -326,7 +362,7 @@ func relics():
 	assert(g.enemies.size()==1 and g.enemies[0].hp==10)
 	g.hp=10
 	assert(not g.take_damage("enemy",10) and g.hp==0 and g.medkits==1)
-	print("PASS all eight purchased relics, interruption, lethal protection and limited payouts")
+	print("PASS all seven purchased relics, interruption, lethal protection and limited payouts")
 
 func capture(folder:String):
 	start()
@@ -379,6 +415,7 @@ func run():
 			return
 	conditions()
 	stock_tables()
+	tunnel_stock()
 	inventory()
 	rewards()
 	purchases()

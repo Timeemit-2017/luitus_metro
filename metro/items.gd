@@ -2,7 +2,6 @@ extends RefCounted
 
 const HAMMER_BASE = 10
 const HAMMER_BONUS = 10
-const CELL_BONUS = 10
 const COAT_BONUS = 20
 const KIT_HEAL = 30
 const CAR_HEAL = 20
@@ -28,8 +27,8 @@ class ItemEffect:
 	func on_unequip(owner):
 		owner.hp = mini(owner.hp, owner.max_hp)
 
-
 class Boots extends ItemEffect:
+
 	func _init():
 		id = "boots"
 		title = "检修靴"
@@ -38,8 +37,8 @@ class Boots extends ItemEffect:
 	func modify(stats):
 		stats["speed_mult"] *= 1.3
 
-
 class Hammer extends ItemEffect:
+
 	func _init():
 		id = "hammer"
 		title = "重型锤头"
@@ -48,8 +47,8 @@ class Hammer extends ItemEffect:
 	func modify(stats):
 		stats["damage"] += HAMMER_BONUS
 
-
 class Coat extends ItemEffect:
+
 	func _init():
 		id = "coat"
 		title = "绝缘外套"
@@ -61,8 +60,8 @@ class Coat extends ItemEffect:
 	func on_equip(owner):
 		owner.hp = owner.max_hp
 
-
 class Knees extends ItemEffect:
+
 	func _init():
 		id = "knees"
 		title = "弹簧护膝"
@@ -71,8 +70,8 @@ class Knees extends ItemEffect:
 	func modify(stats):
 		stats["dash_cd_mult"] *= 0.5
 
-
 class Grip extends ItemEffect:
+
 	func _init():
 		id = "grip"
 		title = "伸缩锤柄"
@@ -81,8 +80,8 @@ class Grip extends ItemEffect:
 	func modify(stats):
 		stats["reach"] = 4.0
 
-
 class Battery extends ItemEffect:
+
 	func _init():
 		id = "battery"
 		title = "储能电池"
@@ -91,64 +90,65 @@ class Battery extends ItemEffect:
 	func abilities():
 		return ["offline_power"]
 
-
 # Consumables never enter the gear pool or the carriage exchange.
+
 class Supplies:
 	var title: String
 	var desc: String
 	var kits: int
 	var charges: int
 	var enhanced:=false
+	var coins:=0
 
-	func _init(medicine, power):
+	func _init(medicine, power, money:=0):
 		kits=medicine
 		charges=power
-		if kits==0:
+		coins=money
+		if coins>0:
+			title="零钱袋 × %d"%coins if kits==0 else "救援物资"
+			desc="获得 %d 金币"%coins if kits==0 else "急救包 × %d  +  %d 金币"%[kits,coins]
+		elif charges>0:
 			title="强击电芯 × %d"%charges
-			desc="挥锤首次命中的一段基础伤害 +%d"%CELL_BONUS
-		elif charges==0:
+			desc="维修锤按 X 强化，增幅命中消耗 1 枚"
+		else:
 			title="急救包 × %d"%kits
 			desc="按 H 恢复最多 %d 点生命"%KIT_HEAL
-		else:
-			title="应急套装"
-			if kits>=3:
-				title="急救加强套装"
-				enhanced=true
-			elif charges>4:
-				title="加量应急套装"
-				enhanced=true
-			desc="急救包 × %d  +  强击电芯 × %d"%[kits,charges]
+			enhanced=kits>=3
 
 	func grant(owner):
 		owner.medkits+=kits
 		owner.strikes+=charges
+		owner.coins+=coins
 		owner.notify("已收下  "+title+"    /    "+desc)
 
-static func cache_choices(unused, room_seed):
-	var first=Supplies.new(1,4) if unused.is_empty() else get_def(unused[posmod(room_seed,unused.size())])
-	return [first,Supplies.new(2,0),Supplies.new(0,8)]
+# Only tunnel caches roll cells. A stable roll per room survives closing and
+# reopening the box, changing equipment and entering from the other end.
+static func cache_choices(unused:Array, room_seed:int) -> Array:
+	var first=Supplies.new(1,0,2) if unused.is_empty() else get_def(unused[posmod(room_seed,unused.size())])
+	var rng=RandomNumberGenerator.new()
+	rng.seed=("cells/%d"%room_seed).hash()
+	var third=Supplies.new(0,8) if rng.randf()<0.5 else Supplies.new(0,0,3)
+	return [first,Supplies.new(2,0),third]
 
-# Each station carries one distinct piece of gear for this run.
-static func shop_stock(seed_value:int,station:int) -> Array:
-	var item=defs()[posmod(seed_value+station,defs().size())]
+static func hall_fallback(i:int) -> Supplies:
+	return [Supplies.new(1,0,2),Supplies.new(2,0),Supplies.new(0,0,3)][i]
+
+# Cabinets always have a cell slot. Dealers have a separate supply list.
+static func cabinet_stock(seed_value:int,station:int,extra:bool) -> Array:
+	var item=defs()[posmod(seed_value+station+int(extra),defs().size())]
 	return [
-		{"item":Supplies.new(1,0),"price":2},
-		{"item":Supplies.new(0,5),"price":3},
+		{"item":Supplies.new(2 if extra else 1,0),"price":3 if extra else 2},
+		{"item":Supplies.new(0,8 if extra else 5),"price":4 if extra else 3},
 		{"item":item,"price":6}
 	]
 
-static func counter_stock(seed_value:int,station:int,counter:String,dealer:int) -> Array:
-	var stock=shop_stock(seed_value,station)
-	if counter=="shop":return stock
-	# The three counters at one station never sell the same equipment.
-	var index=seed_value+station
-	if counter=="shop_alt":
-		return [{"item":Supplies.new(2,0),"price":3},
-			{"item":Supplies.new(0,8),"price":4},
-			{"item":defs()[posmod(index+1,defs().size())],"price":6}]
-	return [{"item":Supplies.new(1,4),"price":3},
-		{"item":Supplies.new(1+dealer,10-4*dealer),"price":5},
-		{"item":defs()[posmod(index+2+dealer,defs().size())],"price":5}]
+static func dealer_stock(seed_value:int,station:int,dealer:int) -> Array:
+	var item=defs()[posmod(seed_value+station+2+dealer,defs().size())]
+	return [
+		{"item":Supplies.new(1,0),"price":2},
+		{"item":Supplies.new(3,0),"price":5},
+		{"item":item,"price":5}
+	]
 
 static var _defs = []
 

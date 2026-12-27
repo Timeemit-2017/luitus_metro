@@ -1,6 +1,6 @@
 extends RefCounted
 ## Six permanent station counters and the market's two additional vendors.
-## Stable per-run decks deal a distinct pair of cards and relic to each.
+## Seven cabinets sell one relic each. The merchant uses that slot for an extra card.
 const Items=preload("res://items.gd")
 const Pool=preload("res://combat/card_pool.gd")
 const Program=preload("res://combat/weapon_program.gd")
@@ -10,7 +10,6 @@ const RELIC_PRICE=4
 const Effects=preload("res://combat/relic_effects.gd")
 static var RELICS={
 	"A1":{"name":"司机的尖嘴钳","tip":"每个缓滞场消除首枚敌弹时，获得 %d 枚强击电芯。每个敌人每局仅提供一次。"%Effects.A1_CELLS,"icon":preload("res://ui/collectibles/a1_pliers.png")},
-	"A2":{"name":"双路转接头","tip":"引导弹直击后，若目标恰剩 %d 点生命，消耗 1 枚强击电芯追加 %d 点真实伤害。"%[Effects.A2_FINISH,Effects.A2_FINISH],"icon":preload("res://ui/collectibles/a2_splitter.png")},
 	"A3":{"name":"磨短的撬棍","tip":"挥锤打断前摇时，对目标周围 %d 米内无遮挡的其他敌人造成 %d 点基础物理伤害。每锤限一次。"%[Effects.A3_RADIUS,Effects.A3_DAMAGE],"icon":preload("res://ui/collectibles/a3_crowbar.png")},
 	"A4":{"name":"失谐线圈","tip":"震荡命中自己缓滞场内的敌人时，对该敌人的基础法术伤害增加 %d 点。"%Effects.A4_BONUS,"icon":preload("res://ui/collectibles/a4_coil.png")},
 	"B2":{"name":"半壶淡盐水","tip":"清区时恢复 %d 点体力并解除力竭。冲刺冷却时间不变。"%Effects.B2_STAMINA,"icon":preload("res://ui/collectibles/b2_canteen.png")},
@@ -20,20 +19,26 @@ static var RELICS={
 }
 
 static func stock(run_seed:int, station:int, counter:String, dealer:int) -> Array:
-	var offers=Items.counter_stock(run_seed,station,counter,dealer)
+	var merchant=counter=="dealer"
+	var offers=Items.dealer_stock(run_seed,station,dealer) if merchant else Items.cabinet_stock(run_seed,station,counter=="shop_alt")
 	for offer in offers:
 		offer.kind="装备" if offer.item is Items.ItemEffect else "补给"
 		offer.title=offer.item.title
 		offer.desc=offer.item.desc
 	var index:int={"shop":station,"shop_alt":6,"dealer":7}[counter]
-	for price in [BASIC_PRICE,ADVANCED_PRICE]:
+	var prices=[BASIC_PRICE,ADVANCED_PRICE]
+	if merchant:prices.append(ADVANCED_PRICE)
+	for i in prices.size():
+		var price=prices[i]
 		var deck=Pool.BASIC if price==BASIC_PRICE else Pool.ADVANCED
-		var key=Pool.order(run_seed,"store/cards/%d"%price,deck)[index]
+		var draw=8 if i==2 else index
+		var key=Pool.order(run_seed,"store/cards/%d"%price,deck)[draw]
 		var card=Program.CARDS[key]
 		var desc=card.tip
 		if card.type==Program.TEST: desc+="。成立时执行对应支路。"
 		offers.append({"kind":"卡牌","card":key,"price":price,"title":card.name,"desc":desc,
-			"receipt":"shop/%d/%s/%d"%[station,counter,price]})
+			"receipt":"shop/%d/%s/%d"%[station,counter,i]})
+	if merchant:return offers
 	var id=Pool.order(run_seed,"store/relics",RELICS.keys())[index]
 	offers.append({"kind":"藏品","relic":id,"price":RELIC_PRICE,"title":RELICS[id].name,"desc":RELICS[id].tip})
 	return offers

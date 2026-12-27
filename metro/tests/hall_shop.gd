@@ -39,7 +39,7 @@ func run():
 	press(KEY_1)
 	assert(game.coins==9 and game.medkits==1)
 	press(KEY_2)
-	assert(game.coins==6 and game.strikes==5)
+	assert(game.coins==6 and game.strikes==game.Rules.START_CELLS+5)
 	var item_id=game.shop_stock[2].item.id
 	press(KEY_3)
 	assert(game.coins==0 and item_id in game.loadout.gear and game.t==initial_time)

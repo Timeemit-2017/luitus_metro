@@ -28,8 +28,8 @@ func damage_scale():
 	assert(Rules.half_power(27)==17 and Rules.half_power(35)==20)
 	assert(Rules.after_resist(30,50,1)==19 and Rules.after_resist(37,0,10)==27)
 	assert(Rules.after_resist(25,50,1)==15) # 14.5 rounds up.
-	assert(Rules.hammer_power(30,10,false)==30 and Rules.hammer_power(30,20,true)==50)
-	assert(Rules.hammer_power(13,11,true)==24)
+	assert(Rules.hammer_power(30,10,0)==30 and Rules.hammer_power(30,20,10)==50)
+	assert(Rules.hammer_power(30,20,20)==60 and Rules.hammer_power(13,11,10)==24)
 	for level in range(1,4):
 		assert(Rules.skill_power("pulse",level)==[20,30,40][level-1])
 		assert(Rules.skill_power("heal",level)==[20,30,40][level-1])
@@ -48,6 +48,26 @@ func damage_scale():
 	assert(rules.damage(1,foe,1,"gun","true").lethal)
 	assert(rules.hurt_actor(1,"unit",50).lethal)
 	assert(rules.award_chip(1,"heal",true).restored==0 and rules.snapshot(1).hp==0)
+
+func cells():
+	var r=Rules.new()
+	assert(r.register_actor(1) and r.register_actor(2))
+	var actor=r.bind_authority(1)
+	assert(actor.cells==3 and r.snapshot(2).cells==Rules.START_CELLS)
+	assert(not r.submit(1,1,"amplify",-1,{"busy":true}).ok)
+	assert(r.submit(1,2,"gun").ok and not r.submit(1,3,"amplify").ok)
+	assert(r.submit(1,4,"hammer").ok and actor.cd.basic==0)
+	actor.cells=0
+	r.advance(600.0)
+	assert(actor.cells==0 and not r.submit(1,5,"amplify").ok)
+	assert(r.submit(1,6,"basic").ok)
+	actor.cells=31
+	assert(not r.submit(1,7,"amplify").ok)
+	r.advance(Rules.HAMMER_DELAY)
+	assert(r.submit(1,8,"amplify").ok and actor.cells==31)
+	assert(not r.submit(1,9,"basic").ok)
+	assert(r.snapshot(2).cells==3 and r.snapshot(2).cd.basic==0)
+	print("PASS per-actor cells, no automatic refill, weapon, busy and shared cooldown checks")
 
 func players():
 	var rules=Rules.new()
@@ -321,6 +341,7 @@ func trip():
 
 func run():
 	damage_scale()
+	cells()
 	players()
 	recovery()
 	g=NIGHT.instantiate()

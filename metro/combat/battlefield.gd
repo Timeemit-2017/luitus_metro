@@ -18,6 +18,7 @@ var waves: Array = []
 var gun_dir := Vector3.FORWARD
 var recoil := 0.0
 var swing_reach := 0.0
+var amplify_pending := false
 var error_text := ""
 var error_time := 0.0
 
@@ -33,6 +34,7 @@ func reset_room():
 	waves.clear()
 	fields.clear()
 	recoil = 0.0
+	amplify_pending = false
 	error_time = 0.0
 
 func state() -> Dictionary:
@@ -86,8 +88,9 @@ func input(op:String, choice:int=-1):
 			world.hit = 0
 			world.swing.visible = false
 			recoil = 0
-		"basic":
+		"basic","amplify":
 			if result.weapon=="hammer":
+				amplify_pending = op=="amplify"
 				world.start_swing()
 			else:
 				report(result.program)
@@ -107,10 +110,13 @@ func input(op:String, choice:int=-1):
 	return true
 
 func hammer():
+	var amplified=amplify_pending
+	amplify_pending=false
 	var program = rules.hammer_contact(LOCAL_ID)
 	report(program)
 	swing_reach = 0.0
 	var landed := false
+	var chime_hit := false
 	var interrupted=null
 	var nearest:=INF
 	for effect in program.effects:
@@ -119,8 +125,8 @@ func hammer():
 		if effect.key=="chime": wave(world.player.position,radius,"chime")
 		var targets = visible_targets(radius)
 		if targets.is_empty(): continue
-		var charged:bool = not landed and world.strikes>0
-		var amount=Rules.hammer_power(effect.power,world.loadout.damage(),charged)
+		var bonus:int = effect.amp if amplified and local_actor.cells>0 else 0
+		var amount=Rules.hammer_power(effect.power,world.loadout.damage(),bonus)
 		for m in targets:
 			if local_actor.relics.has("A3") and m.windup>0:
 				var distance=world.player.position.distance_squared_to(m.body.position)
@@ -128,8 +134,10 @@ func hammer():
 					nearest=distance
 					interrupted=m
 			strike(m,LOCAL_ID,amount,"hammer",effect.school,effect.key)
-		if charged: world.strikes-=1
+		if bonus>0: local_actor.cells-=1
+		if effect.key=="chime": chime_hit=true
 		landed = true
+	if chime_hit and not amplified: local_actor.cells+=1
 	if interrupted!=null:
 		var origin=interrupted.body.position
 		wave(origin,Effects.A3_RADIUS,"pulse")
@@ -219,9 +227,6 @@ func hit_segment(a:Vector3,end:Vector3,b:Dictionary) -> bool:
 	var pos:Vector3=target.body.position
 	var amount=Rules.projectile_power(effect.power,effect.key,target.kind,effect.fan)
 	strike(target,b.source_id,amount,"gun",effect.school,effect.key)
-	if effect.key=="guide" and target.hp==Effects.A2_FINISH and world.strikes>0 and local_actor.relics.has("A2"):
-		world.strikes-=1
-		strike(target,b.source_id,Effects.A2_FINISH,"gun","true","A2")
 	if effect.splash:
 		wave(pos,Program.SPLASH_RADIUS,"splash")
 		for m in world.enemies.duplicate():
@@ -265,6 +270,7 @@ func step_bullet(b:Dictionary,dt:float) -> bool:
 	return b.left<=0.001
 
 func advance(dt:float):
+	if not world.winding: amplify_pending=false
 	rules.advance(dt)
 	error_time=maxf(0,error_time-dt)
 	for id in fields.keys():

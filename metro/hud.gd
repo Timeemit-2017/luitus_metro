@@ -256,9 +256,9 @@ func vitals(p):
 		var reward="技力 +1" if p.member==g.Crew.Member.LIN else "生命 +%d"%g.passive_heal
 		rect(144,600,216,32,SHADE)
 		label(role.skill+"   "+reward,155,622,16,role.color,true)
-	elif g.strikes>0:
-		rect(144,600,147,32,SHADE)
-		label("强击剩余  %d"%g.strikes,155,622,16,GOLD,true)
+	elif p.weapon=="hammer":
+		rect(144,600,225,32,SHADE)
+		label("K 装卡    X 强化    电芯 %d"%p.cells,154,622,16,GOLD if p.cells>0 else DIM,true)
 	else:
 		var frame="hammer" if p.weapon=="hammer" else p.gun_frame
 		rect(144,600,208,32,SHADE)
@@ -515,10 +515,10 @@ func event_view():
 	var speaker="避难所" if ending else ("守台人" if signal_call else "搬运工")
 	var body="「这个频率还有人听着。要把避难所的位置发出去吗？」" if ending else (
 		"「有人在隧道里求救。我腾不出手，你能把频率带给值班员吗？」" if signal_call else
-		"「我得赶去下一个站。拿个急救包来换，这盒电芯就给你。」")
+		"「我得赶去下一个站。我出 5 金币，能换你一个急救包吗？」")
 	var picks=["先给谭淼送药","交药后接通救援广播"] if ending else (
 		["记下应答频率，带到避难所","收下守台人留下的两个急救包"] if signal_call else
-		["交出 1 个急救包，换取 10 次强击","帮忙清点货箱，收下 3 枚金币"])
+		["交出 1 个急救包，换取 5 金币","帮忙清点货箱，收下 3 枚金币"])
 	rect(247,145,946,514,Color("0a131bf9"))
 	rect(247,145,946,4,AQUA)
 	label(Rail.NAMES[g.stop]+"    /    "+speaker,300,206,18,AQUA,true)

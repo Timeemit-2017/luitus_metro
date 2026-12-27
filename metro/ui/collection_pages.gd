@@ -109,6 +109,8 @@ func card_detail(ui,key:String):
 	if card.type==Program.VERB:subtitle+="    /    %d 点技力"%card.cost
 	heading(ui,card.name,card.type+"     /     "+("基础卡" if basic else "进阶卡"),subtitle,tint)
 	Armory.draw_icon(ui,key,ART_CENTER,ART_SIDE)
+	var bonus=Program.amplify_bonus(key)
+	if bonus>0:links.write(ui,"增幅槽   /   首段基础伤害 +%d"%bonus,817,310,17,ui.DIM)
 	var body=card.get("guide",card.tip)
 	if not body.ends_with("。"):body+="。"
 	paragraph(ui,"触发条件" if card.type==Program.TEST else "卡牌效果",body,370,tint)

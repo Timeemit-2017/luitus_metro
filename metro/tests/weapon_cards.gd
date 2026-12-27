@@ -44,6 +44,26 @@ func simulate(slots:Array, points:=2, charm:=0, hp:=50, sockets:={}) -> Dictiona
 func keys(result) -> Array:
 	return result.effects.map(func(effect):return effect.key)
 
+func bonuses(result) -> Array:
+	return result.effects.map(func(effect):return effect.amp)
+
+func amplifier():
+	assert(Program.FRAMES.hammer.amplifier==0)
+	assert(Program.amplify_bonus("")==0 and Program.amplify_bonus("guide")==0)
+	assert(bonuses(simulate(["swing","smash","chime"]))==[10,0,0])
+	assert(bonuses(simulate(["smash","swing",""]))==[20,0])
+	assert(bonuses(simulate(["chime","",""]))==[10])
+	assert(bonuses(simulate(["long","smash","swing"]))==[10,0])
+	assert(bonuses(simulate(["twice","boost","swing"]))==[10,0])
+	assert(bonuses(simulate(["ready","swing",""],2,0,50,{0:"smash"}))==[10,0])
+	assert(bonuses(simulate(["while","ready","swing"],2,0,50,{1:"smash"}))==[10,0,0])
+	assert(bonuses(simulate(["low","swing",""],2,0,50,{0:"smash"}))==[0])
+	assert(bonuses(simulate(["smash","swing",""],0,1))==[0])
+	assert(bonuses(simulate(["","swing",""],2,1))==[0])
+	assert(bonuses(simulate(["guide","round","","",""]))==[0,0])
+	assert(bonuses(simulate(["","guide","","round","",""]))==[0,0])
+	print("PASS amplifier scope across verbs, modifiers, conditions, loops, bypasses and gun frames")
+
 func logic():
 	var powers={"swing":10,"smash":30,"chime":30,"guide":10,"round":30,"info":40,"true":40}
 	for key in powers:
@@ -169,6 +189,11 @@ func editor():
 	g._process(2.0)
 	assert(g.pause=="cards" and g.t==time and arm.index==1)
 	click(arm.tab_rect(0))
+	assert(not arm.enhanced and arm.direct_damage(0)==10)
+	press(KEY_X)
+	assert(arm.enhanced and arm.direct_damage(0)==20 and g.strikes==before.cells)
+	click(arm.AMPLIFY)
+	assert(not arm.enhanced and arm.direct_damage(0)==10)
 	click(arm.options.wounded)
 	click(arm.slot_rect(0,true))
 	click(arm.options.long)
@@ -260,20 +285,17 @@ func load_kit(index:int, slots:Array, charm:=0, sockets:={}):
 	g.aim_cursor=g.art.camera.unproject_position(g.player.position+Vector3(7,g.Battlefield.SHOT_HEIGHT,0))
 
 func live_fire():
-	# A2 spends a cell only when the guide hit leaves exactly 10 HP.
-	g.battle.local_actor.relics.A2={}
+	# Even at 10 remaining HP a guide hit does only its own damage.
 	for life in [39,40,41]:
 		load_kit(1,["guide","","","",""])
 		g.strikes=1
 		g.add_enemy(g.player.position+Vector3.RIGHT*5,2,0)
 		var foe=g.enemies[0]
 		foe.hp=life
+		assert(not g.battle.input("amplify") and not g.winding and g.battle.bullets.is_empty())
 		assert(g.battle.input("basic"))
 		g.battle.fly(0.3)
-		assert(foe.hp==(0 if life==40 else life-30))
-		assert(g.strikes==int(life!=40))
-	g.battle.local_actor.relics.erase("A2")
-	g.strikes=0
+		assert(foe.hp==life-30 and g.strikes==1)
 	load_kit(1,["splash","info","","",""])
 	g.add_enemy(g.player.position+Vector3.RIGHT*5,2,0)
 	g.add_enemy(g.player.position+Vector3(5,0,-1.6),1,1)
@@ -317,17 +339,92 @@ func live_fire():
 func melee():
 	load_kit(0,["twice","long","smash"])
 	g.add_enemy(g.player.position+Vector3.RIGHT*3.5,2,0)
+	g.strikes=0
+	assert(not g.battle.input("amplify") and not g.winding and g.battle.state().cd.basic==0)
 	g.strikes=2
-	assert(g.battle.input("basic") and g.winding)
+	press(KEY_X)
+	assert(g.winding and g.battle.state().cells==2)
+	assert(not g.battle.input("basic"))
 	g.try_dash()
 	assert(not g.winding and g.battle.state().points==2 and g.strikes==2)
 	g.dash=0
 	g.battle.advance(0.6)
-	assert(g.battle.input("basic"))
+	assert(g.battle.input("amplify"))
 	for i in 3: g.fight(0.065,Vector3.ZERO)
 	assert(g.battle.state().points==0 and g.strikes==1 and g.enemies.is_empty())
 	assert(g.battle.swing_reach==4.5)
 	print("PASS cancel before contact, extended melee, two paid hits, single cell and one defeat")
+
+func dummy(distance:=2.0):
+	g.add_enemy(g.player.position+Vector3.RIGHT*distance,0,g.enemies.size())
+	var target=g.enemies.back()
+	target.hp=100
+	return target
+
+func contact(op:String):
+	var before=g.strikes
+	var points=g.battle.local_actor.points
+	assert(g.battle.input(op))
+	g.fight(g.CONTACT-0.01,Vector3.ZERO)
+	assert(g.winding and g.strikes==before and g.battle.local_actor.points==points)
+	g.fight(0.02,Vector3.ZERO)
+	assert(not g.winding)
+
+func live_cells():
+	g.strikes=3
+	load_kit(0,["smash","swing",""])
+	var a=dummy()
+	var b=dummy(-2.0)
+	contact("amplify")
+	assert(a.hp==40 and b.hp==40 and g.strikes==2)
+	load_kit(0,["twice","smash",""])
+	a=dummy()
+	contact("amplify")
+	assert(a.hp==30 and g.strikes==1)
+	load_kit(0,["wounded","swing",""],0,{0:"chime"})
+	g.hp=g.max_hp
+	a=dummy()
+	contact("amplify")
+	assert(a.hp==90 and g.strikes==1)
+	load_kit(0,["smash","swing",""],1)
+	g.battle.local_actor.points=0
+	a=dummy()
+	contact("amplify")
+	assert(a.hp==90 and g.strikes==1)
+	load_kit(0,["swing","long","smash"])
+	a=dummy(3.5)
+	contact("amplify")
+	assert(a.hp==70 and g.strikes==1)
+	load_kit(0,["chime","",""])
+	contact("amplify")
+	assert(g.strikes==1)
+	load_kit(0,["chime","",""])
+	a=dummy()
+	contact("amplify")
+	assert(a.hp==60 and g.strikes==0)
+	load_kit(0,["chime","",""])
+	contact("basic")
+	assert(g.strikes==0)
+	load_kit(0,["twice","chime",""])
+	a=dummy()
+	b=dummy(-2.0)
+	contact("basic")
+	assert(a.hp==40 and b.hp==40 and g.strikes==1)
+	load_kit(0,["swing","chime",""])
+	g.strikes=99
+	a=dummy()
+	contact("basic")
+	assert(a.hp==60 and g.strikes==100)
+	# X latches the intent, while health, SP and targets are read at contact.
+	load_kit(0,["wounded","swing",""],0,{0:"chime"})
+	assert(g.hp==g.max_hp and g.battle.input("amplify"))
+	g.fight(g.CONTACT-0.01,Vector3.ZERO)
+	g.hp-=1
+	a=dummy()
+	g.fight(0.02,Vector3.ZERO)
+	assert(a.hp==50 and g.strikes==99 and g.battle.local_actor.points==1)
+	g.hp=g.max_hp
+	print("PASS contact-only cost, group hits, skips, bypasses, missed first strike and once-per-swing chime")
 
 func screenshots(folder:String):
 	press(KEY_T)
@@ -360,6 +457,7 @@ func screenshots(folder:String):
 
 func run():
 	logic()
+	amplifier()
 	branches()
 	loops()
 	authority()
@@ -377,5 +475,6 @@ func run():
 	drag_and_drop()
 	live_fire()
 	melee()
+	live_cells()
 	g.free()
 	quit()

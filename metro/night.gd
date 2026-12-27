@@ -100,7 +100,9 @@ var box_cards = []
 var found_card = ""
 var found_card_time = 0.0
 var medkits = 0
-var strikes = 0
+var strikes:int:
+	get:return battle.local_actor.cells
+	set(value):battle.local_actor.cells=maxi(value,0)
 var coins:int:
 	get:return battle.local_actor.coins
 	set(value):battle.local_actor.coins=value
@@ -511,8 +513,8 @@ func interact():
 				medkits+=1
 				notify("补给已领 · 恢复生命和体力，急救包 +1")
 			elif stop==4:Items.Supplies.new(2,0).grant(self)
-			elif area==Rooms.WING or stop==3:Items.Supplies.new(0,6).grant(self)
-			else:Items.Supplies.new(1,4).grant(self)
+			elif area==Rooms.WING or stop==3:Items.Supplies.new(0,0,4).grant(self)
+			else:Items.Supplies.new(1,0,2).grant(self)
 		"switch":
 			unlocked.append(stop)
 			notify("已授权 · 前往冷藏箱" if stop==1 else "已取凭条 · 前往急救药柜")
@@ -522,7 +524,7 @@ func interact():
 		"gear":
 			var ids=CardPool.order(run_seed,box_id()+"/gear",loadout.unused_ids())
 			var offers=ids.slice(0,3).map(Items.get_def)
-			while offers.size()<3: offers.append(Items.cache_choices([],0)[offers.size()])
+			while offers.size()<3: offers.append(Items.hall_fallback(offers.size()))
 			open_box(offers)
 		"pack","wait","wait2":
 			if not riding and threats.count(stop)>0:
@@ -705,8 +707,8 @@ func choose_event(choice):
 			if choice==1:
 				if medkits<1:return
 				medkits-=1
-				strikes+=10
-				notify("交出 1 个急救包 · 获得 10 次强击")
+				coins+=5
+				notify("交出 1 个急救包 · 获得 5 金币")
 			else:
 				coins+=3
 				notify("收下遗失的零钱 · 金币 +3")
@@ -873,6 +875,7 @@ func _unhandled_input(e):
 			if waiting<=t:armory.open(self)
 		KEY_1:battle.input("hammer")
 		KEY_2:battle.input("gun")
+		KEY_X:battle.input("amplify")
 		KEY_Q:battle.input("pulse")
 		KEY_F:battle.input("slow")
 		KEY_R:battle.input("heal")
@@ -1952,25 +1955,29 @@ func test_tunnel():
 	assert(pause=="" and cards.is_empty())
 	at_site("hall")
 	assert(area==Rooms.TUNNEL and player.position.distance_to(saved)<0.01)
+	var initial_cells=strikes
+	var picked=0
 	for i in [2,3]:
 		player.position=tunnel.doors[i].pos
 		interact()
 		at_site("supply")
+		if i==2:picked=cards[2].charges
 		choose(2 if i==2 else 0)
 		at_site("hall")
-	assert(strikes==8 and loadout.gear.size()==1 and looted==stations)
+	assert(strikes==initial_cells+picked and loadout.gear.size()==1 and looted==stations)
 	set_gear(loadout.unused_ids()+loadout.gear)
 	var fallback=Items.cache_choices(loadout.unused_ids(),0)
 	fallback[0].grant(self)
-	assert(strikes==12 and medkits==2)
+	assert(strikes==initial_cells+picked and medkits==2)
 	set_gear(["hammer"])
 	attack()
-	assert(strikes==12)
+	assert(strikes==initial_cells+picked)
 	add_enemy(player.position+Vector3.RIGHT,2,0)
 	add_enemy(player.position+Vector3.LEFT,2,1)
-	attack()
+	assert(battle.input("amplify"))
+	fight(CONTACT+0.01,Vector3.ZERO)
 	# 30 physical damage against 50% resistance still deals 20.
-	assert(strikes==11 and enemies[0].hp==20 and enemies[1].hp==20)
+	assert(strikes==initial_cells+picked-1 and enemies[0].hp==20 and enemies[1].hp==20)
 	clear_mobs()
 	print("PASS supply choices, persistence, healing, full loadout and one charge per landed swing")
 	set_gear([])

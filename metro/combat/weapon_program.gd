@@ -3,7 +3,7 @@ extends RefCounted
 ## Only the returned balance and effects are committed by the caller.
 const WEAPONS = ["hammer", "gun", "switch"]
 const FRAMES = {
-	"hammer":{"name":"维修锤", "delay":0.42, "lanes":[[0,1,2]]},
+	"hammer":{"name":"维修锤", "delay":0.42, "amplifier":0, "lanes":[[0,1,2]]},
 	"gun":{"name":"力场枪", "delay":0.55, "lanes":[[0,1,2,3,4]]},
 	"switch":{"name":"道岔枪", "delay":0.70, "gate":0, "lanes":[[1,2],[3,4]], "join":[5]}
 }
@@ -14,7 +14,7 @@ const LOOP = "循环"
 const CARDS = {
 	"swing":{"name":"挥击","type":VERB,"for":"hammer","cost":0,"power":10,"school":"physical","tip":"对锤击范围内无遮挡的怪物各造成 10 点基础物理伤害"},
 	"smash":{"name":"重锤","type":VERB,"for":"hammer","cost":1,"power":30,"school":"physical","tip":"对锤击范围内无遮挡的怪物各造成 30 点基础物理伤害"},
-	"chime":{"name":"谐振","type":VERB,"for":"hammer","cost":1,"power":30,"school":"magic","tip":"对锤击范围内无遮挡的怪物各造成 30 点基础法术伤害","guide":"以自身为中心释放冲击波，对锤击范围内无遮挡的怪物各造成 30 点基础法术伤害。"},
+	"chime":{"name":"谐振","type":VERB,"for":"hammer","cost":1,"power":30,"school":"magic","tip":"30 点基础法术伤害，普通锤击命中获得 1 枚电芯","guide":"范围内无遮挡的怪物各受 30 点基础法术伤害。普通锤击命中时每锤获得 1 枚电芯。"},
 	"guide":{"name":"引导弹","type":VERB,"for":"gun","cost":0,"power":10,"school":"magic","tip":"造成 10 点基础法术伤害，直击能量体时增加 20 点","guide":"造成 10 点基础法术伤害。直击能量体时先增加 20 点，再计算群攻和溅射的伤害。"},
 	"round":{"name":"普通子弹","type":VERB,"for":"gun","cost":1,"power":30,"school":"physical","tip":"发射 1 枚子弹，造成 30 点基础物理伤害"},
 	"info":{"name":"信息子弹","type":VERB,"for":"gun","cost":1,"power":40,"school":"magic","tip":"发射 1 枚子弹，造成 40 点基础法术伤害"},
@@ -89,6 +89,10 @@ static func allowed(frame:String, slot:int, child:bool, key:String) -> bool:
 	if child and card.type!=VERB: return false
 	return not card.has("for") or card["for"]==("hammer" if frame=="hammer" else "gun")
 
+static func amplify_bonus(key:String) -> int:
+	if key=="" or not allowed("hammer",FRAMES.hammer.amplifier,false,key): return 0
+	return 20 if key=="smash" else 10
+
 static func valid(frame:String, kit:Dictionary) -> bool:
 	if not FRAMES.has(frame) or not (kit.get("slots") is Array and kit.get("sockets") is Dictionary): return false
 	var layout=FRAMES[frame]
@@ -125,7 +129,7 @@ func run(frame:String, kit:Dictionary, actor:Dictionary, charm:int) -> Dictionar
 	# The switch's upper lane is its built-in extra branch. The lower
 	# lane and the join remain on the original path in either case.
 	for i in layout.lanes.size():
-		if i!=0 or extra: _lane(layout.lanes[i])
+		if i!=0 or extra: _lane(layout.lanes[i],layout.get("amplifier",-1))
 	if layout.has("join") and kit.slots[layout.join[0]]!="": _lane(layout.join)
 	_result.extra_delay = maxi(0,_result.effects.size()-1)*EXTRA_DELAY
 	return _result
@@ -151,13 +155,18 @@ func _fault(code:String, slot:int, child:=false) -> bool:
 		_result.refund=1
 	return false
 
-func _lane(path:Array):
+func _lane(path:Array, amplifier:=-1):
 	var last = path.size()-1
 	while last>0 and _kit.slots[path[last]]=="": last-=1
 	var pos := 0
 	while pos<=last and not _stopped:
 		var expr = _read(path,pos)
+		var first = _result.effects.size()
 		_eval(expr,{})
+		# Only the first effect produced inside this complete expression qualifies.
+		# A false guard or bypass must not pass the bonus to the next expression.
+		if expr.slot==amplifier and _result.effects.size()>first:
+			_result.effects[first].amp=amplify_bonus(expr.key)
 		pos = expr.after
 
 # Parse only within one physical lane. Missing operands remain inert until
@@ -196,7 +205,7 @@ func _eval(expr:Dictionary, mods:Dictionary) -> bool:
 			var cost:int = card.cost + int(mods.has("boost"))
 			if cost>_result.points: return _fault("points",slot,expr.get("child",false))
 			_result.points-=cost
-			_result.effects.append({"key":key,"slot":slot,"school":card.school,"cost":cost,
+			_result.effects.append({"key":key,"slot":slot,"school":card.school,"cost":cost,"amp":0,
 				"power":card.power+(20 if mods.has("boost") else 0), "splash":mods.has("splash"),
 				"fan":mods.has("fan"),"long":mods.has("long")})
 		MOD:

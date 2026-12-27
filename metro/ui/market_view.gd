@@ -26,7 +26,12 @@ func box_rect(i:int) -> Rect2:
 
 func item_icon(ui,item,center:Vector2,side:int):
 	if item is Items.Supplies:
-		var supply=0 if item.charges==0 else (1 if item.kits==0 else 2)
+		if item.coins>0 and item.kits==0:
+			ui.draw_circle(center,side*0.33,ui.GOLD)
+			ui.draw_circle(center,side*0.26,Color("86521f"))
+			ui.draw_circle(center,side*0.19,ui.GOLD)
+			return
+		var supply=2 if item.coins>0 else int(item.charges>0)
 		IconFrames.draw(ui,IconFrames.SUPPLY,ATLAS,center,side,Rect2(supply*64,0,64,64),item.enhanced)
 		return
 	var index:int=EQUIPMENT[item.id]

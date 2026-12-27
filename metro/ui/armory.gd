@@ -21,6 +21,7 @@ const ICON_ORDER = ["swing","smash","chime","guide","round","info","true","splas
 	"long","ready","full","low","follow","faulted","wounded","twice","thrice","while"]
 const SAVE = Rect2(1110,729,274,60)
 const BACK = Rect2(1216,29,168,50)
+const AMPLIFY = Rect2(524,176,238,36)
 const LIFE = Rect2(720,29,204,50)
 const POINTS = Rect2(938,29,204,50)
 var actor:Dictionary
@@ -31,6 +32,8 @@ var child:bool
 var cursor:String
 var pointer:Vector2
 var preview:Dictionary
+var enhanced:=false
+var hammer_damage:int
 var options:Dictionary
 var drag:Dictionary
 var feedback:String
@@ -50,6 +53,7 @@ func open(g):
 	g.pause="cards"
 	g.sync_mouse()
 	actor=g.battle.state()
+	hammer_damage=g.loadout.damage()
 	trial=actor.duplicate()
 	pointer=Vector2(-1,-1)
 	drag={}
@@ -68,6 +72,7 @@ func close(g, save:bool):
 
 func select_frame(i:int):
 	index=i
+	enhanced=false
 	options={}
 	var counts={"谓词":0,"定语":0,"条件":0,"循环":0}
 	for key in Program.CARDS:
@@ -262,6 +267,7 @@ func mouse(g,e):
 	drag={}
 	if BACK.has_point(pointer): close(g,false)
 	elif SAVE.has_point(pointer): close(g,true)
+	elif frame()=="hammer" and AMPLIFY.has_point(pointer): enhanced=not enhanced
 	elif LIFE.has_point(pointer): cycle_life()
 	elif POINTS.has_point(pointer): cycle_points()
 	elif SAMPLE.has_point(pointer): cycle_sample()
@@ -297,6 +303,8 @@ func handle(g,e):
 		KEY_ENTER,KEY_KP_ENTER: close(g,true)
 		KEY_P: cycle_sample()
 		KEY_V: cycle_charm()
+		KEY_X:
+			if frame()=="hammer":enhanced=not enhanced
 		KEY_H: cycle_life()
 		KEY_J: cycle_points()
 		KEY_DELETE,KEY_BACKSPACE: put("")
@@ -452,11 +460,34 @@ func draw_board():
 	for lane in layout.lanes:
 		for i in range(1,lane.size()): link_slots(lane[i-1],lane[i])
 	ui.label("间隔   %.2f s"%(layout.delay+preview.extra_delay),75,196,17,ui.AQUA,true)
+	if layout.has("amplifier"): draw_amplifier(layout.amplifier)
 	if actor.faulted.get(frame(),false): ui.label("上次报错",784,196,17,ui.RED,true)
 	if layout.has("gate"):
 		ui.mid("分叉",146,262,17,ui.DIM,true)
 		ui.mid("汇合",796,262,17,ui.DIM,true)
 	for pair in positions(): draw_slot(pair)
+
+func draw_amplifier(i:int):
+	var r=slot_rect(i)
+	var key=kit().slots[i]
+	var bonus=Program.amplify_bonus(key)
+	var active=preview.effects.any(func(effect):return effect.amp>0)
+	var tint=ui.GOLD if active else ui.DIM
+	ui.label("强击电芯   × %d"%actor.cells,246,198,18,ui.GOLD if actor.cells>0 else ui.DIM,true)
+	button(AMPLIFY,"X    强化预演  /  "+("开" if enhanced else "关"),ui.GOLD,enhanced,17)
+	# A rail and label stay visible even when the first card is dragged out.
+	var cx=r.get_center().x
+	ui.rect(cx-70,221,140,30,tint)
+	ui.mid("增幅槽"+("   +%d"%bonus if bonus>0 else ""),cx,242,17,DARK,true)
+	ui.draw_rect(r.grow(6),tint,false,2)
+	var note="按 X 强化，首槽产生的首段命中时消耗 1 枚电芯"
+	if key=="":note="将卡牌拖入增幅槽，普通挥锤不消耗电芯"
+	elif not active:note="首槽本次未产生攻击，后续槽位不继承增幅"
+	elif enhanced:
+		note="首段基础伤害 +%d   /   "%bonus+("命中后电芯 −1" if actor.cells>0 else "无电芯，仅供模拟")
+	elif preview.effects.any(func(effect):return effect.key=="chime"):
+		note="普通挥锤时谐振命中回复 1 枚电芯，每锤限一次"
+	ui.label(note,308,243,17,ui.GOLD if enhanced else ui.DIM)
 
 func draw_slot(place:Array):
 	var i:int=place[0]
@@ -504,7 +535,7 @@ func direct_damage(kind:int) -> int:
 	for i in preview.effects.size():
 		var effect=preview.effects[i]
 		var power:int=effect.power
-		if frame()=="hammer": power=Rules.hammer_power(power,ui.game.loadout.damage(),i==0 and ui.game.strikes>0)
+		if frame()=="hammer": power=Rules.hammer_power(power,hammer_damage,effect.amp if enhanced else 0)
 		else: power=Rules.projectile_power(power,effect.key,kind,effect.fan)
 		total+=Rules.after_resist(power,Rules.RESISTS[kind].get(effect.school,0))
 	return total
@@ -518,6 +549,7 @@ func draw_preview():
 		icon(effect.key,Vector2(x,569),40)
 		x+=48
 	if preview.effects.is_empty(): ui.label("未触发",236,576,17,ui.DIM,true)
+	elif enhanced and preview.effects[0].amp>0: ui.rect(222,593,40,3,ui.GOLD)
 	if not preview.errors.is_empty():
 		var err=preview.errors.back()
 		var suffix="   退 1 点" if preview.refund else ""
@@ -566,10 +598,12 @@ func draw_palette():
 			ui.label("空闲 %d / 共 %d"%[available(detail),actor.inventory.get(detail,0)],1220,623,16,ui.AQUA)
 		ui.label(card.tip,941,655,17,ui.INK)
 		if feedback=="":
-			var info="成立时追加支路，主路照常执行" if card.type==Program.TEST else ""
+			var info="成立时执行支路" if card.type==Program.TEST else ""
 			if not actor.training:
 				if not actor.inventory.has(detail): info="清区、开箱或购买可获得"
 				elif occupied.get(detail,0)>0:
 					info=("成立时追加，主路常通   /   " if card.type==Program.TEST else "已装在  ")+Pool.holders(actor.kits,detail)
+			if frame()=="hammer" and (actor.training or actor.inventory.has(detail)):
+				info="增幅槽   /   本牌产生的首段基础伤害 +%d"%Program.amplify_bonus(detail)
 			ui.label(info,941,683,15,ui.DIM)
 	if feedback!="": ui.label(feedback,941,686,15,ui.RED,true)

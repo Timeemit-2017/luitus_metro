@@ -92,26 +92,26 @@ func title():
 	mouse(book.TRIAL)
 	assert(g.pause=="bestiary")
 	mouse(book.tab_rect(book.RELICS))
-	assert(book.entries.size()==25 and Market.RELICS.size()==8)
+	assert(book.entries.size()==24 and Market.RELICS.size()==7)
 	for key in book.entries:
 		var source=Market.RELICS if Market.RELICS.has(key) else Catalog.PREVIEWS
 		assert(book.pages.relics[key]==source[key] and source[key].icon.get_width()>0)
 		assert(source[key].tip!="" and Catalog.HINTS.has(key))
 	var top=book.row(0)
 	for i in book.max_scroll():mouse(top,MOUSE_BUTTON_WHEEL_DOWN)
-	mouse(book.row(24))
+	mouse(book.row(23))
 	assert(book.entries[book.cursor]=="X5")
 	press(KEY_ENTER)
 	assert(g.pause=="bestiary")
 	press(KEY_TAB,true)
 	assert(book.tab==book.CARDS and book.cursor==7)
 	press(KEY_3)
-	assert(book.cursor==24)
+	assert(book.cursor==23)
 	press(KEY_UP)
-	assert(book.cursor==24-book.Pages.COLUMNS)
+	assert(book.cursor==23-book.Pages.COLUMNS)
 	mouse(book.BACK)
 	assert(g.pause=="intro" and g.battle.state()==before and g.t==0.0)
-	print("PASS all three catalogs, 25 relic icons, preview isolation, tab memory, grid, wheel and trial guard")
+	print("PASS all three catalogs, 24 relic icons, preview isolation, tab memory, grid, wheel and trial guard")
 
 func browsing():
 	mouse(g.dispatch.nav_rect(0))
@@ -143,7 +143,7 @@ func browsing():
 	assert(g.pause=="map" and g.battle.state()==before and g.t==0.0)
 	press(KEY_TAB)
 	assert(g.pause=="")
-	print("PASS prep, map, all 62 selections, frozen clock and unchanged combat state")
+	print("PASS prep, map, all 61 selections, frozen clock and unchanged combat state")
 
 func shop():
 	g.enter(0,g.Rooms.HALL,g.Rail.PLATFORMS[g.rail.primary(0)])

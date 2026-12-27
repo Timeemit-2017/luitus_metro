@@ -15,7 +15,7 @@
 | 编号 | 名称 | Aseprite 源文件 | 贴图 |
 |---|---|---|---|
 | A1 | 司机的尖嘴钳 | [a1_pliers.aseprite](a1_pliers.aseprite) | [PNG](../../../metro/ui/collectibles/a1_pliers.png) |
-| A2 | 双路转接头 | [a2_splitter.aseprite](a2_splitter.aseprite) | [PNG](../../../metro/ui/collectibles/a2_splitter.png) |
+| A2 | 双路转接头（已退役，保留源稿和图集位置，不随游戏导出） | [a2_splitter.aseprite](a2_splitter.aseprite) | [PNG](../../../metro/ui/collectibles/a2_splitter.png) |
 | A3 | 磨短的撬棍 | [a3_crowbar.aseprite](a3_crowbar.aseprite) | [PNG](../../../metro/ui/collectibles/a3_crowbar.png) |
 | A4 | 失谐线圈 | [a4_coil.aseprite](a4_coil.aseprite) | [PNG](../../../metro/ui/collectibles/a4_coil.png) |
 | A5 | 发车铜哨 | [a5_whistle.aseprite](a5_whistle.aseprite) | [PNG](../../../metro/ui/collectibles/a5_whistle.png) |

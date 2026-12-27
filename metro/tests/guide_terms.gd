@@ -59,9 +59,9 @@ func check_links():
 			if i%2==0:press(KEY_ESCAPE)
 			else:mouse(book.BACK)
 			assert(book.tab==category and book.cursor==i and book.scroll_row==scroll)
-	for term in ["物理伤害","法术伤害","条件","谓词","定语","真实伤害","固定减伤"]:
+	for term in ["物理伤害","法术伤害","条件","谓词","定语","真实伤害","固定减伤","增幅槽","强击电芯"]:
 		assert(seen.has(term),term)
-	print("PASS links on 62 entries, hover, click, trial guard, return to selection and scroll, ",seen.size()," linked terms")
+	print("PASS links on 61 entries, hover, click, trial guard, return to selection and scroll, ",seen.size()," linked terms")
 
 func run():
 	g=Night.instantiate()

@@ -157,8 +157,9 @@ func run():
 	press(KEY_1)
 	assert(g.pause=="event" and not trade in g.completed_events)
 	g.medkits=1
+	var before_trade=[g.strikes,g.coins]
 	press(KEY_1)
-	assert(g.pause=="" and g.medkits==0 and g.strikes==10)
+	assert(g.pause=="" and g.medkits==0 and g.strikes==before_trade[0] and g.coins==before_trade[1]+5)
 	hall(trade)
 	assert(not g.art.markers.contact.visible)
 	g.at_site("contact")
