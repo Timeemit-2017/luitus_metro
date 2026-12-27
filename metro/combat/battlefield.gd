@@ -170,6 +170,7 @@ func fire_gun(actor_id:int, effects:Array):
 			b.trigger=trigger
 			b.base=base
 			b.delay=i*Program.SHOT_GAP
+			b.from_barrel=i==0
 			# Keep range measured from the actor, independent of the pose.
 			var along=reach.dot(b.dir)
 			b.left=sqrt(Rules.GUN_RANGE*Rules.GUN_RANGE-reach.length_squared()+along*along)-along

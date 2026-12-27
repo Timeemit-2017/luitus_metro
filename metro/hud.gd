@@ -327,19 +327,6 @@ func battle_effects():
 		else:
 			warning_line(m.body.position,m.aim,k)
 			ground_ring(m.aim,Bestiary.LUNGE_RADIUS,RED,0.16,2.0)
-	for b in g.battle.bullets:
-		if b.delay>0:continue
-		var col=RED if b.hostile else SCHOOLS[b.effect.school]
-		var p=screen(g.Battlefield.tracer_point(b))
-		var tail=screen(g.Battlefield.tracer_point(b,0.7 if b.hostile else 1.25))
-		# A click may precede this frame's stride. Keep only the initial streak
-		# attached to the visible barrel, never steer a round already in flight.
-		if not b.hostile and b.travel<=1.25 and g.driver.action=="field":
-			tail=screen(g.driver.muzzle_position())
-		draw_line(p,tail,Color(col,0.42),10,true)
-		draw_line(p,tail,col,4,true)
-		draw_circle(p,6.0,col)
-		draw_circle(p,3.0,INK)
 
 func combat():
 	var g=game

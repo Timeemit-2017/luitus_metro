@@ -23,6 +23,7 @@ var passive_heal := 0
 var release_attack := false
 var portrait_light:OmniLight3D
 var battle = Battlefield.new(self)
+var projectiles = preload("res://combat/projectile_view.gd").new(battle,UI.SCHOOLS,UI.RED)
 var last_attacker = ""
 var seat_map = false
 const BASE_HP = Rules.BASE_HP
@@ -155,6 +156,7 @@ func _ready():
 	add_child(sound)
 	add_child(art)
 	art.setup()
+	add_child(projectiles)
 	player = art.hero(player_outfit)
 	driver=player.get_node("Driver")
 	portrait_light=art.light(player,1.25,2.95,-0.65,"ffad58",8.0,6.5)
@@ -918,6 +920,7 @@ func constrain(v):
 
 func clear_mobs():
 	battle.reset_room()
+	projectiles.clear()
 	impacts.clear()
 	hit_stop=0.0
 	for m in enemies:m.body.free()
