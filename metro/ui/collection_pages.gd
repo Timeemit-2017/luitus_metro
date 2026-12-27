@@ -75,7 +75,7 @@ func heading(ui,title:String,category:String,subtitle:String,tint:Color):
 	ui.rect(DETAIL.position.x,DETAIL.position.y,DETAIL.size.x,4,tint)
 	links.write(ui,category,817,173,20,tint,true)
 	ui.label(title,815,225,32,ui.INK,true)
-	links.write(ui,subtitle,817,271,17,ui.GOLD,true)
+	if subtitle!="":links.write(ui,subtitle,817,271,17,ui.GOLD,true)
 	ui.rect(817,328,506,1,LINE)
 
 func paragraph(ui,caption:String,body:String,y:int,tint:Color):
@@ -99,15 +99,38 @@ func relic_detail(ui,key:String):
 	else:
 		ui.label("本版无法获得，开放时效果可能调整。",817,680,18,ui.DIM)
 
+# The whole tile is a document link, including the zero on a free predicate.
+func symbol(ui,box:Rect2,key:String,tint:Color):
+	links.targets.append({"key":key,"rect":box,"icon":true})
+	var hovered=box.has_point(links.pointer)
+	ui.draw_rect(box,Color(tint,0.17 if hovered else 0.08))
+	ui.draw_rect(box,ui.GOLD if hovered else Color(tint,0.55),false,2 if hovered else 1)
+
+func card_symbols(ui,key:String):
+	var card=Program.CARDS[key]
+	var x=817
+	if card.type==Program.VERB:
+		var cost=Rect2(x,241,76,44)
+		symbol(ui,cost,"技力",ui.ICE)
+		ui.draw_sp_cost(card.cost,cost)
+		x+=96
+	ui.label("适用武器",x,270,17,ui.DIM)
+	x+=83
+	for weapon in Program.WEAPONS:
+		if not Program.allowed(weapon,1,false,key):continue
+		var item=ui.WEAPON_ICONS[weapon]
+		var box=Rect2(x,241,52,44)
+		symbol(ui,box,Program.FRAMES[weapon].name,item.tint)
+		ui.draw_texture_rect(item.icon,Rect2(x+6,243,40,40),false,item.tint)
+		x+=62
+
 func card_detail(ui,key:String):
 	var card=Program.CARDS[key]
 	var tint=Armory.COLORS[card.type]
 	var basic=key in Pool.BASIC
 	var price=Market.BASIC_PRICE if basic else Market.ADVANCED_PRICE
-	var weapon={"gun":"力场枪、道岔枪","hammer":"维修锤","":"全部武器"}[card.get("for","")]
-	var subtitle=weapon
-	if card.type==Program.VERB:subtitle+="    /    %d 点技力"%card.cost
-	heading(ui,card.name,card.type+"     /     "+("基础卡" if basic else "进阶卡"),subtitle,tint)
+	heading(ui,card.name,card.type+"     /     "+("基础卡" if basic else "进阶卡"),"",tint)
+	card_symbols(ui,key)
 	Armory.draw_icon(ui,key,ART_CENTER,ART_SIDE)
 	var bonus=Program.amplify_bonus(key)
 	if bonus>0:links.write(ui,"增幅槽   /   首段基础伤害 +%d"%bonus,817,310,17,ui.DIM)

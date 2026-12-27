@@ -32,8 +32,19 @@ func text_bounds():
 			assert(regular.get_multiline_string_size(body,HORIZONTAL_ALIGNMENT_LEFT,506,20).y<=regular.get_height(20)*4+1,body)
 	print("PASS all guide text within detail and card bounds")
 
+func check_symbols(key:String) -> Array:
+	var card=Program.CARDS[key]
+	var expected=[]
+	if card.type==Program.VERB:expected.append("技力")
+	if card.get("for","")!="gun":expected.append("维修锤")
+	if card.get("for","")!="hammer":expected.append_array(["力场枪","道岔枪"])
+	var icons=book.pages.links.targets.filter(func(hit):return hit.get("icon",false))
+	assert(icons.map(func(hit):return hit.key)==expected,key)
+	return icons
+
 func check_links():
 	var seen={}
+	var followed={}
 	var links=book.pages.links
 	for category in 3:
 		press(KEY_1+category)
@@ -47,6 +58,12 @@ func check_links():
 				assert(not Terms.BOOK[target.key].brief.is_empty())
 				seen[target.key]=true
 			var first=links.targets.front()
+			if category==book.CARDS:
+				for icon in check_symbols(book.entries[i]):
+					if followed.has(icon.key):continue
+					followed[icon.key]=true
+					first=icon
+					break
 			mouse(first.rect,0)
 			assert(book.tab==category and book.cursor==i and links.at(links.pointer)==first.key)
 			mouse(book.row(i),MOUSE_BUTTON_WHEEL_DOWN)
@@ -59,6 +76,9 @@ func check_links():
 			if i%2==0:press(KEY_ESCAPE)
 			else:mouse(book.BACK)
 			assert(book.tab==category and book.cursor==i and book.scroll_row==scroll)
+	assert(followed.size()==4)
+	assert(g.hud.WEAPON_ICONS.gun.icon!=g.hud.WEAPON_ICONS["switch"].icon)
+	print("PASS cost and weapon icons for every card, all four document destinations and return")
 	for term in ["物理伤害","法术伤害","条件","谓词","定语","真实伤害","固定减伤","增幅槽","强击电芯"]:
 		assert(seen.has(term),term)
 	print("PASS links on 61 entries, hover, click, trial guard, return to selection and scroll, ",seen.size()," linked terms")

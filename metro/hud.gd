@@ -15,9 +15,11 @@ const GOLD = Color("ffb551")
 const RED = Color("ff7168")
 const MONSTER_COLORS = [Color("dbbeff"),INK,ICE]
 const SCHOOLS = {"physical":GOLD,"magic":ICE,"true":Color("e7a6ff")}
+const SP_ICON = preload("res://ui/skills/sp.svg")
 const WEAPON_ICONS = {
 	"hammer":{"icon":preload("res://ui/weapons/hammer.svg"),"key":"1","tint":GOLD},
 	"gun":{"icon":preload("res://ui/weapons/gun.svg"),"key":"2","tint":ICE},
+	"switch":{"icon":preload("res://ui/weapons/switch.svg"),"key":"2","tint":AQUA},
 }
 const SKILL_ICONS = {
 	"pulse":{"icon":preload("res://ui/skills/pulse.svg"),"key":"Q","tint":GOLD},
@@ -198,6 +200,11 @@ func skill_dial(p,center:Vector2):
 	mid(value,center.x,center.y+2,32,INK if p.points else DIM,true)
 	mid("技力",center.x,center.y+23,15,ICE,true)
 
+func draw_sp_cost(cost:int,box:Rect2):
+	var center=box.get_center()
+	mid(str(cost),center.x-18,center.y+8,23,ICE,true)
+	draw_texture_rect(SP_ICON,Rect2(center+Vector2(-2,-16),Vector2(32,32)),false)
+
 func action_icon(item,tile:Rect2,ready:bool,selected:=false,cd:=0.0,interval:=1.0):
 	var tint:Color=item.tint if ready else Color("839299")
 	var x=tile.position.x
@@ -229,7 +236,8 @@ func vitals(p):
 	for i in g.Crew.WEAPONS.size():
 		var op=g.Crew.WEAPONS[i]
 		var selected=p.weapon==op
-		action_icon(WEAPON_ICONS[op],Rect2(left+i*pitch,648,pitch-gap,41),selected,selected)
+		var weapon=p.gun_frame if op=="gun" else op
+		action_icon(WEAPON_ICONS[weapon],Rect2(left+i*pitch,648,pitch-gap,41),selected,selected)
 	draw_circle(Vector2(305,660),7,GOLD)
 	draw_circle(Vector2(305,660),4,Color("86521f"))
 	label(str(g.coins),320,666,16,GOLD,true)
