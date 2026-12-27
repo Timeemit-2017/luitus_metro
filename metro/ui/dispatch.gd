@@ -263,7 +263,7 @@ func help():
 			ui.label(entry[0],x,342+j*57,18,PAPER,true)
 			ui.label(entry[1],x+156,342+j*57,18,QUIET)
 	ui.rect(96,623,1248,1,RULE)
-	ui.label("按 N 暂停查阅夜班图鉴。按 1 / 2 / 3 查看怪物、卡牌、藏品。主界面进入怪物页可按 Enter 试招。",96,676,19,AMBER)
+	ui.label("按 N 暂停查阅图鉴。按 1 / 2 / 3 / 4 查看怪物、卡牌、藏品和术语文档。悬停术语看简释，点击查看详情。",96,676,19,AMBER)
 	ui.label("清空当前阶段的全站敌人后可在月台长椅快速候车。车内可坐下等待到站。",96,718,18,QUIET)
 	back_button()
 

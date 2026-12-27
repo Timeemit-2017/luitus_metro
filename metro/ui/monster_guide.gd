@@ -6,25 +6,25 @@ const PANEL=Color("101e27")
 const DIVIDER=Color("35434a")
 const DARK=Color("081118")
 const CATEGORY=[
-	"感知中的残像，受击会中断动作，无法击退。",
-	"周围的物件聚成实体。可击退，带甲时趁抬手破防。",
-	"尚未聚成实体的场。引导弹共振，缓滞场可以消弹。"]
+	"受击时动作中断，无法被击退。",
+	"可被击退。带甲时，前摇期间失去固定减伤。",
+	"引导弹直击时产生共振。缓滞场可消除敌弹。"]
 const Pages=preload("res://ui/collection_pages.gd")
 const Program=preload("res://combat/weapon_program.gd")
 const Market=preload("res://market.gd")
-const TABS=["怪物","卡牌","藏品"]
-enum { MONSTERS, CARDS, RELICS }
+const TABS=["怪物","卡牌","藏品","术语文档"]
+enum { MONSTERS, CARDS, RELICS, DOCS }
 const BACK=Rect2(1168,45,188,49)
 const TRIAL=Rect2(1100,722,256,44)
 const PORTRAIT_REGION=Rect2(24,152,128,128)
 const COLUMNS=Pages.COLUMNS
 const ROWS=Pages.ROWS
 var pages=Pages.new()
-var books=[Bestiary.BOOK.keys(),Program.CARDS.keys(),pages.relics.keys()]
+var books=[Bestiary.BOOK.keys(),Program.CARDS.keys(),pages.relics.keys(),Pages.Terms.BOOK.keys()]
 var tab:=MONSTERS
 var entries=books[tab]
-var positions:=[0,0,0]
-var scroll_rows:=[0,0,0]
+var positions:=[0,0,0,0]
+var scroll_rows:=[0,0,0,0]
 var scroll_row:int:
 	get:return scroll_rows[tab]
 	set(value):scroll_rows[tab]=clampi(value,0,max_scroll())
@@ -35,6 +35,7 @@ var portrait:Texture2D:
 	get:return sheet(entries[cursor]) if tab==MONSTERS else null
 var from_title:=false
 var return_to:=""
+var origin:=-1
 
 func sheet(id:String) -> Texture2D:
 	var scene=Art.monster_scene(id,Bestiary.BOOK[id].kind)
@@ -52,6 +53,7 @@ func is_visible(i:int) -> bool:
 	return i>=first and i<mini(first+ROWS*COLUMNS,entries.size())
 
 func select(index:int):
+	pages.links.targets.clear()
 	cursor=posmod(index,entries.size())
 	positions[tab]=cursor
 	var line=floori(float(cursor)/COLUMNS)
@@ -64,14 +66,22 @@ func move_vertical(step:int):
 	select(line*COLUMNS+column)
 
 func switch_tab(index:int,focus:=""):
+	pages.links.targets.clear()
 	tab=posmod(index,books.size())
+	if tab!=DOCS:origin=-1
 	entries=books[tab]
 	# A manual scroll can leave the selected item off screen. Restore both
 	# independently unless the caller explicitly requested a specific entry.
 	cursor=positions[tab]
 	if focus in entries:select(entries.find(focus))
 
+func back(g):
+	if origin>=0:switch_tab(origin)
+	else:close(g)
+
 func open(g):
+	origin=-1
+	pages.links.pointer=g.hud.get_local_mouse_position()*Vector2(1440,810)/g.hud.size.max(Vector2.ONE)
 	return_to=g.pause
 	from_title=return_to=="intro"
 	pages.snapshot(g)
@@ -93,7 +103,7 @@ func open(g):
 	elif return_to=="gear" and not g.box_cards.is_empty():
 		first=CARDS
 		focus=g.box_cards[0]
-		var mouse=g.hud.get_local_mouse_position()*Vector2(1440,810)/g.hud.size.max(Vector2.ONE)
+		var mouse=pages.links.pointer
 		for i in g.box_cards.size():
 			if g.hud.store.box_rect(i).has_point(mouse):focus=g.box_cards[i]
 	elif return_to=="shop":
@@ -109,6 +119,8 @@ func open(g):
 	g.sync_mouse()
 
 func close(g):
+	pages.links.targets.clear()
+	origin=-1
 	g.pause=return_to
 	g.release_attack=Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or Input.is_physical_key_pressed(KEY_SPACE)
 	g.sync_mouse()
@@ -119,7 +131,7 @@ func try_monster(g):
 	g.deploy(true,entries[cursor])
 
 func tab_rect(i:int) -> Rect2:
-	return Rect2(330+239*i,45,227,49)
+	return Rect2(300+212*i,45,201,49)
 
 func row(i:int) -> Rect2:
 	return pages.tile(i,scroll_row)
@@ -129,6 +141,8 @@ func visible_indices() -> Array:
 	return range(first,mini(first+COLUMNS*ROWS,entries.size()))
 
 func handle(g,e):
+	if e is InputEventMouse:
+		pages.links.pointer=e.position*Vector2(1440,810)/g.hud.size.max(Vector2.ONE)
 	if e is InputEventKey and e.pressed:
 		match e.keycode:
 			KEY_UP:move_vertical(-1)
@@ -137,17 +151,23 @@ func handle(g,e):
 			KEY_RIGHT:select(cursor+1)
 		if e.echo:return
 		match e.keycode:
-			KEY_N,KEY_ESCAPE:close(g)
+			KEY_N:close(g)
+			KEY_ESCAPE:back(g)
 			KEY_ENTER,KEY_KP_ENTER:try_monster(g)
-			KEY_1,KEY_2,KEY_3:switch_tab(e.keycode-KEY_1)
+			KEY_1,KEY_2,KEY_3,KEY_4:switch_tab(e.keycode-KEY_1)
 			KEY_TAB:switch_tab(tab+(-1 if e.shift_pressed else 1))
 	elif e is InputEventMouseButton and e.pressed:
 		if e.button_index==MOUSE_BUTTON_WHEEL_UP:scroll_row-=1
 		if e.button_index==MOUSE_BUTTON_WHEEL_DOWN:scroll_row+=1
 		if e.button_index!=MOUSE_BUTTON_LEFT:return
-		var pos=e.position*Vector2(1440,810)/g.hud.size.max(Vector2.ONE)
+		var pos=pages.links.pointer
 		if BACK.has_point(pos):
-			close(g)
+			back(g)
+			return
+		var term=pages.links.at(pos)
+		if term!="":
+			origin=tab
+			switch_tab(DOCS,term)
 			return
 		for i in TABS.size():
 			if tab_rect(i).has_point(pos):
@@ -163,22 +183,26 @@ func draw(ui):
 	ui.rect(58,30,1324,750,DARK)
 	ui.rect(58,30,1324,4,ui.GOLD)
 	ui.label("夜班图鉴",85,83,34,ui.INK,true)
-	var mouse=ui.get_local_mouse_position()*Vector2(1440,810)/ui.size.max(Vector2.ONE)
+	pages.links.targets.clear()
+	var mouse=pages.links.pointer
 	for i in TABS.size():
 		var box=tab_rect(i)
 		var active=i==tab
 		var ink=DARK if active else ui.INK
 		var x=box.position.x
 		ui.draw_rect(box,ui.GOLD if active else (DIVIDER if box.has_point(mouse) else PANEL))
-		ui.label("[ %d ]"%(i+1),x+18,76,16,DARK if active else ui.DIM,true)
-		ui.mid(TABS[i],x+113,78,22,ink,true)
-		ui.label("%02d"%books[i].size(),x+178,77,18,ink)
+		ui.label("[ %d ]"%(i+1),x+12,76,16,DARK if active else ui.DIM,true)
+		ui.mid(TABS[i],x+102,78,22,ink,true)
+		ui.label("%02d"%books[i].size(),x+164,77,18,ink)
 	if BACK.has_point(mouse):ui.draw_rect(BACK,DIVIDER)
-	ui.mid("N  /  Esc    返回",BACK.get_center().x,77,19,ui.INK,true)
+	ui.mid("Esc    返回条目" if origin>=0 else "N  /  Esc    返回",BACK.get_center().x,77,19,ui.INK,true)
 	ui.rect(84,105,1272,1,DIVIDER)
-	ui.label("Tab  切分类      滚轮  滚动列表      点击或方向键  查看详情",85,754,17,ui.DIM)
+	ui.label("滚轮  滚动列表      点击  查看详情      悬停下划线术语看简释，点击查阅文档",85,754,17,ui.DIM)
 	draw_grid(ui,mouse)
-	if tab!=MONSTERS:
+	if tab==DOCS:
+		pages.term_detail(ui,entries[cursor],cursor)
+		ui.label("Esc  返回原条目      N  关闭图鉴" if origin>=0 else "Tab  切换分类      方向键  选择术语",785,754,17,ui.DIM)
+	elif tab!=MONSTERS:
 		if tab==CARDS:pages.card_detail(ui,entries[cursor])
 		else:pages.relic_detail(ui,entries[cursor])
 		var note="夜班中按 K 装配卡牌"
@@ -187,6 +211,7 @@ func draw(ui):
 		ui.label(note,785,754,17,ui.DIM)
 	else:
 		draw_monsters(ui)
+	pages.links.tooltip(ui)
 
 func draw_portrait(ui,texture:Texture2D,center:Vector2,side:int):
 	var size=Vector2.ONE*side
@@ -196,6 +221,9 @@ func draw_grid(ui,mouse:Vector2):
 	for i in visible_indices():
 		var box=row(i)
 		var key=entries[i]
+		if tab==DOCS:
+			pages.term_tile(ui,box,i==cursor,box.has_point(mouse),key,i)
+			continue
 		if tab!=MONSTERS:
 			pages.draw_item(ui,box,i==cursor,box.has_point(mouse),key,tab==CARDS)
 			continue
@@ -219,29 +247,29 @@ func draw_monsters(ui):
 	var tint=ui.MONSTER_COLORS[spec.kind]
 	pages.heading(ui,spec.name,Bestiary.TYPES[spec.kind]+"     /     "+Bestiary.TIERS[spec.tier-1],spec.site,tint)
 	draw_portrait(ui,portrait,Pages.ART_CENTER,Pages.ART_SIDE)
-	ui.label(CATEGORY[spec.kind],817,310,17,ui.DIM)
+	pages.links.write(ui,CATEGORY[spec.kind],817,310,17,ui.DIM)
 	var speed="1.2 / 4.8" if id=="window" else "%.1f"%spec.speed
 	var reach="8 / 4.6" if id=="monitor" else "%.2f"%spec.reach
 	var extra=["落点半径  米",str(spec.get("radius",0))]
 	if spec.kind==Bestiary.ILLUSION:extra=["扑速  米/秒",int(Bestiary.LUNGE_SPEED)]
 	if spec.kind==Bestiary.ENERGY:extra=["弹速  米/秒",int(Bestiary.SHOT_SPEED)]
 	var stats=[
-		["生命",spec.hp],["攻击",spec.attack],["物抗",str(spec.physical)+"%"],
-		["魔抗",str(spec.magic)+"%"],["固定减伤",spec.armor],
+		["生命",spec.hp],["攻击",spec.attack],["物理抗性",str(spec.physical)+"%"],
+		["法术抗性",str(spec.magic)+"%"],["固定减伤",spec.armor],
 		["移速  米/秒",speed],["发动距离  米",reach],["前摇  秒","%.2f"%spec.windup],
-		["间隔  秒","%.2f"%spec.recovery],extra]
+		["攻击间隔  秒","%.2f"%spec.recovery],extra]
 	for i in stats.size():
 		var x=817+103*(i%5)
 		var y=360+68*floori(i/5.0)
-		ui.label(stats[i][0],x,y,15,ui.DIM)
+		pages.links.write(ui,stats[i][0],x,y,15,ui.DIM)
 		ui.label(str(stats[i][1]),x,y+29,21,ui.INK,true)
 	ui.rect(817,480,506,1,DIVIDER)
 	ui.label(spec.skill,817,521,23,tint,true)
-	ui.draw_multiline_string(ui.font,Vector2(817,559),spec.tell,HORIZONTAL_ALIGNMENT_LEFT,506,19,3,ui.INK)
-	ui.draw_multiline_string(ui.bold,Vector2(817,641),spec.counter,HORIZONTAL_ALIGNMENT_LEFT,506,19,3,ui.GOLD)
+	pages.links.write(ui,spec.tell,817,559,19,ui.INK)
+	pages.links.write(ui,spec.counter,817,641,19,ui.GOLD,true)
 	if from_title:
 		ui.label("全卡试玩   ·   进入对应场景",785,754,17,ui.DIM)
 		ui.draw_rect(TRIAL,ui.GOLD)
 		ui.mid("Enter    试招  /  "+spec.name,1228,751,19,DARK,true)
 	else:
-		ui.label("时间已暂停    ·    显示基础移速    ·    真伤忽略双抗与固定减伤",785,754,17,ui.DIM)
+		ui.label("时间已暂停    ·    移速和攻击间隔均为基础值",785,754,17,ui.DIM)

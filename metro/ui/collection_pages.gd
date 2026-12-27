@@ -6,6 +6,7 @@ const Armory=preload("res://ui/armory.gd")
 const IconFrames=preload("res://ui/icon_frames.gd")
 const Pool=preload("res://combat/card_pool.gd")
 const Program=preload("res://combat/weapon_program.gd")
+const Terms=preload("res://ui/guide_terms.gd")
 const COLUMNS=4
 const ROWS=4
 const GRID=Rect2(84,119,664,594)
@@ -20,11 +21,12 @@ const TILE=Color("132531")
 const LINE=Color("344b59")
 const VIOLET=Color("d6b0ff")
 const TIPS={
-	Program.VERB:"放入普通槽直接攻击，或放在条件牌下方的小槽中，等条件成立再出手。",
-	Program.MOD:"装在要强化的攻击之前。把它放在条件牌前，只强化条件成立时追加的那一段。",
-	Program.TEST:"在下方小槽装入攻击牌。条件成立时追加这段攻击。装在道岔枪首槽时，控制上路，下路仍会执行。",
-	Program.LOOP:"放在要重复的牌之前。每次攻击都要付费，技力不足时会报错。"
+	Program.VERB:"放入主路直接执行，或装入条件牌的子槽，等条件成立再执行。每次执行单独结算技力。",
+	Program.MOD:"放在要修饰的谓词之前。若放在条件牌之前，只影响条件成立时执行的支路。",
+	Program.TEST:"普通槽中，条件成立时先执行子槽中的谓词，再继续主路。道岔枪首槽的条件只控制上路。",
+	Program.LOOP:"放在要重复的组合之前。每次执行谓词时单独结算技力，技力不足时会报错。"
 }
+var links=preload("res://ui/term_links.gd").new()
 var relics=Catalog.all_entries()
 var actor:Dictionary={}
 var occupied:Dictionary={}
@@ -71,14 +73,14 @@ func draw_item(ui,box:Rect2,selected:bool,hovered:bool,key:String,is_card:bool):
 func heading(ui,title:String,category:String,subtitle:String,tint:Color):
 	ui.draw_rect(DETAIL,PANEL)
 	ui.rect(DETAIL.position.x,DETAIL.position.y,DETAIL.size.x,4,tint)
-	ui.label(category,817,173,20,tint,true)
+	links.write(ui,category,817,173,20,tint,true)
 	ui.label(title,815,225,32,ui.INK,true)
-	ui.label(subtitle,817,271,17,ui.GOLD,true)
+	links.write(ui,subtitle,817,271,17,ui.GOLD,true)
 	ui.rect(817,328,506,1,LINE)
 
 func paragraph(ui,caption:String,body:String,y:int,tint:Color):
 	ui.label(caption,817,y,18,tint,true)
-	ui.draw_multiline_string(ui.font,Vector2(817,y+37),body,HORIZONTAL_ALIGNMENT_LEFT,506,21,4,ui.INK)
+	links.write(ui,body,817,y+37,20,ui.INK)
 
 func relic_detail(ui,key:String):
 	var live=Market.RELICS.has(key)
@@ -93,7 +95,7 @@ func relic_detail(ui,key:String):
 	ui.rect(817,508,506,1,LINE)
 	paragraph(ui,"使用提示" if live else "用法预览",Catalog.HINTS.get(key,"购买后在本次夜班持续生效。"),552,ui.AQUA)
 	if live:
-		ui.label("获取途径    /    站厅柜台购买，本局持续生效",817,680,18,ui.DIM)
+		ui.label("购入后，本局持续生效。",817,680,18,ui.DIM)
 	else:
 		ui.label("本版无法获得，开放时效果可能调整。",817,680,18,ui.DIM)
 
@@ -104,20 +106,49 @@ func card_detail(ui,key:String):
 	var price=Market.BASIC_PRICE if basic else Market.ADVANCED_PRICE
 	var weapon={"gun":"力场枪、道岔枪","hammer":"维修锤","":"全部武器"}[card.get("for","")]
 	var subtitle=weapon
-	if card.type==Program.VERB:subtitle+="    /    %d 技力"%card.cost
+	if card.type==Program.VERB:subtitle+="    /    %d 点技力"%card.cost
 	heading(ui,card.name,card.type+"     /     "+("基础卡" if basic else "进阶卡"),subtitle,tint)
 	Armory.draw_icon(ui,key,ART_CENTER,ART_SIDE)
-	paragraph(ui,"触发条件" if card.type==Program.TEST else "卡牌效果",card.tip,370,tint)
+	var body=card.get("guide",card.tip)
+	if not body.ends_with("。"):body+="。"
+	paragraph(ui,"触发条件" if card.type==Program.TEST else "卡牌效果",body,370,tint)
 	var hint=TIPS[card.type]
-	if key=="while":hint="后面紧接一张条件牌，子槽装入攻击。试试「有余量」配「普通子弹」，换成免费弹会触发死循环报错。"
+	if key=="while":hint="紧接一张条件牌，子槽装入谓词。例如「有余量」配「普通子弹」，可用完剩余技力。"
 	paragraph(ui,"装配方法",hint,474,ui.AQUA)
 	ui.rect(817,596,506,1,LINE)
 	var source="清区、开箱或在柜台购买（%d 金币）"%price
 	if Pool.START.has(key):source="起手 ×%d    /    "%Pool.START[key]+source
-	ui.label(source,817,635,18,ui.DIM)
+	links.write(ui,source,817,635,18,ui.DIM)
 	var status="战斗试玩可使用全部卡牌"
 	if not actor.is_empty():
 		var held=Pool.holders(actor.kits,key)
 		status="全卡试玩" if actor.training else "持有 %d   空闲 %d"%[actor.inventory.get(key,0),actor.inventory.get(key,0)-occupied.get(key,0)]
 		status+="    /    "+("草稿" if draft else "已装")+"    "+held if held!="" else "    /    未装配"
 	ui.label(status,817,678,17,ui.GOLD,true)
+
+func term_tile(ui,box:Rect2,selected:bool,hovered:bool,key:String,index:int):
+	var item=Terms.BOOK[key]
+	var x=box.position.x
+	var y=box.position.y
+	ui.draw_rect(box,ui.ICE if selected else (ui.DIM if hovered else LINE))
+	ui.draw_rect(box.grow(-3 if selected else -1),Color("1d3c4c") if selected else TILE)
+	ui.label("%02d"%(index+1),x+12,y+25,16,ui.ICE,true)
+	ui.label(item.group,x+116,y+25,15,ui.DIM)
+	ui.rect(x+12,y+36,136,1,LINE)
+	ui.mid(key,x+80,y+77,22,ui.ICE if selected else ui.INK,true)
+	ui.draw_multiline_string(ui.font,Vector2(x+10,y+106),item.brief,HORIZONTAL_ALIGNMENT_CENTER,140,14,2,ui.DIM)
+
+func term_detail(ui,key:String,index:int):
+	var item=Terms.BOOK[key]
+	ui.draw_rect(DETAIL,PANEL)
+	ui.rect(DETAIL.position.x,DETAIL.position.y,DETAIL.size.x,4,ui.ICE)
+	ui.label("术语文档     /     "+item.group,817,173,19,ui.ICE,true)
+	ui.label("%02d   /   %02d"%[index+1,Terms.BOOK.size()],1226,173,17,ui.DIM)
+	ui.label(key,815,230,36,ui.INK,true)
+	ui.label(item.brief,817,276,21,ui.GOLD,true)
+	ui.rect(817,310,506,1,LINE)
+	ui.label("规则",817,354,18,ui.ICE,true)
+	ui.draw_multiline_string(ui.font,Vector2(817,393),item.rule,HORIZONTAL_ALIGNMENT_LEFT,506,20,-1,ui.INK)
+	ui.rect(817,500,506,1,LINE)
+	ui.label("实战举例",817,544,18,ui.AQUA,true)
+	ui.draw_multiline_string(ui.font,Vector2(817,583),item.example,HORIZONTAL_ALIGNMENT_LEFT,506,20,-1,ui.INK)
